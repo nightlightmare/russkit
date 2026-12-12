@@ -116,6 +116,10 @@ describe('pluralize', () => {
     expect(pluralize(12345, FILE, { format: { useGrouping: false } })).toBe('12345 файлов')
   })
 
+  it('chooses the form from the value, not from the formatted text (ADR 0003)', () => {
+    expect(pluralize(1, FILE, { format: { minimumFractionDigits: 1 } })).toBe('1,0 файл')
+  })
+
   it('treats format: false like no option', () => {
     expect(pluralize(1234, FILE, { format: false })).toBe('1234 файла')
   })
