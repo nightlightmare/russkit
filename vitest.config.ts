@@ -7,7 +7,15 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.ts'],
       reporter: ['text', 'lcov'],
-      thresholds: { lines: 90, branches: 90, functions: 90, statements: 90 },
+      thresholds: {
+        lines: 90,
+        branches: 90,
+        functions: 90,
+        statements: 90,
+        // docs/spec.md §6.5: 100% lines for plural and requisites.
+        'src/plural/**': { lines: 100 },
+        'src/requisites/**': { lines: 100 },
+      },
     },
   },
 })

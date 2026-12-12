@@ -1,1 +1,2 @@
-export { clamp } from './example/index'
+export * from './plural/index'
+export * from './requisites/index'
