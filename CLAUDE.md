@@ -3,6 +3,8 @@
 Write everything in this repository in English: code, comments, docs, README, commit messages, PR titles and descriptions, issues, changesets.
 The only place to use Russian is replies to the user in the interactive Claude Code terminal session.
 
+Exception: `README.md` is written in Russian (the audience is Russian-speaking developers), with a short English section at the end, as in `docs/spec.md` §7.
+
 ## Agent skills
 
 ### Issue tracker
