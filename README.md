@@ -33,12 +33,13 @@ plural(5, ['файл', 'файла', 'файлов']) // 'файлов'
 
 const files = createPlural(['файл', 'файла', 'файлов'])
 files(1234, { format: true }) // '1 234 файла' (неразрывный пробел)
+files(1, { format: { minimumFractionDigits: 1 } }) // '1,0 файла'
 files(7, { hideNumber: true }) // 'файлов'
 ```
 
 - `plural(n, forms)` возвращает только слово; `pluralize(n, forms, opts?)` возвращает число и слово.
 - `forms` всегда три формы: для 1, для 2 и для 5 (`['день', 'дня', 'дней']`).
-- `opts.format`: `true` форматирует число через `Intl.NumberFormat('ru-RU')` (разряды через неразрывный пробел); объект передаётся в `Intl.NumberFormat` как есть. Без `format` число выводится как есть, дробная часть через запятую.
+- `opts.format`: `true` форматирует число через `Intl.NumberFormat('ru-RU')` (разряды через неразрывный пробел); объект передаётся в `Intl.NumberFormat` как есть. Форма слова согласуется с выведенным числом: «1,0 файла» при `minimumFractionDigits: 1`, «1 файл» для 1,0004 (по умолчанию не больше трёх знаков после запятой). Без `format` число выводится как есть, дробная часть через запятую.
 - `opts.hideNumber`: вернуть только слово.
 - `units`: готовые формы `second`, `minute`, `hour`, `day`, `week`, `month`, `year`, `ruble`, `kopeck`, `item`, `person`.
 

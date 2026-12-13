@@ -12,6 +12,7 @@ const plural = (m) => {
   assert.equal(m.pluralize(12, ['файл', 'файла', 'файлов']), '12 файлов')
   assert.equal(m.plural(10n ** 17n + 1n, m.units.day), 'день')
   assert.equal(m.createPlural(m.units.year)(1234, { format: true }), '1\u00a0234 года')
+  assert.equal(m.pluralize(1n, m.units.day, { format: { minimumFractionDigits: 1 } }), '1,0 дня')
 }
 const requisites = (m) => {
   assert.deepEqual(m.validateInn('7707083893'), {

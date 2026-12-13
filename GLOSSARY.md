@@ -8,7 +8,8 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
   `['файл', 'файла', 'файлов']`.
 - **one / few / many**: the CLDR plural categories for Russian. `one`: integers ending in 1 except
   11 (`1 файл`); `few`: ending in 2–4 except 12–14 (`2 файла`), and every fraction (`1,5 файла`);
-  `many`: everything else, including 0, 11–14, `NaN` and `Infinity` (`5 файлов`).
+  `many`: everything else, including 0, 11–14, `NaN` and `Infinity` (`5 файлов`). With `format`,
+  the category comes from the displayed number: `1,0 файла`.
 - **units**: ready-made `Forms` for units of time and frequent nouns.
 
 ## requisites

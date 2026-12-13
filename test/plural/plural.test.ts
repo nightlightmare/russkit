@@ -116,8 +116,33 @@ describe('pluralize', () => {
     expect(pluralize(12345, FILE, { format: { useGrouping: false } })).toBe('12345 файлов')
   })
 
-  it('chooses the form from the value, not from the formatted text (ADR 0003)', () => {
-    expect(pluralize(1, FILE, { format: { minimumFractionDigits: 1 } })).toBe('1,0 файл')
+  it('chooses the form from the displayed number when formatting (ADR 0003)', () => {
+    expect(pluralize(1, FILE, { format: { minimumFractionDigits: 1 } })).toBe('1,0 файла')
+    expect(pluralize(1n, FILE, { format: { minimumFractionDigits: 1 } })).toBe('1,0 файла')
+    expect(pluralize(21, FILE, { format: { minimumFractionDigits: 2 } })).toBe('21,00 файла')
+    // Rounded away: 1.0004 prints as «1» (3 fraction digits by default), 1.5 as «2».
+    expect(pluralize(1.0004, FILE, { format: true })).toBe('1 файл')
+    expect(pluralize(1.5, FILE, { format: { maximumFractionDigits: 0 } })).toBe('2 файла')
+    expect(pluralize(4.6, FILE, { format: { maximumFractionDigits: 0 } })).toBe('5 файлов')
+    expect(pluralize(-1, FILE, { format: true })).toBe('-1 файл')
+    expect(pluralize(Number.NaN, FILE, { format: true })).toMatch(/ файлов$/)
+    // The displayed number, not the value: 5000 in compact notation is «5 тыс.».
+    expect(pluralize(5000, FILE, { format: { notation: 'compact' } })).toBe(`5${NBSP}тыс. файлов`)
+  })
+
+  it('agrees with Intl.PluralRules given the same fraction digit options', () => {
+    const digits = fc.record({
+      minimumFractionDigits: fc.integer({ min: 0, max: 3 }),
+      maximumFractionDigits: fc.integer({ min: 3, max: 5 }),
+    })
+    fc.assert(
+      fc.property(fc.double({ min: -1e6, max: 1e6, noNaN: true }), digits, (n, format) => {
+        const rules = new Intl.PluralRules('ru', format)
+        const category = rules.select(n) as keyof typeof index | 'other'
+        const word = FILE[category === 'other' ? 1 : index[category]]
+        expect(pluralize(n, FILE, { format, hideNumber: true })).toBe(word)
+      }),
+    )
   })
 
   it('treats format: false like no option', () => {
@@ -127,6 +152,10 @@ describe('pluralize', () => {
   it('returns only the word with hideNumber', () => {
     expect(pluralize(5, FILE, { hideNumber: true })).toBe('файлов')
     expect(pluralize(1, FILE, { hideNumber: true, format: true })).toBe('файл')
+    // The form still follows the formatted number, so it matches a number printed separately.
+    expect(pluralize(1, FILE, { hideNumber: true, format: { minimumFractionDigits: 1 } })).toBe(
+      'файла',
+    )
   })
 
   it('prints NaN and Infinity as-is', () => {
