@@ -1,0 +1,254 @@
+"""Validation of Russian requisites: INN, KPP, OGRN, OGRNIP, SNILS, BIK and bank accounts.
+
+Validators never raise: they return a `ValidationResult` with the normalized value or an error
+code. `messages` maps every code to a default Russian text.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Any, Generic, Literal, TypeVar
+
+from ._number import JS_WHITESPACE
+
+__all__ = [
+    "AccountError",
+    "BikError",
+    "CommonError",
+    "InnKind",
+    "InnResult",
+    "KppError",
+    "RequisitesError",
+    "ValidationResult",
+    "format_snils",
+    "messages",
+    "validate_account",
+    "validate_bik",
+    "validate_corr_account",
+    "validate_inn",
+    "validate_kpp",
+    "validate_ogrn",
+    "validate_ogrnip",
+    "validate_snils",
+]
+
+CommonError = Literal["empty", "not_digits", "wrong_length", "checksum"]
+"""Error codes shared by the digit-only validators."""
+KppError = Literal["empty", "wrong_format"]
+"""Error codes of `validate_kpp`."""
+BikError = Literal["empty", "not_digits", "wrong_length", "wrong_prefix"]
+"""Error codes of `validate_bik`."""
+AccountError = Literal["empty", "not_digits", "wrong_length", "checksum", "invalid_bik"]
+"""Error codes of `validate_account` and `validate_corr_account`."""
+RequisitesError = Literal[
+    "empty",
+    "not_digits",
+    "wrong_length",
+    "checksum",
+    "wrong_format",
+    "wrong_prefix",
+    "invalid_bik",
+]
+"""Every error code any validator returns; the keys of `messages`."""
+InnKind = Literal["legal", "individual"]
+"""`legal` for a 10-digit INN, `individual` for a 12-digit one."""
+
+E = TypeVar("E", bound=str)
+
+
+@dataclass(frozen=True)
+class ValidationResult(Generic[E]):
+    """Result of a validator: `valid` with the `normalized` value, or an `error` code."""
+
+    valid: bool
+    normalized: str | None = None
+    """The value to store: no whitespace or dashes, ASCII digits; set when `valid`."""
+    error: E | None = None
+    """The reason the value is invalid; set when not `valid`."""
+
+
+@dataclass(frozen=True)
+class InnResult(ValidationResult[CommonError]):
+    """Result of `validate_inn`; a valid result also carries the `kind`."""
+
+    kind: InnKind | None = None
+
+
+# Whitespace (as JavaScript's `\s`) and the hyphen/dash family: -, U+2010–U+2015, U+2212, U+FF0D.
+_SEPARATORS = re.compile(f"[{re.escape(JS_WHITESPACE)}\\-\u2010-\u2015\u2212\uff0d]")
+_FULL_WIDTH = str.maketrans("０１２３４５６７８９", "0123456789")
+_DIGITS = re.compile(r"[0-9]+")
+
+# The 12-digit INN weights; shorter keys use a suffix of this list.
+_INN_WEIGHTS = (3, 7, 2, 4, 10, 3, 5, 9, 4, 6, 8)
+_SNILS_WEIGHTS = (9, 8, 7, 6, 5, 4, 3, 2, 1)
+_ACCOUNT_WEIGHTS = (7, 1, 3)
+
+
+def _normalize(v: str) -> str:
+    """Remove whitespace (NBSP included) and dashes; map full-width digits to ASCII."""
+    return _SEPARATORS.sub("", v).translate(_FULL_WIDTH)
+
+
+def _weighted_sum(d: str, weights: Sequence[int]) -> int:
+    return sum(int(c) * w for c, w in zip(d, weights, strict=False))
+
+
+def _validate_digits(
+    v: str, lengths: Sequence[int], check: Callable[[str], bool | str]
+) -> ValidationResult[Any]:
+    """Normalize, then check `empty` → `not_digits` → `wrong_length` → `check`.
+
+    `check` returns `True` when valid, `False` for `checksum`, or another error code.
+    """
+    d = _normalize(v)
+    if not d:
+        return ValidationResult(False, error="empty")
+    if not _DIGITS.fullmatch(d):
+        return ValidationResult(False, error="not_digits")
+    if len(d) not in lengths:
+        return ValidationResult(False, error="wrong_length")
+    r = check(d)
+    if r is True:
+        return ValidationResult(True, normalized=d)
+    return ValidationResult(False, error=r or "checksum")
+
+
+def _inn_key(d: str, n: int) -> int:
+    """Control digit over the first `n` digits: weighted sum mod 11 mod 10."""
+    return _weighted_sum(d, _INN_WEIGHTS[11 - n :]) % 11 % 10
+
+
+def validate_inn(v: str) -> InnResult:
+    """Validate an INN: 10 digits for a legal entity, 12 for an individual or sole proprietor.
+
+    A valid result carries `kind`.
+
+    >>> validate_inn("7707083893")
+    InnResult(valid=True, normalized='7707083893', error=None, kind='legal')
+    """
+    r = _validate_digits(
+        v,
+        (10, 12),
+        lambda d: (
+            _inn_key(d, 9) == int(d[9])
+            if len(d) == 10
+            else _inn_key(d, 10) == int(d[10]) and _inn_key(d, 11) == int(d[11])
+        ),
+    )
+    if r.normalized is not None:
+        kind: InnKind = "legal" if len(r.normalized) == 10 else "individual"
+        return InnResult(True, normalized=r.normalized, kind=kind)
+    return InnResult(False, error=r.error)
+
+
+_KPP = re.compile(r"[0-9]{4}[0-9A-Z]{2}[0-9]{3}")
+
+
+def validate_kpp(v: str) -> ValidationResult[KppError]:
+    """Validate the KPP format: 4 digits, 2 digits or Latin capitals (reason code), 3 digits.
+
+    KPP has no control number. Lower-case letters are upper-cased in `normalized`.
+    """
+    d = _normalize(v).upper()
+    if not d:
+        return ValidationResult(False, error="empty")
+    if _KPP.fullmatch(d):
+        return ValidationResult(True, normalized=d)
+    return ValidationResult(False, error="wrong_format")
+
+
+def _remainder(d: str, m: int) -> int:
+    return int(d) % m
+
+
+def validate_ogrn(v: str) -> ValidationResult[CommonError]:
+    """Validate an OGRN (13 digits): the first 12 as a number mod 11 mod 10 = the 13th."""
+    return _validate_digits(v, (13,), lambda d: _remainder(d[:12], 11) % 10 == int(d[12]))
+
+
+def validate_ogrnip(v: str) -> ValidationResult[CommonError]:
+    """Validate an OGRNIP (15 digits): the first 14 as a number mod 13 mod 10 = the 15th."""
+    return _validate_digits(v, (15,), lambda d: _remainder(d[:14], 13) % 10 == int(d[14]))
+
+
+def validate_snils(v: str) -> ValidationResult[CommonError]:
+    """Validate a SNILS (11 digits, e.g. `112-233-445 95`).
+
+    The control number is the sum of the first 9 digits weighted 9…1, taken mod 101, with 100
+    written as 00. Numbers up to 001-001-998 predate the control number and are not checked.
+    """
+    return _validate_digits(
+        v,
+        (11,),
+        lambda d: (
+            int(d[:9]) < 1001999 or _weighted_sum(d, _SNILS_WEIGHTS) % 101 % 100 == int(d[9:])
+        ),
+    )
+
+
+def format_snils(v: str) -> str:
+    """Format a SNILS for display: `'11223344595'` → `'112-233-445 95'`.
+
+    Does not check the control number. Input that does not normalize to 11 digits is returned
+    unchanged.
+    """
+    d = _normalize(v)
+    if len(d) == 11 and _DIGITS.fullmatch(d):
+        return f"{d[:3]}-{d[3:6]}-{d[6:9]} {d[9:]}"
+    return v
+
+
+def validate_bik(v: str) -> ValidationResult[BikError]:
+    """Validate a BIK: 9 digits starting with `00`–`04`. BIK has no control number."""
+    return _validate_digits(v, (9,), lambda d: (d[0] == "0" and d[1] in "01234") or "wrong_prefix")
+
+
+def _check_account(
+    account: str, bik: str, prefix: Callable[[str], str]
+) -> ValidationResult[AccountError]:
+    """Check a 20-digit account against a 3-digit prefix derived from the BIK.
+
+    Weights 7, 1, 3 repeat over the 23-digit key; the sum of the products must be divisible
+    by 10.
+    """
+
+    def check(d: str) -> bool | str:
+        b = validate_bik(bik)
+        if b.normalized is None:
+            return "invalid_bik"
+        key = prefix(b.normalized) + d
+        return sum(int(c) * _ACCOUNT_WEIGHTS[i % 3] for i, c in enumerate(key)) % 10 == 0
+
+    return _validate_digits(account, (20,), check)
+
+
+def validate_account(account: str, bik: str) -> ValidationResult[AccountError]:
+    """Validate a settlement account: the key is the last 3 digits of the BIK + the account.
+
+    The account's own format is checked first, then the BIK (`invalid_bik`), then the checksum.
+    """
+    return _check_account(account, bik, lambda b: b[6:])
+
+
+def validate_corr_account(account: str, bik: str) -> ValidationResult[AccountError]:
+    """Validate a correspondent account: the key is `0` + digits 5–6 of the BIK + the account."""
+    return _check_account(account, bik, lambda b: "0" + b[4:6])
+
+
+messages: Mapping[RequisitesError, str] = MappingProxyType(
+    {
+        "empty": "Значение не заполнено",
+        "not_digits": "Допустимы только цифры",
+        "wrong_length": "Неверное количество цифр",
+        "checksum": "Неверное контрольное число",
+        "wrong_format": "Неверный формат",
+        "wrong_prefix": "Неверные первые цифры",
+        "invalid_bik": "Неверный БИК",
+    }
+)
+"""Default Russian texts for every error code (read-only). Copy and override to customise:
+`{**messages, "checksum": "..."}`."""
