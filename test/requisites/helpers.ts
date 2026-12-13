@@ -1,7 +1,9 @@
 // Independent reference implementations used by the tests to build valid values.
-// They deliberately do not import anything from src.
+// They deliberately do not import anything from src; the weights come from the shared fixture.
+import requisites from '../../fixtures/requisites.json' with { type: 'json' }
 
-export const INN_WEIGHTS: number[] = [3, 7, 2, 4, 10, 3, 5, 9, 4, 6, 8]
+export const INN_WEIGHTS: readonly number[] = requisites.weights.inn
+const ACCOUNT_WEIGHTS: readonly number[] = requisites.weights.account
 
 /** Remainder `Σ dᵢ·wᵢ mod 11` with the last `n` INN weights. */
 export function innRemainder(digits: string, n: number): number {
@@ -23,7 +25,7 @@ export function makeInn12(base10: string): string {
 /** Weighted sum of the 23-digit key with the cyclic 7,1,3 weights. */
 export function accountKeySum(key: string): number {
   let s = 0
-  for (let i = 0; i < key.length; i++) s += Number(key[i]) * ([7, 1, 3][i % 3] ?? 0)
+  for (let i = 0; i < key.length; i++) s += Number(key[i]) * (ACCOUNT_WEIGHTS[i % 3] ?? 0)
   return s
 }
 
