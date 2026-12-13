@@ -3,7 +3,8 @@ import { defineConfig } from 'tsdown'
 export default defineConfig({
   entry: {
     index: 'src/index.ts',
-    'example/index': 'src/example/index.ts',
+    plural: 'src/plural/index.ts',
+    requisites: 'src/requisites/index.ts',
   },
   format: ['esm', 'cjs'],
   dts: true,

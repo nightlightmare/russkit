@@ -1,0 +1,38 @@
+# Glossary
+
+Terms used in code, tests, docs and issues. Russian originals are given in parentheses.
+
+## plural
+
+- **Forms**: the three word forms used after a number, in the order `[one, few, many]`:
+  `['файл', 'файла', 'файлов']`.
+- **one / few / many**: the CLDR plural categories for Russian. `one`: integers ending in 1 except
+  11 (`1 файл`); `few`: ending in 2–4 except 12–14 (`2 файла`), and every fraction (`1,5 файла`);
+  `many`: everything else, including 0, 11–14, `NaN` and `Infinity` (`5 файлов`).
+- **units**: ready-made `Forms` for units of time and frequent nouns.
+
+## requisites
+
+- **Requisites** (реквизиты): the identifiers of a company or person used in contracts and
+  payments: INN, KPP, OGRN, OGRNIP, SNILS, BIK, bank accounts.
+- **INN** (ИНН): taxpayer number. 10 digits for a legal entity (`kind: 'legal'`), 12 for an
+  individual or sole proprietor (`kind: 'individual'`).
+- **KPP** (КПП): tax registration reason code of a legal entity, 9 characters; no control number.
+- **OGRN** (ОГРН): primary state registration number of a legal entity, 13 digits.
+- **OGRNIP** (ОГРНИП): the same for a sole proprietor (ИП), 15 digits.
+- **SNILS** (СНИЛС): individual insurance account number, 11 digits, displayed as
+  `XXX-XXX-XXX YY`.
+- **BIK** (БИК): bank identification code, 9 digits; the source of the key for account checks.
+- **Settlement account** (расчётный счёт): a client's 20-digit bank account; checked with the last
+  3 digits of the BIK (`validateAccount`).
+- **Correspondent account** (корреспондентский счёт, корр. счёт): the bank's 20-digit account at
+  the Bank of Russia; checked with `0` + digits 5–6 of the BIK (`validateCorrAccount`).
+- **Control number / checksum** (контрольное число): digits computed from the rest of the value;
+  a mismatch is the `checksum` error.
+- **Known collision**: a single-digit typo that the checksum cannot detect because two remainders
+  map to the same control digit (mod 11 → 10 → 0, mod 13 → 10..12 → 0..2, SNILS 100/101 → 00).
+- **Normalized value**: the input with whitespace and dashes removed and full-width digits mapped
+  to ASCII; what a validator returns as `normalized` and what should be stored.
+- **Error code**: the machine-readable reason a validator returns (`empty`, `not_digits`,
+  `wrong_length`, `checksum`, `wrong_format`, `wrong_prefix`, `invalid_bik`); `messages` maps
+  each code to a default Russian text.

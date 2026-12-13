@@ -1,16 +1,33 @@
 {
-  "name": "PACKAGE_NAME",
+  "name": "russkit",
   "version": "0.0.0",
   "private": true,
-  "description": "PACKAGE_DESCRIPTION",
-  "keywords": [],
-  "homepage": "https://github.com/nightlightmare/PACKAGE_NAME#readme",
-  "bugs": "https://github.com/nightlightmare/PACKAGE_NAME/issues",
+  "description": "Russian dev toolkit: plural forms, amount in words (сумма прописью), INN/OGRN/SNILS/BIK/account validation, +7 phones. Zero deps.",
+  "keywords": [
+    "bik",
+    "inn",
+    "kpp",
+    "number-to-words",
+    "ogrn",
+    "phone",
+    "plural",
+    "pluralize",
+    "requisites",
+    "russia",
+    "russian",
+    "snils",
+    "validation",
+    "реквизиты",
+    "склонение",
+    "сумма-прописью"
+  ],
+  "homepage": "https://github.com/nightlightmare/russkit#readme",
+  "bugs": "https://github.com/nightlightmare/russkit/issues",
   "license": "MIT",
   "author": "nightlightmare",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nightlightmare/PACKAGE_NAME.git"
+    "url": "git+https://github.com/nightlightmare/russkit.git"
   },
   "files": [
     "dist"
@@ -31,14 +48,24 @@
         "default": "./dist/index.cjs"
       }
     },
-    "./example": {
+    "./plural": {
       "import": {
-        "types": "./dist/example/index.d.ts",
-        "default": "./dist/example/index.js"
+        "types": "./dist/plural.d.ts",
+        "default": "./dist/plural.js"
       },
       "require": {
-        "types": "./dist/example/index.d.cts",
-        "default": "./dist/example/index.cjs"
+        "types": "./dist/plural.d.cts",
+        "default": "./dist/plural.cjs"
+      }
+    },
+    "./requisites": {
+      "import": {
+        "types": "./dist/requisites.d.ts",
+        "default": "./dist/requisites.js"
+      },
+      "require": {
+        "types": "./dist/requisites.d.cts",
+        "default": "./dist/requisites.cjs"
       }
     },
     "./package.json": "./package.json"
@@ -80,12 +107,27 @@
     {
       "name": ".",
       "path": "dist/index.js",
-      "limit": "1 kB"
+      "gzip": true,
+      "limit": "1.8 kB"
     },
     {
-      "name": "./example",
-      "path": "dist/example/index.js",
-      "limit": "1 kB"
+      "name": "./plural",
+      "path": "dist/plural.js",
+      "import": "{ plural, pluralize, createPlural }",
+      "gzip": true,
+      "limit": "400 B"
+    },
+    {
+      "name": "./plural with units",
+      "path": "dist/plural.js",
+      "gzip": true,
+      "limit": "600 B"
+    },
+    {
+      "name": "./requisites",
+      "path": "dist/requisites.js",
+      "gzip": true,
+      "limit": "1.2 kB"
     }
   ],
   "engines": {
