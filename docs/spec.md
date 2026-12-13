@@ -329,7 +329,7 @@ MIT © Your Name
 Russian-specific utilities: plural forms, amount in words for invoices, checksum validation of Russian tax and bank identifiers (INN, OGRN, SNILS, BIK, bank accounts), and +7 phone parsing. TypeScript, zero dependencies.
 ````
 
-## 8. Особенности для npm
+## 8. npm specifics
 
 ```json
 {
@@ -347,15 +347,15 @@ Russian-specific utilities: plural forms, amount in words for invoices, checksum
 }
 ```
 
-npm ищет и по кириллическим ключевым словам, поэтому их стоит сохранить. Английская секция в конце README нужна иностранным разработчикам, работающим с российскими клиентами.
+npm also searches by Cyrillic keywords, so they are worth keeping. The English section at the end of the README is for foreign developers who work with Russian clients.
 
-## 9. PyPI: Python-порт
+## 9. PyPI: Python port
 
-Высокая ценность: бэкенды на Django и FastAPI тоже валидируют реквизиты и генерируют счета с суммой прописью (PDF, 1С-выгрузки). Имя `russkit` на PyPI свободно.
+High value: Django and FastAPI backends also validate requisites and generate invoices with amounts in words (PDF, 1C exports). The name `russkit` is free on PyPI.
 
 **PyPI summary:** `Russian dev toolkit: plural forms, amount in words, INN/OGRN/SNILS/BIK/account validation, +7 phones. Pure Python, typed.`
 
-**Классификаторы:** `Natural Language :: Russian`, `Programming Language :: Python :: 3.11`…`3.15` (поддерживаются версии ≥ 3.11, см. ADR 0013 и issue #4), `License :: OSI Approved :: MIT License`, `Typing :: Typed`, `Framework :: Django`, `Framework :: Pydantic :: 2` (после появления интеграций).
+**Classifiers:** `Natural Language :: Russian`, `Programming Language :: Python :: 3.11`…`3.15` (versions ≥ 3.11 are supported, see ADR 0013 and issue #4), `License :: OSI Approved :: MIT License`, `Typing :: Typed`, `Framework :: Django`, `Framework :: Pydantic :: 2` (once the integrations exist).
 
 ````markdown
 # 🇷🇺 russkit
@@ -403,61 +403,61 @@ inn = models.CharField(max_length=12, validators=[InnValidator()])
 MIT © Your Name
 ````
 
-Общие тестовые фикстуры (JSON с эталонами для всех модулей) хранятся в одном репозитории и используются обеими реализациями.
+Shared test fixtures (JSON with reference values for all modules) live in one repository and are used by both implementations.
 
-## 10. План расширения
+## 10. Expansion plan
 
-### Этап 1: MVP (v0.1–v0.4)
+### Stage 1: MVP (v0.1–v0.4)
 
-1. **v0.1:** `plural` и `requisites`: самые массовые задачи.
-2. **v0.2:** `words` (сумма прописью, валюты).
-3. **v0.3:** `phone` с `formatAsYouType`.
-4. **v0.4:** Python-порт с общими фикстурами.
+1. **v0.1:** `plural` and `requisites`: the most common tasks.
+2. **v0.2:** `words` (amount in words, currencies).
+3. **v0.3:** `phone` with `formatAsYouType`.
+4. **v0.4:** Python port with shared fixtures.
 
-### Этап 2: углубление модулей
+### Stage 2: deepening the modules
 
 - **`russkit/words`:**
-  - склонение числительных по падежам (`numberToWords(5, { case: 'genitive' })` → «пяти»), нужно для юридических текстов («в течение тридцати дней»);
-  - порядковые числительные («двадцать первое мая»);
-  - дата прописью для договоров («первое января две тысячи двадцать седьмого года»);
-  - проценты и доли прописью («двенадцать целых пять десятых процента»);
-  - сумма прописью с НДС одной функцией («…, в том числе НДС 20 % …»).
+  - declension of numerals by case (`numberToWords(5, { case: 'genitive' })` → «пяти»), needed for legal texts («в течение тридцати дней»);
+  - ordinal numerals («двадцать первое мая»);
+  - dates in words for contracts («первое января две тысячи двадцать седьмого года»);
+  - percentages and fractions in words («двенадцать целых пять десятых процента»);
+  - amount in words with VAT in one function («…, в том числе НДС 20 % …»).
 - **`russkit/requisites`:**
-  - ОКПО, ОКТМО, ОКАТО: форматы и контрольные числа для тех, у кого они есть;
-  - полис ОМС (16 цифр, алгоритм Луна), номер банковской карты (Луна) и ИНН нерезидента (КИО);
-  - номер паспорта РФ (формат серии и номера, без проверки по базам), водительского удостоверения, СТС и ПТС (форматы);
-  - госномер автомобиля (допустимые буквы с латинскими двойниками, регион);
-  - VIN (контрольная цифра для североамериканских VIN опционально);
-  - валидация КПП с учётом кода причины постановки на учёт;
-  - определение региона по ИНН, ОГРН и КПП (первые цифры — код налоговой) и типа организации по ОГРН (1/5 — юрлицо, 3 — ИП).
+  - OKPO, OKTMO, OKATO: formats, and check digits for those that have them;
+  - OMS medical insurance policy (16 digits, Luhn algorithm), bank card number (Luhn) and non-resident INN (KIO);
+  - Russian passport number (series and number format, without database lookups), driver's licence, STS and PTS vehicle documents (formats);
+  - car licence plate (allowed letters with Latin look-alikes, region);
+  - VIN (optional check digit for North American VINs);
+  - KPP validation that takes the registration reason code into account;
+  - detecting the region from INN, OGRN and KPP (the first digits are the tax office code) and the organization type from OGRN (1/5 — legal entity, 3 — sole proprietor).
 - **`russkit/phone`:**
-  - определение региона по коду для стационарных номеров (компактная таблица кодов);
-  - опционально модуль `russkit/phone-operators` с диапазонами из реестра Минцифры. Отдельный subpath, так как данные тяжёлые и устаревают, плюс скрипт обновления из открытого реестра в CI раз в месяц.
-- **`russkit/plural`:** склонение ФИО по падежам (`declineName({ last, first, middle }, 'dative')`, «Иванову Ивану Ивановичу»). Очень частая задача для документов и рассылок; требует словаря исключений, поэтому вероятно отдельный subpath `russkit/names`.
+  - detecting the region from the code for landline numbers (a compact code table);
+  - an optional `russkit/phone-operators` module with ranges from the Ministry of Digital Development registry. A separate subpath, because the data is heavy and goes stale, plus a script that updates it from the open registry in CI once a month.
+- **`russkit/plural`:** declension of full names by case (`declineName({ last, first, middle }, 'dative')`, «Иванову Ивану Ивановичу»). A very common task for documents and mailings; it needs a dictionary of exceptions, so it will probably be a separate subpath `russkit/names`.
 
-### Этап 3: новые модули
+### Stage 3: new modules
 
 - **`russkit/text`:**
-  - транслитерация по ГОСТ 7.79-2000, ICAO (как в загранпаспорте) и для URL-slug;
-  - типограф: неразрывные пробелы после предлогов, кавычки-ёлочки, тире, ₽;
-  - конвертация раскладки («ghbdtn» → «привет») для поисковых полей.
-- **`russkit/money`:** форматирование сумм по правилам Банка России («1 234,56 ₽»), безопасная арифметика в копейках, распределение суммы по позициям без потери копейки.
-- **`russkit/calendar`:** производственный календарь (рабочие дни, переносы, праздники) с данными на несколько лет и функциями `addBusinessDays`, `isWorkday`. Очень востребовано (сроки по договорам, SLA), но данные требуют ежегодного обновления, поэтому subpath и автоматизированное обновление.
-- **`russkit/address`:** нормализация почтового индекса, сокращения («ул.», «пр-кт», «д.», «корп.») и разбор адреса на компоненты эвристиками (без ФИАС, он огромен; интеграция с ФИАС и DaData как опциональные адаптеры).
+  - transliteration per GOST 7.79-2000, ICAO (as in international passports) and for URL slugs;
+  - typographer: non-breaking spaces after prepositions, guillemet quotes («»), dashes, ₽;
+  - keyboard layout conversion («ghbdtn» → «привет») for search fields.
+- **`russkit/money`:** formatting amounts by Bank of Russia rules («1 234,56 ₽»), safe arithmetic in kopecks, splitting an amount across line items without losing a kopeck.
+- **`russkit/calendar`:** the production calendar (working days, transferred days off, holidays) with data for several years and the functions `addBusinessDays`, `isWorkday`. In very high demand (contract deadlines, SLAs), but the data needs a yearly update, hence a subpath and automated updates.
+- **`russkit/address`:** postal code normalization, abbreviations («ул.», «пр-кт», «д.», «корп.») and heuristic parsing of an address into components (without FIAS, which is huge; integration with FIAS and DaData as optional adapters).
 
-### Этап 4: интеграции
+### Stage 4: integrations
 
-- `russkit/zod` и `russkit/valibot`: готовые схемы (`zInn()`, `zSnils()`, `zRuPhone()`) с русскими сообщениями.
-- React-хук `usePhoneMask` и компонент-маска для популярных UI-библиотек в отдельном пакете `@russkit/react`.
-- Python: `russkit.contrib.django` (валидаторы и поля форм), `russkit.contrib.pydantic` (типы), DRF-сериализаторы.
-- Генератор тестовых данных: `fake.inn()`, `fake.snils()`, `fake.account(bik)` с корректными контрольными суммами для тестов и сидов. Сами пользователи это часто ищут, и это даёт отдельный трафик.
+- `russkit/zod` and `russkit/valibot`: ready-made schemas (`zInn()`, `zSnils()`, `zRuPhone()`) with Russian messages.
+- A React hook `usePhoneMask` and a mask component for popular UI libraries in a separate `@russkit/react` package.
+- Python: `russkit.contrib.django` (validators and form fields), `russkit.contrib.pydantic` (types), DRF serializers.
+- A test data generator: `fake.inn()`, `fake.snils()`, `fake.account(bik)` with correct checksums for tests and seeds. Users often search for this themselves, and it brings its own traffic.
 
-### Этап 5: продвижение
+### Stage 5: promotion
 
-- Статья на Хабре «Как правильно проверять реквизиты в формах: контрольные суммы, о которых вы не знали».
-- Онлайн-демо на GitHub Pages: проверка реквизитов и сумма прописью (сама по себе SEO-страница с трафиком из поиска).
-- Публикация в русскоязычных Telegram-каналах для фронтенд- и бэкенд-разработчиков.
+- An article on Habr: «Как правильно проверять реквизиты в формах: контрольные суммы, о которых вы не знали» ("How to validate requisites in forms properly: checksums you did not know about").
+- An online demo on GitHub Pages: requisites validation and amounts in words (an SEO page in its own right, with traffic from search).
+- Posts in Russian-language Telegram channels for frontend and backend developers.
 
-### Метрики
+### Metrics
 
-Загрузки npm и PyPI, количество issues с найденными ошибками в эталонах (цель: ноль), запросы новых реквизитов как сигнал приоритетов этапа 2.
+npm and PyPI downloads, the number of issues reporting errors in reference values (goal: zero), and requests for new requisites as a signal for stage 2 priorities.
