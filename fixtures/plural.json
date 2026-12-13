@@ -1,0 +1,804 @@
+{
+  "description": "Reference cases for russkit/plural, shared by the TypeScript and Python test suites. Format: fixtures/README.md.",
+  "forms": ["файл", "файла", "файлов"],
+  "integerCategories": {
+    "description": "CLDR categories of the integers 0..200 from Intl.PluralRules(\"ru\"); the TypeScript suite re-checks them against Intl.",
+    "categories": [
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "one",
+      "few",
+      "few",
+      "few",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many",
+      "many"
+    ]
+  },
+  "units": {
+    "second": ["секунда", "секунды", "секунд"],
+    "minute": ["минута", "минуты", "минут"],
+    "hour": ["час", "часа", "часов"],
+    "day": ["день", "дня", "дней"],
+    "week": ["неделя", "недели", "недель"],
+    "month": ["месяц", "месяца", "месяцев"],
+    "year": ["год", "года", "лет"],
+    "ruble": ["рубль", "рубля", "рублей"],
+    "kopeck": ["копейка", "копейки", "копеек"],
+    "item": ["штука", "штуки", "штук"],
+    "person": ["человек", "человека", "человек"]
+  },
+  "cases": [
+    {
+      "call": "plural",
+      "args": [11, ["файл", "файла", "файлов"]],
+      "returns": "файлов"
+    },
+    {
+      "call": "plural",
+      "args": [12, ["файл", "файла", "файлов"]],
+      "returns": "файлов"
+    },
+    {
+      "call": "plural",
+      "args": [13, ["файл", "файла", "файлов"]],
+      "returns": "файлов"
+    },
+    {
+      "call": "plural",
+      "args": [14, ["файл", "файла", "файлов"]],
+      "returns": "файлов"
+    },
+    {
+      "call": "plural",
+      "args": [111, ["файл", "файла", "файлов"]],
+      "returns": "файлов"
+    },
+    {
+      "call": "plural",
+      "args": [112, ["файл", "файла", "файлов"]],
+      "returns": "файлов"
+    },
+    {
+      "call": "plural",
+      "args": [213, ["файл", "файла", "файлов"]],
+      "returns": "файлов"
+    },
+    {
+      "call": "plural",
+      "args": [1014, ["файл", "файла", "файлов"]],
+      "returns": "файлов"
+    },
+    {
+      "call": "plural",
+      "args": [1000011, ["файл", "файла", "файлов"]],
+      "returns": "файлов"
+    },
+    {
+      "call": "plural",
+      "args": [0.5, ["файл", "файла", "файлов"]],
+      "returns": "файла"
+    },
+    {
+      "call": "plural",
+      "args": [1.5, ["файл", "файла", "файлов"]],
+      "returns": "файла"
+    },
+    {
+      "call": "plural",
+      "args": [2.25, ["файл", "файла", "файлов"]],
+      "returns": "файла"
+    },
+    {
+      "call": "plural",
+      "args": [11.5, ["файл", "файла", "файлов"]],
+      "returns": "файла"
+    },
+    {
+      "call": "plural",
+      "args": [-0.1, ["файл", "файла", "файлов"]],
+      "returns": "файла"
+    },
+    {
+      "call": "plural",
+      "args": [-1, ["файл", "файла", "файлов"]],
+      "returns": "файл"
+    },
+    {
+      "call": "plural",
+      "args": [-2, ["файл", "файла", "файлов"]],
+      "returns": "файла"
+    },
+    {
+      "call": "plural",
+      "args": [-5, ["файл", "файла", "файлов"]],
+      "returns": "файлов"
+    },
+    {
+      "call": "plural",
+      "args": [-11, ["файл", "файла", "файлов"]],
+      "returns": "файлов"
+    },
+    {
+      "call": "plural",
+      "args": [
+        {
+          "$int": "-21"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "returns": "файл"
+    },
+    {
+      "call": "plural",
+      "args": [
+        {
+          "$num": "-0"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "returns": "файлов"
+    },
+    {
+      "call": "plural",
+      "args": [
+        {
+          "$int": "100000000000000001"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "returns": "файл"
+    },
+    {
+      "call": "plural",
+      "args": [
+        {
+          "$int": "1000000000000000000000000000001"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "returns": "файл"
+    },
+    {
+      "call": "plural",
+      "args": [
+        {
+          "$int": "1000000000000000000000000000003"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "returns": "файла"
+    },
+    {
+      "call": "plural",
+      "args": [
+        {
+          "$int": "1000000000000000000000000000011"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "returns": "файлов"
+    },
+    {
+      "call": "plural",
+      "args": [
+        {
+          "$int": "0"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "returns": "файлов"
+    },
+    {
+      "call": "plural",
+      "args": [
+        {
+          "$num": "NaN"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "returns": "файлов"
+    },
+    {
+      "call": "plural",
+      "args": [
+        {
+          "$num": "Infinity"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "returns": "файлов"
+    },
+    {
+      "call": "plural",
+      "args": [
+        {
+          "$num": "-Infinity"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "returns": "файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [1, ["файл", "файла", "файлов"]],
+      "returns": "1 файл"
+    },
+    {
+      "call": "pluralize",
+      "args": [12, ["файл", "файла", "файлов"]],
+      "returns": "12 файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [3, ["день", "дня", "дней"]],
+      "returns": "3 дня"
+    },
+    {
+      "call": "pluralize",
+      "args": [-2, ["файл", "файла", "файлов"]],
+      "returns": "-2 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [
+        {
+          "$int": "21"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "returns": "21 файл"
+    },
+    {
+      "call": "pluralize",
+      "args": [1.5, ["файл", "файла", "файлов"]],
+      "returns": "1,5 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [0.5, ["файл", "файла", "файлов"]],
+      "returns": "0,5 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [-2.25, ["файл", "файла", "файлов"]],
+      "returns": "-2,25 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [1234, ["файл", "файла", "файлов"]],
+      "returns": "1234 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [
+        {
+          "$int": "18446744073709551616"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "returns": "18446744073709551616 файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [
+        {
+          "$num": "NaN"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "returns": "NaN файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [
+        {
+          "$num": "Infinity"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "returns": "Infinity файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [
+        {
+          "$num": "-Infinity"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "returns": "-Infinity файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [
+        {
+          "$num": "-0"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "returns": "0 файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [1234, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": true
+      },
+      "returns": "1\u00a0234 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [1000000, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": true
+      },
+      "returns": "1\u00a0000\u00a0000 файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [1234.5, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": true
+      },
+      "returns": "1\u00a0234,5 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [
+        {
+          "$int": "18446744073709551616"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "opts": {
+        "format": true
+      },
+      "returns": "18\u00a0446\u00a0744\u00a0073\u00a0709\u00a0551\u00a0616 файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [1.5, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": {
+          "minimumFractionDigits": 2
+        }
+      },
+      "returns": "1,50 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [12345, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": {
+          "useGrouping": false
+        }
+      },
+      "returns": "12345 файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [1, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": {
+          "minimumFractionDigits": 1
+        }
+      },
+      "returns": "1,0 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [
+        {
+          "$int": "1"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "opts": {
+        "format": {
+          "minimumFractionDigits": 1
+        }
+      },
+      "returns": "1,0 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [21, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": {
+          "minimumFractionDigits": 2
+        }
+      },
+      "returns": "21,00 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [1.0004, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": true
+      },
+      "returns": "1 файл"
+    },
+    {
+      "call": "pluralize",
+      "args": [1.0005, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": true
+      },
+      "returns": "1,001 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [1.5, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": {
+          "maximumFractionDigits": 0
+        }
+      },
+      "returns": "2 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [4.6, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": {
+          "maximumFractionDigits": 0
+        }
+      },
+      "returns": "5 файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [-2.5, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": {
+          "maximumFractionDigits": 0
+        }
+      },
+      "returns": "-3 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [-1, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": true
+      },
+      "returns": "-1 файл"
+    },
+    {
+      "call": "pluralize",
+      "args": [
+        {
+          "$num": "-0"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "opts": {
+        "format": true
+      },
+      "returns": "-0 файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [-0.0001, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": true
+      },
+      "returns": "-0 файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [
+        {
+          "$num": "NaN"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "opts": {
+        "format": true
+      },
+      "returns": "не\u00a0число файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [
+        {
+          "$num": "Infinity"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "opts": {
+        "format": true
+      },
+      "returns": "∞ файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [
+        {
+          "$num": "-Infinity"
+        },
+        ["файл", "файла", "файлов"]
+      ],
+      "opts": {
+        "format": true
+      },
+      "returns": "-∞ файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [0.30000000000000004, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": true
+      },
+      "returns": "0,3 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [1, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": {
+          "minimumFractionDigits": 5
+        }
+      },
+      "returns": "1,00000 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [1.123456789, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": {
+          "maximumFractionDigits": 1
+        }
+      },
+      "returns": "1,1 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [1e21, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": true
+      },
+      "returns": "1\u00a0000\u00a0000\u00a0000\u00a0000\u00a0000\u00a0000\u00a0000 файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [1234, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": false
+      },
+      "returns": "1234 файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [5, ["файл", "файла", "файлов"]],
+      "opts": {
+        "hideNumber": true
+      },
+      "returns": "файлов"
+    },
+    {
+      "call": "pluralize",
+      "args": [1, ["файл", "файла", "файлов"]],
+      "opts": {
+        "hideNumber": true,
+        "format": true
+      },
+      "returns": "файл"
+    },
+    {
+      "call": "pluralize",
+      "args": [1, ["файл", "файла", "файлов"]],
+      "opts": {
+        "hideNumber": true,
+        "format": {
+          "minimumFractionDigits": 1
+        }
+      },
+      "returns": "файла"
+    },
+    {
+      "call": "pluralize",
+      "args": [1, ["файл", "файла", "файлов"]],
+      "opts": {
+        "format": {
+          "minimumFractionDigits": 5,
+          "maximumFractionDigits": 2
+        }
+      },
+      "throws": "RangeError"
+    }
+  ]
+}
