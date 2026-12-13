@@ -1,1 +1,184 @@
-# russkit
+# 🇷🇺 russkit
+
+[![PyPI](https://img.shields.io/pypi/v/russkit)](https://pypi.org/project/russkit/)
+[![Python](https://img.shields.io/pypi/pyversions/russkit)](https://pypi.org/project/russkit/)
+[![CI](https://github.com/nightlightmare/russkit/actions/workflows/python.yml/badge.svg)](https://github.com/nightlightmare/russkit/actions/workflows/python.yml)
+[![license](https://img.shields.io/pypi/l/russkit)](https://github.com/nightlightmare/russkit/blob/main/LICENSE)
+
+**Всё, что каждый российский проект пишет заново.** Склонение после чисел, сумма прописью, проверка реквизитов с контрольными суммами и телефоны +7. Чистый Python 3.11+, без зависимостей, с типами (`py.typed`, mypy `--strict`).
+
+```bash
+pip install russkit
+```
+
+Это Python-порт [npm-пакета `russkit`](https://github.com/nightlightmare/russkit#readme) с тем же поведением: обе реализации проходят один набор эталонных тестов (`fixtures/` в репозитории).
+
+| Модуль               | Что внутри                                                             |
+| -------------------- | ---------------------------------------------------------------------- |
+| `russkit.plural`     | склонение после чисел                                                  |
+| `russkit.words`      | число и сумма прописью                                                 |
+| `russkit.requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт |
+| `russkit.phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе        |
+
+Все функции доступны и из корня (`from russkit import pluralize`), но рекомендуется импорт из модуля: `from russkit.plural import pluralize`. Обратите внимание: `russkit.plural` как атрибут корневого пакета — это функция `plural`, а не модуль, поэтому пишите `from russkit.plural import …`, а не `import russkit.plural`.
+
+Примеры ниже проверяются при каждой сборке (`python -m doctest README.md`).
+
+## Склонение после чисел
+
+```pycon
+>>> from russkit.plural import create_plural, plural, pluralize, units
+>>> pluralize(1, ("файл", "файла", "файлов"))
+'1 файл'
+>>> pluralize(12, ("файл", "файла", "файлов"))
+'12 файлов'
+>>> pluralize(1.5, ("файл", "файла", "файлов"))
+'1,5 файла'
+>>> pluralize(3, units.day)
+'3 дня'
+>>> plural(5, ("файл", "файла", "файлов"))
+'файлов'
+>>> files = create_plural(("файл", "файла", "файлов"))
+>>> files(1234, format=True)  # разряды через неразрывный пробел
+'1\xa0234 файла'
+>>> files(1, format={"minimum_fraction_digits": 1})
+'1,0 файла'
+>>> files(7, hide_number=True)
+'файлов'
+
+```
+
+- `plural(n, forms)` возвращает только слово; `pluralize(n, forms, *, format=False, hide_number=False)` возвращает число и слово. `n` может быть `int`, `float` или `Decimal`.
+- `forms` всегда три формы: для 1, для 2 и для 5 (`("день", "дня", "дней")`).
+- `format=True` форматирует число как `Intl.NumberFormat("ru-RU")`: разряды через неразрывный пробел, не больше трёх знаков после запятой. Словарь `NumberFormat` задаёт `minimum_fraction_digits`, `maximum_fraction_digits` и `use_grouping`. Форма слова согласуется с выведенным числом: «1,0 файла», «1 файл» для 1,0004. Без `format` число выводится как есть, дробная часть через запятую.
+- `units`: готовые формы `second`, `minute`, `hour`, `day`, `week`, `month`, `year`, `ruble`, `kopeck`, `item`, `person`.
+
+**Правила.** Берётся абсолютное значение (`-2 файла`). Дробные числа получают форму `few` («1,5 файла»). Числа на 11–14 получают форму `many` («11 файлов»). `int` обрабатывается точно при любом размере. `nan` и `inf` получают форму `many`. `Decimal` с дробной частью в записи считается дробным: `Decimal("1.0")` — «1,0 файла».
+
+## Сумма прописью
+
+```pycon
+>>> from decimal import Decimal
+>>> from russkit.words import amount_in_words, amount_in_words_from_minor, number_to_words
+>>> amount_in_words(Decimal("1234.56"))
+'Одна тысяча двести тридцать четыре рубля 56 копеек'
+>>> amount_in_words("2000000", currency="USD", minor="none")
+'Два миллиона долларов США'
+>>> amount_in_words("1 000 000,00", minor="words")
+'Один миллион рублей ноль копеек'
+>>> amount_in_words(100)  # int — это рубли
+'Сто рублей 00 копеек'
+>>> amount_in_words_from_minor(123456)  # сумма в копейках
+'Одна тысяча двести тридцать четыре рубля 56 копеек'
+>>> amount_in_words_from_minor(2100, currency="EUR", zero_minor=False)
+'Двадцать одно евро'
+>>> number_to_words(2, gender="f")
+'две'
+>>> number_to_words(21_000)
+'двадцать одна тысяча'
+>>> number_to_words(1_000_001)
+'один миллион один'
+
+```
+
+**Передавайте суммы как `Decimal`, строку или в копейках через `amount_in_words_from_minor`, чтобы избежать ошибок плавающей точки.**
+
+`amount_in_words` принимает сумму в рублях (основных единицах валюты): `Decimal`, `int`, `str` или `float`. Строка разбирается точно: пробелы (в том числе неразрывные) убираются, дробная часть отделяется точкой или запятой (`"1 234,56"`, `"1234.56"`, `"-5.30"`). `float` читается по кратчайшей записи, как `String(n)` в JavaScript, поэтому `0.1 + 0.2` даёт 30 копеек, а числа, которые JavaScript пишет в экспоненциальной форме (`1e21`, `1e-7`), дают `ValueError`. Лишние знаки дробной части округляются: 5 и больше — вверх (от нуля) (`"1.005"` → 1 рубль 01 копейка).
+
+`amount_in_words_from_minor(amount)` принимает целое количество копеек (центов, вообще дробных единиц валюты) как `int` или строку. Число знаков дробной части берётся из `minor_units` валюты. Дробное значение даёт `ValueError`.
+
+Обе функции поддерживают суммы по модулю меньше 10²¹ рублей (до квинтиллионов) и принимают одни и те же именованные аргументы:
+
+| Аргумент     | По умолчанию | Что делает                                                                       |
+| ------------ | ------------ | -------------------------------------------------------------------------------- |
+| `currency`   | `"RUB"`      | код из `currencies` (`RUB`, `USD`, `EUR`, `CNY`, `KZT`, `BYN`) или `CurrencyDef` |
+| `minor`      | `"digits"`   | копейки цифрами (`56 копеек`), словами (`"words"`) или без них (`"none"`)¹       |
+| `capitalize` | `True`       | первая буква заглавная                                                           |
+| `zero_minor` | `True`       | показывать «00 копеек»; `False` убирает нулевые копейки                          |
+
+¹ `minor="none"` просто отбрасывает копейки, без округления: `amount_in_words("5.99", minor="none")` — «Пять рублей».
+
+`number_to_words(n, *, gender="m")` пишет целое число прописью; `gender` — род существительного (`"m"`, `"f"`, `"n"`), он влияет на «один/одна/одно» и «два/две». «Тысяча» всегда женского рода, «миллион» и дальше — мужского. Отрицательные числа начинаются с «минус». Поддерживаются числа по модулю меньше 10²¹; дробные числа, `nan`, `inf` и слишком большие значения дают `ValueError`.
+
+Своя валюта:
+
+```pycon
+>>> from russkit.words import CurrencyDef, CurrencyUnit
+>>> pound = CurrencyDef(
+...     major=CurrencyUnit(("фунт", "фунта", "фунтов"), "m"),
+...     minor=CurrencyUnit(("пенни", "пенни", "пенни"), "n"),
+...     minor_units=2,
+... )
+>>> amount_in_words("2.01", currency=pound, minor="words")
+'Два фунта одно пенни'
+
+```
+
+## Проверка реквизитов
+
+```pycon
+>>> from russkit.requisites import messages, validate_account, validate_inn
+>>> validate_inn("7707083893")
+InnResult(valid=True, normalized='7707083893', error=None, kind='legal')
+>>> r = validate_account("40702810078000000001", "044525225")
+>>> r.valid, r.error, messages[r.error]
+(False, 'checksum', 'Неверное контрольное число')
+
+```
+
+| Функция                                  | Что проверяет                                                                          | Коды ошибок                                                      |
+| ---------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `validate_inn(v)`                        | ИНН юрлица (10) и физлица/ИП (12), контрольные цифры; `kind`: `legal` или `individual` | `empty`, `not_digits`, `wrong_length`, `checksum`                |
+| `validate_kpp(v)`                        | формат КПП: 4 цифры, 2 цифры или латинские буквы, 3 цифры                              | `empty`, `wrong_format`                                          |
+| `validate_ogrn(v)`, `validate_ogrnip(v)` | ОГРН (13) и ОГРНИП (15), контрольная цифра                                             | `empty`, `not_digits`, `wrong_length`, `checksum`                |
+| `validate_snils(v)`                      | СНИЛС, контрольное число (принимает `112-233-445 95`)                                  | `empty`, `not_digits`, `wrong_length`, `checksum`                |
+| `validate_bik(v)`                        | БИК: 9 цифр, начинается с `00`–`04`                                                    | `empty`, `not_digits`, `wrong_length`, `wrong_prefix`            |
+| `validate_account(account, bik)`         | расчётный счёт по БИК                                                                  | `empty`, `not_digits`, `wrong_length`, `invalid_bik`, `checksum` |
+| `validate_corr_account(account, bik)`    | корреспондентский счёт по БИК                                                          | `empty`, `not_digits`, `wrong_length`, `invalid_bik`, `checksum` |
+| `format_snils(v)`                        | `"11223344595"` → `"112-233-445 95"`                                                   | —                                                                |
+
+Валидаторы не бросают исключений и возвращают неизменяемый dataclass `ValidationResult`: `valid`, `normalized` (значение без пробелов и дефисов, готовое для сохранения в БД) и `error` (код ошибки; тип `Literal`). Пробелы, неразрывные пробелы, дефисы и тире, а также полноширинные цифры (`０-９`) при вводе допускаются.
+
+`messages` содержит русские тексты по умолчанию (неизменяемый словарь). Свои формулировки: `{**messages, "checksum": "Проверьте номер: в нём опечатка"}`.
+
+## Телефоны
+
+```pycon
+>>> from russkit.phone import format_as_you_type, format_phone, is_valid_phone, parse_phone
+>>> parse_phone("8 (912) 345-67-89")
+ParsedPhone(e164='+79123456789', national='8 (912) 345-67-89', international='+7 912 345-67-89', type='mobile', country='RU')
+>>> format_phone("79123456789", "national")
+'8 (912) 345-67-89'
+>>> format_phone("79123456789")
+'+79123456789'
+>>> is_valid_phone("+7 701 123 45 67", country="RU")  # это Казахстан
+False
+>>> format_as_you_type("+7912345").value
+'+7 (912) 345'
+
+```
+
+**Что принимается.** `8 912 345 67 89`, `+7(912)3456789`, `79123456789`, `9123456789`, `+7 8 912 345 67 89` (лишняя восьмёрка), буквы и прочий мусор вокруг цифр, полноширинные цифры. Неполные номера, лишние цифры (в том числе добавочный номер) и номера других стран дают `None`.
+
+| Функция                                  | Что делает                                                                                                                                                  |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `parse_phone(text)`                      | `ParsedPhone` или `None`                                                                                                                                    |
+| `format_phone(text, style="e164")`       | `"e164"` `+79123456789`, `"national"` `8 (912) 345-67-89`, `"international"` `+7 912 345-67-89`, `"mask"` `+7 (912) 345-67-89`; `None` для неверного номера |
+| `is_valid_phone(text, *, country, type)` | `country`: `"RU"`, `"KZ"` или `"any"` (по умолчанию); `type`: `"mobile"` или `"any"` (по умолчанию)                                                         |
+| `format_as_you_type(partial)`            | `AsYouType(value, digits, complete)` для поля ввода                                                                                                         |
+
+**Страна и тип** определяются по коду: 9xx — мобильные РФ; 3xx, 4xx, 8xx — стационарные РФ; 6xx и 7xx — Казахстан (70x, 747, 77x — мобильные; 71x, 72x — стационарные; остальные — `unknown`). Данных об операторах нет.
+
+## Для мейнтейнеров
+
+Пакет версионируется отдельно от npm (`python/CHANGELOG.md`). Публикация на PyPI запускается тегом `py-v<версия>` (например, `py-v0.1.0`) через workflow `release-python.yml` с PyPI Trusted Publishing (OIDC, без токенов) и аттестациями. Перед первым релизом мейнтейнер один раз настраивает trusted publisher на pypi.org: проект `russkit`, владелец `nightlightmare`, репозиторий `russkit`, workflow `release-python.yml`, окружение `pypi` (подробнее в `docs/adr/0016-python-release-flow.md`).
+
+## Лицензия
+
+MIT © nightlightmare
+
+---
+
+### English
+
+Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`). Pure Python 3.11+, zero dependencies, typed.
