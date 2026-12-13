@@ -32,16 +32,16 @@ export function plural(n: number | bigint, forms: Forms): string {
  */
 export function pluralize(n: number | bigint, forms: Forms, opts?: PluralizeOptions): string {
   const format = opts?.format
-  let num = String(n).replace('.', ',')
-  let index = formIndex(n)
-  if (format) {
-    num = new Intl.NumberFormat('ru-RU', format === true ? undefined : format).format(n)
-    // The form agrees with the displayed number: «1,0 файла», «5 тыс. файлов». Only its digits and
-    // the decimal comma matter; a fraction takes "few", an integer its last two digits.
-    const shown = num.replace(/[^\d,]/g, '')
-    index = shown.includes(',') ? 1 : formIndex(+shown.slice(-2))
-  }
-  return opts?.hideNumber ? forms[index] : `${num} ${forms[index]}`
+  const num = format
+    ? new Intl.NumberFormat('ru-RU', format === true ? undefined : format).format(n)
+    : String(n).replace('.', ',')
+  // With `format`, the form agrees with the displayed number («1,0 файла», «5 тыс. файлов»): a
+  // decimal comma means a fraction ("few"), otherwise the last two digits decide.
+  const word =
+    forms[
+      format ? (num.includes(',') ? 1 : formIndex(+num.replace(/\D/g, '').slice(-2))) : formIndex(n)
+    ]
+  return opts?.hideNumber ? word : `${num} ${word}`
 }
 
 /**
