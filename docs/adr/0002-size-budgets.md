@@ -1,7 +1,7 @@
 # 2. How the size budgets are measured
 
 Date: 2026-12-12. Status: accepted. Amended 2026-12-13: the typical-import rule now applies to
-every module (maintainer decision on PR #9).
+every module (maintainer decision on PR #9); `./phone` added.
 
 ## Context
 
@@ -22,8 +22,9 @@ encoding was tried and came out larger, because gzip already exploits the repeat
   - `./words`: `{ amountInWords, numberToWords }` ≤ 1.5 kB; `./words, all exports` (adds
     `amountInWordsFromMinor`) ≤ 1.6 kB.
   - `./requisites`: everything is the typical import, ≤ 1.2 kB.
+  - `./phone`: everything is the typical import, ≤ 1 kB.
 - The root `.` entry has no spec budget; it is limited to the sum of the full-subpath limits it
-  re-exports (650 B + 1.6 kB + 1.2 kB = 3.45 kB).
+  re-exports (650 B + 1.6 kB + 1.2 kB + 1 kB = 4.45 kB).
 
 ## Consequences
 

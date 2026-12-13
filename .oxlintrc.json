@@ -6,5 +6,13 @@
     "suspicious": "warn",
     "perf": "warn"
   },
-  "ignorePatterns": ["dist", "coverage"]
+  "ignorePatterns": ["dist", "coverage"],
+  "rules": {
+    "vitest/expect-expect": [
+      "error",
+      {
+        "assertFunctionNames": ["expect", "expectEach", "expectTypeOf"]
+      }
+    ]
+  }
 }

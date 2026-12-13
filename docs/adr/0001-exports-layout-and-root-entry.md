@@ -14,8 +14,8 @@ contains.
   (`.d.ts` / `.d.cts`) and `default`. This is what `attw --profile node16` needs to resolve the
   correct declaration flavour for CJS and ESM consumers; the flat form points both at one `.d.ts`.
 - File names follow §8: `dist/<subpath>.{js,cjs,d.ts,d.cts}`.
-- `.` re-exports every shipped module (`export *` from `plural` and `requisites`). The exported
-  names do not collide. New modules are added to the root entry when they ship.
+- `.` re-exports every shipped module (`export *` from `plural`, `requisites`, `words` and
+  `phone`). The exported names do not collide. New modules are added to the root entry when they ship.
 
 ## Consequences
 

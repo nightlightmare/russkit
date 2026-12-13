@@ -55,3 +55,20 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 - **Indeclinable** (несклоняемое): a noun with one form for every number: евро, тенге.
 - **Round half up**: extra fraction digits are rounded away from zero when the first dropped
   digit is 5 or more (`1.005` → 1.01).
+
+## phone
+
+- **+7 plan**: the numbering plan shared by Russia and Kazakhstan under country code 7. Codes
+  3xx, 4xx, 8xx, 9xx are Russian; 6xx and 7xx are Kazakh.
+- **National number**: the 10 digits after the country code: a 3-digit code and a 7-digit
+  subscriber number (`912 345-67-89`). What `formatAsYouType` returns as `digits`.
+- **Code** (код оператора или города): the first 3 digits of the national number. Its first
+  digits give the country and type (`mobile`, `landline`, `unknown`); no operator data.
+- **Trunk prefix** (префикс выхода на междугороднюю связь): the `8` dialled before the national
+  number inside Russia and Kazakhstan: `8 (912) 345-67-89`, the `national` style.
+- **Extra eight**: a trunk `8` written after `+7` by mistake: `+7 8 912 345 67 89`. Dropped when
+  the number has 12 digits.
+- **E.164**: the international format with `+`, country code and no separators:
+  `+79123456789`. The form to store.
+- **Mask**: the `+7 (912) 345-67-89` layout of an input field; a **partial mask** is a prefix of
+  it that ends with a digit (`+7 (912) 3`).

@@ -37,15 +37,28 @@ const words = (m) => {
   assert.equal(m.amountInWords(100n), 'Сто рублей 00 копеек')
   assert.equal(m.currencies.EUR.major.gender, 'n')
 }
+const phone = (m) => {
+  assert.equal(m.parsePhone('8 (912) 345-67-89')?.e164, '+79123456789')
+  assert.equal(m.parsePhone('+7 701 123 45 67')?.country, 'KZ')
+  assert.equal(m.formatPhone('79123456789', 'national'), '8 (912) 345-67-89')
+  assert.equal(m.isValidPhone('+7 495 123-45-67', { country: 'RU', type: 'mobile' }), false)
+  assert.deepEqual(m.formatAsYouType('+7912345'), {
+    value: '+7 (912) 345',
+    digits: '912345',
+    complete: false,
+  })
+}
 const checks = {
   '.': (m) => {
     plural(m)
     words(m)
     requisites(m)
+    phone(m)
   },
   './plural': plural,
   './words': words,
   './requisites': requisites,
+  './phone': phone,
 }
 
 for (const [subpath, target] of Object.entries(pkg.exports)) {
