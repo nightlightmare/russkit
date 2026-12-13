@@ -72,3 +72,17 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
   `+79123456789`. The form to store.
 - **Mask**: the `+7 (912) 345-67-89` layout of an input field; a **partial mask** is a prefix of
   it that ends with a digit (`+7 (912) 3`).
+
+## shared fixtures and the Python port
+
+- **Shared fixture**: a JSON file in `fixtures/` (one per module) with reference cases that
+  both the TypeScript and the Python test suites run (ADR 0014).
+- **Case**: one entry of a fixture's `cases`: a call of a public function (`call`, `args`,
+  `opts`) and its expected outcome (`returns`, `matches` or `throws`).
+- **Reference table**: a fixture entry that is not a single call, such as the hand-written
+  spellings or the valid reference requisites; each suite derives its own tests from it.
+- **Port** (порт): the Python package in `python/`, the same API in snake_case with the same
+  behaviour (ADR 0015). The TypeScript implementation is the reference; a behaviour change
+  updates the fixtures and both implementations together.
+- **`$int` / `$num`**: the fixture tags for numbers JSON cannot hold: a `bigint`/`int` of any
+  size, and `NaN`, `±Infinity`, `-0`.

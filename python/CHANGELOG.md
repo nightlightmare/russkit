@@ -1,0 +1,22 @@
+# Changelog
+
+The Python package `russkit` is versioned independently of the npm package. Releases are
+published to PyPI from `py-v<version>` tags (ADR 0016).
+
+## 0.1.0 (unreleased)
+
+First real release; `0.0.1` only reserved the name on PyPI.
+
+- `russkit.plural`: `plural`, `pluralize` (with `format=True` or a `NumberFormat` dict, and
+  `hide_number`), `create_plural` and `units`. Accepts `int`, `float` and `Decimal`.
+- `russkit.words`: `number_to_words`, `amount_in_words` (major units as `Decimal`, `int`, `str`
+  or `float`), `amount_in_words_from_minor` (an integer count of minor units), `currencies`
+  (RUB, USD, EUR, CNY, KZT, BYN) and custom `CurrencyDef`s.
+- `russkit.requisites`: `validate_inn`, `validate_kpp`, `validate_ogrn`, `validate_ogrnip`,
+  `validate_snils`, `validate_bik`, `validate_account`, `validate_corr_account`,
+  `format_snils` and `messages`. Validators return frozen `ValidationResult` dataclasses with the
+  same error codes as the TypeScript version.
+- `russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone` and `format_as_you_type` for
+  +7 numbers (Russia and Kazakhstan).
+- Behaviour matches the TypeScript package: both pass the shared fixtures in `fixtures/`.
+- Pure Python 3.11+, zero dependencies, typed (`py.typed`, mypy `--strict`).

@@ -355,7 +355,7 @@ npm ищет и по кириллическим ключевым словам, �
 
 **PyPI summary:** `Russian dev toolkit: plural forms, amount in words, INN/OGRN/SNILS/BIK/account validation, +7 phones. Pure Python, typed.`
 
-**Классификаторы:** `Natural Language :: Russian`, `Programming Language :: Python :: 3.9`…`3.13`, `License :: OSI Approved :: MIT License`, `Typing :: Typed`, `Framework :: Django`, `Framework :: Pydantic :: 2` (после появления интеграций).
+**Классификаторы:** `Natural Language :: Russian`, `Programming Language :: Python :: 3.11`…`3.15` (поддерживаются версии ≥ 3.11, см. ADR 0013 и issue #4), `License :: OSI Approved :: MIT License`, `Typing :: Typed`, `Framework :: Django`, `Framework :: Pydantic :: 2` (после появления интеграций).
 
 ````markdown
 # 🇷🇺 russkit

@@ -1,0 +1,751 @@
+{
+  "description": "Reference cases for russkit/requisites, shared by the TypeScript and Python test suites. Format: fixtures/README.md.",
+  "references": {
+    "description": "Valid reference values (docs/spec.md §5). Each suite derives from them: every single-digit mutation gives `checksum`; separators, NBSP and full-width digits normalize to the value; and `empty`, `not_digits`, `wrong_length` cases. `extraArgs` follow the value.",
+    "values": [
+      {
+        "call": "validateInn",
+        "value": "7707083893"
+      },
+      {
+        "call": "validateInn",
+        "value": "500100732259"
+      },
+      {
+        "call": "validateOgrn",
+        "value": "1027700132195"
+      },
+      {
+        "call": "validateOgrnip",
+        "value": "304500116000157"
+      },
+      {
+        "call": "validateSnils",
+        "value": "11223344595"
+      },
+      {
+        "call": "validateAccount",
+        "value": "40702810078000000000",
+        "extraArgs": ["044525225"]
+      },
+      {
+        "call": "validateCorrAccount",
+        "value": "30101810400000000225",
+        "extraArgs": ["044525225"]
+      }
+    ]
+  },
+  "collisions": {
+    "description": "Known collisions: a single-digit typo the control number cannot detect. Both values are valid.",
+    "values": [
+      {
+        "call": "validateInn",
+        "note": "remainder 10 → 0",
+        "original": "3449786900",
+        "typo": "9449786900"
+      },
+      {
+        "call": "validateOgrn",
+        "note": "remainder 10 → 0",
+        "original": "1184011070430",
+        "typo": "0184011070430"
+      },
+      {
+        "call": "validateOgrnip",
+        "note": "remainder 0 → 10",
+        "original": "347577104656340",
+        "typo": "447577104656340"
+      },
+      {
+        "call": "validateSnils",
+        "note": "sum 100 → 101",
+        "original": "14100840800",
+        "typo": "14100840900"
+      }
+    ]
+  },
+  "weights": {
+    "description": "Weights for the test-side generators of valid values. `inn`: the 12-digit INN weights (shorter keys use a suffix); `account`: repeated over the 23-digit key.",
+    "inn": [3, 7, 2, 4, 10, 3, 5, 9, 4, 6, 8],
+    "account": [7, 1, 3]
+  },
+  "messages": {
+    "empty": "Значение не заполнено",
+    "not_digits": "Допустимы только цифры",
+    "wrong_length": "Неверное количество цифр",
+    "checksum": "Неверное контрольное число",
+    "wrong_format": "Неверный формат",
+    "wrong_prefix": "Неверные первые цифры",
+    "invalid_bik": "Неверный БИК"
+  },
+  "cases": [
+    {
+      "call": "validateInn",
+      "args": ["7707083893"],
+      "returns": {
+        "valid": true,
+        "normalized": "7707083893",
+        "kind": "legal"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["500100732259"],
+      "returns": {
+        "valid": true,
+        "normalized": "500100732259",
+        "kind": "individual"
+      }
+    },
+    {
+      "call": "validateOgrn",
+      "args": ["1027700132195"],
+      "returns": {
+        "valid": true,
+        "normalized": "1027700132195"
+      }
+    },
+    {
+      "call": "validateOgrnip",
+      "args": ["304500116000157"],
+      "returns": {
+        "valid": true,
+        "normalized": "304500116000157"
+      }
+    },
+    {
+      "call": "validateSnils",
+      "args": ["112-233-445 95"],
+      "returns": {
+        "valid": true,
+        "normalized": "11223344595"
+      }
+    },
+    {
+      "call": "validateBik",
+      "args": ["044525225"],
+      "returns": {
+        "valid": true,
+        "normalized": "044525225"
+      }
+    },
+    {
+      "call": "validateAccount",
+      "args": ["40702810078000000000", "044525225"],
+      "returns": {
+        "valid": true,
+        "normalized": "40702810078000000000"
+      }
+    },
+    {
+      "call": "validateCorrAccount",
+      "args": ["30101810400000000225", "044525225"],
+      "returns": {
+        "valid": true,
+        "normalized": "30101810400000000225"
+      }
+    },
+    {
+      "call": "validateAccount",
+      "args": ["40702810078000000001", "044525225"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "call": "validateCorrAccount",
+      "args": ["40702810078000000000", "044525225"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "call": "validateAccount",
+      "args": ["30101810400000000225", "044525225"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["77070838931"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_length"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["7707083890"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["500100732250"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["500100732209"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["77О7083893"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": [" 7707\u00a0083\u2011893 "],
+      "returns": {
+        "valid": true,
+        "normalized": "7707083893",
+        "kind": "legal"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["7707\u2212083893"],
+      "returns": {
+        "valid": true,
+        "normalized": "7707083893",
+        "kind": "legal"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["7707\uff0d083893"],
+      "returns": {
+        "valid": true,
+        "normalized": "7707083893",
+        "kind": "legal"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["7707\u202f083893"],
+      "returns": {
+        "valid": true,
+        "normalized": "7707083893",
+        "kind": "legal"
+      }
+    },
+    {
+      "call": "validateBik",
+      "args": [" 04-45-25-225 "],
+      "returns": {
+        "valid": true,
+        "normalized": "044525225"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["\ufeff7707083893\u3000"],
+      "returns": {
+        "valid": true,
+        "normalized": "7707083893",
+        "kind": "legal"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["7707083893\u001c"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["7707083893\u0085"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["7707083893\u200b"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["\u0667\u0667\u0660\u0667\u0660\u0668\u0663\u0668\u0669\u0663"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["7707083893_"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validateAccount",
+      "args": ["40702810078000000000", "０４４５２５２２５"],
+      "returns": {
+        "valid": true,
+        "normalized": "40702810078000000000"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": ["773601001"],
+      "returns": {
+        "valid": true,
+        "normalized": "773601001"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": ["7736AB001"],
+      "returns": {
+        "valid": true,
+        "normalized": "7736AB001"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": [" 7736-01-001 "],
+      "returns": {
+        "valid": true,
+        "normalized": "773601001"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": ["７７３６０１００１"],
+      "returns": {
+        "valid": true,
+        "normalized": "773601001"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": ["7736ab001"],
+      "returns": {
+        "valid": true,
+        "normalized": "7736AB001"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": [""],
+      "returns": {
+        "valid": false,
+        "error": "empty"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": ["   "],
+      "returns": {
+        "valid": false,
+        "error": "empty"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": ["77360100"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": ["7736010011"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": ["A73601001"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": ["773601A01"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": ["7736АБ001"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": ["7736_1001"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateSnils",
+      "args": ["00132667899"],
+      "returns": {
+        "valid": true,
+        "normalized": "00132667899"
+      }
+    },
+    {
+      "call": "validateSnils",
+      "args": ["00132667800"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "call": "validateSnils",
+      "args": ["00150881500"],
+      "returns": {
+        "valid": true,
+        "normalized": "00150881500"
+      }
+    },
+    {
+      "call": "validateSnils",
+      "args": ["00150881501"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "call": "validateSnils",
+      "args": ["00143754400"],
+      "returns": {
+        "valid": true,
+        "normalized": "00143754400"
+      }
+    },
+    {
+      "call": "validateSnils",
+      "args": ["00143754401"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "call": "validateSnils",
+      "args": ["00131875901"],
+      "returns": {
+        "valid": true,
+        "normalized": "00131875901"
+      }
+    },
+    {
+      "call": "validateSnils",
+      "args": ["00131875902"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "call": "validateSnils",
+      "args": ["944-620-062 00"],
+      "returns": {
+        "valid": true,
+        "normalized": "94462006200"
+      }
+    },
+    {
+      "call": "validateSnils",
+      "args": ["944-620-062 99"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "call": "validateSnils",
+      "args": ["001-001-998 00"],
+      "returns": {
+        "valid": true,
+        "normalized": "00100199800"
+      }
+    },
+    {
+      "call": "validateSnils",
+      "args": ["001-001-998 42"],
+      "returns": {
+        "valid": true,
+        "normalized": "00100199842"
+      }
+    },
+    {
+      "call": "validateSnils",
+      "args": ["000-000-001 99"],
+      "returns": {
+        "valid": true,
+        "normalized": "00000000199"
+      }
+    },
+    {
+      "call": "validateSnils",
+      "args": ["001-001-999 00"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "call": "validateBik",
+      "args": ["044525225"],
+      "returns": {
+        "valid": true,
+        "normalized": "044525225"
+      }
+    },
+    {
+      "call": "validateBik",
+      "args": ["044030653"],
+      "returns": {
+        "valid": true,
+        "normalized": "044030653"
+      }
+    },
+    {
+      "call": "validateBik",
+      "args": ["004525988"],
+      "returns": {
+        "valid": true,
+        "normalized": "004525988"
+      }
+    },
+    {
+      "call": "validateBik",
+      "args": ["024501901"],
+      "returns": {
+        "valid": true,
+        "normalized": "024501901"
+      }
+    },
+    {
+      "call": "validateBik",
+      "args": ["017003983"],
+      "returns": {
+        "valid": true,
+        "normalized": "017003983"
+      }
+    },
+    {
+      "call": "validateBik",
+      "args": ["054525225"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_prefix"
+      }
+    },
+    {
+      "call": "validateBik",
+      "args": ["144525225"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_prefix"
+      }
+    },
+    {
+      "call": "validateBik",
+      "args": ["944525225"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_prefix"
+      }
+    },
+    {
+      "call": "validateBik",
+      "args": [""],
+      "returns": {
+        "valid": false,
+        "error": "empty"
+      }
+    },
+    {
+      "call": "validateBik",
+      "args": ["04452522x"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validateBik",
+      "args": ["04452522"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_length"
+      }
+    },
+    {
+      "call": "validateAccount",
+      "args": ["40702810078000000000", ""],
+      "returns": {
+        "valid": false,
+        "error": "invalid_bik"
+      }
+    },
+    {
+      "call": "validateCorrAccount",
+      "args": ["30101810400000000225", ""],
+      "returns": {
+        "valid": false,
+        "error": "invalid_bik"
+      }
+    },
+    {
+      "call": "validateAccount",
+      "args": ["40702810078000000000", "04452522"],
+      "returns": {
+        "valid": false,
+        "error": "invalid_bik"
+      }
+    },
+    {
+      "call": "validateCorrAccount",
+      "args": ["30101810400000000225", "04452522"],
+      "returns": {
+        "valid": false,
+        "error": "invalid_bik"
+      }
+    },
+    {
+      "call": "validateAccount",
+      "args": ["40702810078000000000", "14452522x"],
+      "returns": {
+        "valid": false,
+        "error": "invalid_bik"
+      }
+    },
+    {
+      "call": "validateCorrAccount",
+      "args": ["30101810400000000225", "14452522x"],
+      "returns": {
+        "valid": false,
+        "error": "invalid_bik"
+      }
+    },
+    {
+      "call": "validateAccount",
+      "args": ["40702810078000000000", "944525225"],
+      "returns": {
+        "valid": false,
+        "error": "invalid_bik"
+      }
+    },
+    {
+      "call": "validateCorrAccount",
+      "args": ["30101810400000000225", "944525225"],
+      "returns": {
+        "valid": false,
+        "error": "invalid_bik"
+      }
+    },
+    {
+      "call": "validateAccount",
+      "args": ["", "bad"],
+      "returns": {
+        "valid": false,
+        "error": "empty"
+      }
+    },
+    {
+      "call": "validateAccount",
+      "args": ["4070281007800000000x", "bad"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validateCorrAccount",
+      "args": ["3010181040000000022", "bad"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_length"
+      }
+    },
+    {
+      "call": "formatSnils",
+      "args": ["11223344595"],
+      "returns": "112-233-445 95"
+    },
+    {
+      "call": "formatSnils",
+      "args": [" 112 233 445-95 "],
+      "returns": "112-233-445 95"
+    },
+    {
+      "call": "formatSnils",
+      "args": ["１１２２３３４４５９５"],
+      "returns": "112-233-445 95"
+    },
+    {
+      "call": "formatSnils",
+      "args": ["11223344500"],
+      "returns": "112-233-445 00"
+    },
+    {
+      "call": "formatSnils",
+      "args": [""],
+      "returns": ""
+    },
+    {
+      "call": "formatSnils",
+      "args": ["1122334459"],
+      "returns": "1122334459"
+    },
+    {
+      "call": "formatSnils",
+      "args": ["112233445951"],
+      "returns": "112233445951"
+    },
+    {
+      "call": "formatSnils",
+      "args": ["abc"],
+      "returns": "abc"
+    },
+    {
+      "call": "formatSnils",
+      "args": ["112-233-445 9x"],
+      "returns": "112-233-445 9x"
+    }
+  ]
+}

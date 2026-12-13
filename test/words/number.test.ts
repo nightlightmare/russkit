@@ -2,7 +2,20 @@ import * as fc from 'fast-check'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { type Gender, numberToWords } from '../../src/words/index'
 import { DICTIONARY, wordsToNumber } from './helpers'
-import { references } from './references'
+import wordsJson from '../../fixtures/words.json' with { type: 'json' }
+import { type Case, casesOf, check, fixture as typed, title } from '../fixtures'
+
+interface Reference {
+  n: string
+  gender?: Gender
+  words: string
+}
+const fixture = typed<{ numbers: { values: Reference[] }; cases: Case[] }>(wordsJson)
+const references = fixture.numbers.values.map(({ n, gender, words }) => ({
+  n: BigInt(n),
+  gender,
+  words,
+}))
 
 describe('numberToWords', () => {
   it('has 300+ hand-written references', () => {
@@ -20,42 +33,19 @@ describe('numberToWords', () => {
     expect(numberToWords(Number(n), gender ? { gender } : {})).toBe(words)
   })
 
-  it('reproduces the spec examples', () => {
-    expect(numberToWords(2, { gender: 'f' })).toBe('две')
-    expect(numberToWords(1_000_001n)).toBe('один миллион один')
-  })
+  it.each(casesOf(fixture.cases, 'numberToWords').map((c) => [title(c), c] as const))(
+    '%s',
+    (_, c) => {
+      check({ numberToWords }, c)
+    },
+  )
 
   it('defaults to the masculine gender', () => {
     expect(numberToWords(1)).toBe(numberToWords(1, { gender: 'm' }))
-    expect(numberToWords(2)).toBe('два')
-  })
-
-  it('applies the gender only to the last group', () => {
-    // тысяча is feminine and миллион masculine whatever the counted noun is.
-    expect(numberToWords(1_001_001, { gender: 'n' })).toBe('один миллион одна тысяча одно')
-    expect(numberToWords(2_002_002, { gender: 'f' })).toBe('два миллиона две тысячи две')
-  })
-
-  it('treats -0 as zero', () => {
-    expect(numberToWords(-0)).toBe('ноль')
   })
 
   it('spells integer doubles above 2^53 by their exact value', () => {
-    expect(numberToWords(1e20)).toBe('сто квинтиллионов')
     expect(numberToWords(2 ** 60)).toBe(numberToWords(2n ** 60n))
-  })
-
-  it('throws RangeError for fractions, NaN and Infinity', () => {
-    expect(() => numberToWords(1.5)).toThrow(RangeError)
-    expect(() => numberToWords(Number.NaN)).toThrow(RangeError)
-    expect(() => numberToWords(Number.POSITIVE_INFINITY)).toThrow(RangeError)
-  })
-
-  it('throws RangeError from 10^21 (a thousand квинтиллионов)', () => {
-    expect(() => numberToWords(10n ** 21n)).toThrow(RangeError)
-    expect(() => numberToWords(-(10n ** 21n))).toThrow(RangeError)
-    expect(() => numberToWords(1e21)).toThrow(RangeError)
-    expect(numberToWords(-(10n ** 21n - 1n))).toMatch(/^минус девятьсот девяносто девять квинт/)
   })
 
   const gender = fc.constantFrom<Gender>('m', 'f', 'n')

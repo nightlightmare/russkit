@@ -1,0 +1,311 @@
+"""Numbers and money amounts in Russian words: «одна тысяча двести тридцать четыре рубля»."""
+
+from __future__ import annotations
+
+import math
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass
+from decimal import Decimal
+from types import MappingProxyType
+from typing import Literal
+
+from ._number import JS_WHITESPACE, js_string
+from .plural import Forms, _form_index
+
+__all__ = [
+    "CurrencyCode",
+    "CurrencyDef",
+    "CurrencyUnit",
+    "Gender",
+    "MinorStyle",
+    "amount_in_words",
+    "amount_in_words_from_minor",
+    "currencies",
+    "number_to_words",
+]
+
+Gender = Literal["m", "f", "n"]
+"""Grammatical gender of the counted noun: masculine, feminine, neuter."""
+CurrencyCode = Literal["RUB", "USD", "EUR", "CNY", "KZT", "BYN"]
+"""Codes of the built-in currencies (ISO 4217)."""
+MinorStyle = Literal["digits", "words", "none"]
+"""How the minor units are written: «56 копеек», «пятьдесят шесть копеек» or not at all."""
+
+_ONES = ["_", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять"]
+_TEENS = [
+    "десять",
+    "одиннадцать",
+    "двенадцать",
+    "тринадцать",
+    "четырнадцать",
+    "пятнадцать",
+    "шестнадцать",
+    "семнадцать",
+    "восемнадцать",
+    "девятнадцать",
+]
+_TENS = [
+    "_",
+    "_",
+    "двадцать",
+    "тридцать",
+    "сорок",
+    "пятьдесят",
+    "шестьдесят",
+    "семьдесят",
+    "восемьдесят",
+    "девяносто",
+]
+_HUNDREDS = [
+    "_",
+    "сто",
+    "двести",
+    "триста",
+    "четыреста",
+    "пятьсот",
+    "шестьсот",
+    "семьсот",
+    "восемьсот",
+    "девятьсот",
+]
+# Only 1 and 2 agree in gender: один/одна/одно, два/две/два.
+_ONE_TWO: dict[str, tuple[str, ...]] = {"f": ("одна", "две"), "n": ("одно", "два")}
+
+# Scale words for 1000^1, 1000^2, …: тысяча is feminine, the rest masculine. Short scale up to
+# квинтиллион (10^18), so numbers below 10^21 can be spelled.
+_SCALES: tuple[Forms, ...] = (
+    ("тысяча", "тысячи", "тысяч"),
+    *(
+        (s, s + "а", s + "ов")
+        for s in ["миллион", "миллиард", "триллион", "квадриллион", "квинтиллион"]
+    ),
+)
+_LIMIT = 1000 ** (len(_SCALES) + 1)
+
+
+def _spell_triad(n: int, gender: str) -> list[str]:
+    """Spell a group of three digits (1..999); `gender` applies to 1 and 2."""
+    hundreds, tens, ones = n // 100, n // 10 % 10, n % 10
+    words = [_HUNDREDS[hundreds]] if hundreds else []
+    if tens == 1:
+        return [*words, _TEENS[ones]]
+    if tens:
+        words.append(_TENS[tens])
+    if ones:
+        words.append(_ONE_TWO[gender][ones - 1] if gender in _ONE_TWO and ones < 3 else _ONES[ones])
+    return words
+
+
+def _spell(n: int, gender: str) -> str:
+    """Spell a non-negative integer; `gender` applies to the last group only."""
+    if not n:
+        return "ноль"
+    if n >= _LIMIT:
+        raise ValueError(f"Invalid number: {n}")
+    words: list[str] = []
+    scale = -1
+    while n:
+        n, value = divmod(n, 1000)
+        if value:
+            # тысяча is feminine; миллион and larger are masculine whatever the noun is.
+            group_gender = gender if scale < 0 else "f" if scale == 0 else "m"
+            forms = [_SCALES[scale][_form_index(value)]] if scale >= 0 else []
+            words[:0] = [*_spell_triad(value, group_gender), *forms]
+        scale += 1
+    return " ".join(words)
+
+
+def _to_int(n: int | float | Decimal) -> int:
+    """`n` as an exact integer; `ValueError` for fractions, NaN and ±infinity."""
+    if isinstance(n, int):
+        return n
+    if isinstance(n, float) and math.isfinite(n) and n.is_integer():
+        return int(n)
+    if isinstance(n, Decimal) and n.is_finite() and n == n.to_integral_value():
+        return int(n)
+    if isinstance(n, float | Decimal):
+        raise ValueError(f"Invalid number: {n}")
+    raise TypeError(f"Expected an int, float or Decimal, got {type(n).__name__}")
+
+
+def number_to_words(n: int | float | Decimal, *, gender: Gender = "m") -> str:
+    """Spell an integer in Russian words.
+
+    The gender (default masculine) applies to the last group and picks один/одна/одно,
+    два/две. Negative numbers get «минус». Integers up to 10^21 − 1 (квинтиллионы); a float or
+    `Decimal` must be integral.
+
+    >>> number_to_words(2, gender="f")
+    'две'
+    >>> number_to_words(1_000_001)
+    'один миллион один'
+
+    Raises:
+        ValueError: for fractions, NaN, ±infinity and |n| ≥ 10^21.
+
+    """
+    value = _to_int(n)
+    return ("минус " if value < 0 else "") + _spell(abs(value), gender)
+
+
+@dataclass(frozen=True)
+class CurrencyUnit:
+    """A major or minor currency unit: its forms and gender."""
+
+    forms: Forms
+    gender: Gender
+
+
+@dataclass(frozen=True)
+class CurrencyDef:
+    """A currency: the major and minor units, and the number of minor digits."""
+
+    major: CurrencyUnit
+    minor: CurrencyUnit
+    minor_units: int
+
+
+_KOPECK = CurrencyUnit(("копейка", "копейки", "копеек"), "f")
+_CENT = CurrencyUnit(("цент", "цента", "центов"), "m")
+
+currencies: Mapping[CurrencyCode, CurrencyDef] = MappingProxyType(
+    {
+        "RUB": CurrencyDef(CurrencyUnit(("рубль", "рубля", "рублей"), "m"), _KOPECK, 2),
+        "USD": CurrencyDef(
+            CurrencyUnit(("доллар США", "доллара США", "долларов США"), "m"), _CENT, 2
+        ),
+        "EUR": CurrencyDef(CurrencyUnit(("евро", "евро", "евро"), "n"), _CENT, 2),
+        "CNY": CurrencyDef(
+            CurrencyUnit(("юань", "юаня", "юаней"), "m"),
+            CurrencyUnit(("фэнь", "фэня", "фэней"), "m"),
+            2,
+        ),
+        "KZT": CurrencyDef(
+            CurrencyUnit(("тенге", "тенге", "тенге"), "m"),
+            CurrencyUnit(("тиын", "тиына", "тиынов"), "m"),
+            2,
+        ),
+        "BYN": CurrencyDef(
+            CurrencyUnit(("белорусский рубль", "белорусских рубля", "белорусских рублей"), "m"),
+            _KOPECK,
+            2,
+        ),
+    }
+)
+"""Built-in currencies (read-only). Евро is neuter and indeclinable; тенге is masculine."""
+
+# Sign, integer digits, optional fraction after a dot or a comma. U+2212 is the minus sign.
+_AMOUNT = re.compile(r"(?:\+|([-−]))?([0-9]+)(?:[.,]([0-9]+))?")
+_WHITESPACE = re.compile(f"[{re.escape(JS_WHITESPACE)}]")
+
+
+def _text(amount: object) -> str:
+    """Return the decimal text of an amount, as TypeScript reads `String(amount)`."""
+    if isinstance(amount, str):
+        return amount
+    if isinstance(amount, bool):
+        raise TypeError("Expected an amount, got bool")
+    if isinstance(amount, int):
+        return str(amount)
+    if isinstance(amount, float):
+        return js_string(amount)
+    if isinstance(amount, Decimal):
+        return format(amount, "f") if amount.is_finite() else str(amount)
+    raise TypeError(f"Expected a Decimal, int, str or float amount, got {type(amount).__name__}")
+
+
+def _to_minor_units(amount: object, minor_units: int, integer: bool) -> int:
+    """Scale a decimal amount by 10^`minor_units` into an exact count of minor units.
+
+    Extra fraction digits are rounded half up, away from zero. With `integer`, any fraction is
+    rejected instead.
+    """
+    match = _AMOUNT.fullmatch(_WHITESPACE.sub("", _text(amount)))
+    if not match or (integer and match[3]):
+        raise ValueError(f"Invalid amount: {amount}")
+    sign, whole, fraction = match[1], match[2], match[3] or ""
+    total = int(whole + fraction[:minor_units].ljust(minor_units, "0"))
+    if fraction[minor_units : minor_units + 1] > "4":
+        total += 1
+    return -total if sign else total
+
+
+def _say(value: int, unit: CurrencyUnit, digits: str = "") -> str:
+    """`value` in words (or as `digits`) followed by the agreeing form of the unit."""
+    return f"{digits or _spell(value, unit.gender)} {unit.forms[_form_index(value)]}"
+
+
+def _write(
+    amount: object,
+    currency: CurrencyCode | CurrencyDef,
+    minor: MinorStyle,
+    capitalize: bool,
+    zero_minor: bool,
+    from_minor: bool,
+) -> str:
+    if isinstance(currency, CurrencyDef):
+        definition = currency
+    elif isinstance(currency, str) and currency in currencies:
+        definition = currencies[currency]
+    else:
+        raise ValueError(f"Invalid currency: {currency}")
+    total = _to_minor_units(amount, 0 if from_minor else definition.minor_units, from_minor)
+    major, rest = divmod(abs(total), 10**definition.minor_units)
+    text = ("минус " if total < 0 else "") + _say(major, definition.major)
+    if definition.minor_units and minor != "none" and (rest or zero_minor):
+        digits = "" if minor == "words" else str(rest).zfill(definition.minor_units)
+        text += " " + _say(rest, definition.minor, digits)
+    return text[0].upper() + text[1:] if capitalize else text
+
+
+def amount_in_words(
+    amount: Decimal | int | str | float,
+    /,
+    *,
+    currency: CurrencyCode | CurrencyDef = "RUB",
+    minor: MinorStyle = "digits",
+    capitalize: bool = True,
+    zero_minor: bool = True,
+) -> str:
+    """Write a money amount in words, as on invoices and contracts.
+
+    The amount is in major units (rubles), whatever its type: `100` and `Decimal("100")` are both
+    100 rubles. Strings are parsed exactly (`"1 234,56"`); a float is read from its shortest
+    decimal text (`0.1 + 0.2` is 30 kopecks), so prefer `Decimal` or `str` for money. Extra
+    fraction digits are rounded half up. Negative amounts get «минус». For a count of minor
+    units (kopecks) use `amount_in_words_from_minor`.
+
+    >>> amount_in_words(Decimal("1234.56"))
+    'Одна тысяча двести тридцать четыре рубля 56 копеек'
+    >>> amount_in_words("1000000.00", minor="words")
+    'Один миллион рублей ноль копеек'
+
+    Raises:
+        ValueError: for an unparsable amount, an unknown currency or |amount| ≥ 10^21.
+
+    """
+    return _write(amount, currency, minor, capitalize, zero_minor, from_minor=False)
+
+
+def amount_in_words_from_minor(
+    amount: int | str,
+    /,
+    *,
+    currency: CurrencyCode | CurrencyDef = "RUB",
+    minor: MinorStyle = "digits",
+    capitalize: bool = True,
+    zero_minor: bool = True,
+) -> str:
+    """Like `amount_in_words`, but `amount` is an integer count of minor units (kopecks, cents).
+
+    The currency's `minor_units` digits are its fraction.
+
+    >>> amount_in_words_from_minor(123456)
+    'Одна тысяча двести тридцать четыре рубля 56 копеек'
+
+    Raises:
+        ValueError: for anything but an integer, an unknown currency or a too large amount.
+
+    """
+    return _write(amount, currency, minor, capitalize, zero_minor, from_minor=True)

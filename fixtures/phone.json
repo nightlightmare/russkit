@@ -1,0 +1,967 @@
+{
+  "description": "Reference cases for russkit/phone, shared by the TypeScript and Python test suites. Format: fixtures/README.md.",
+  "sameNumber": {
+    "description": "Formats of one number: every input, and every prefix + body, parses to `e164` (docs/spec.md §6.4: 100+ formats).",
+    "e164": "+79123456789",
+    "inputs": [
+      "8 912 345 67 89",
+      "+7(912)3456789",
+      "79123456789",
+      "9123456789",
+      "+7 8 912 345 67 89",
+      "+7 (8 912) 345-67-89",
+      "7 8 912 345 67 89",
+      "тел.: +7 912 345-67-89",
+      "Phone: 8-912-345-67-89 (mobile)",
+      "+7\u00a0912\u00a0345\u00a067\u00a089",
+      "+7\t912\n345.67.89",
+      "＋７ ９１２ ３４５ ６７ ８９",
+      "8_912_345_67_89;",
+      "«+7 912 345 67 89»"
+    ],
+    "prefixes": ["+7", "+7 ", "8", "8 ", "7", "7 ", "", "+7 8 ", "+7-8-", "8-"],
+    "bodies": [
+      "9123456789",
+      "912 345 67 89",
+      "(912) 345-67-89",
+      "(912)345-67-89",
+      "912-345-67-89",
+      "912 3456789",
+      "912.345.67.89",
+      "912 345-6789",
+      "(912) 34 56 789",
+      "9 1 2 3 4 5 6 7 8 9",
+      " 912 / 345 67 89 "
+    ]
+  },
+  "kazakhstan": {
+    "description": "Codes of Kazakhstan numbers by type (ADR 0011); checked as `+7 <code> 123 45 67` and `8 (<code>) 123-45-67`.",
+    "mobile": ["700", "701", "705", "707", "708", "747", "771", "775", "777", "778"],
+    "landline": ["717", "727", "712", "721", "725"],
+    "unknown": ["600", "650", "699", "730", "760", "799"]
+  },
+  "partialMask": {
+    "description": "A regular expression (JavaScript and Python syntax) every formatAsYouType value matches: empty, a lone `+`, a `+7` or `8` prefix followed by the (XXX) XXX-XX-XX groups filled from the left, or `+` and digits for a foreign number. It never ends with a separator.",
+    "pattern": "^(?:|\\+|(?:\\+7|8)(?: \\(\\d{1,3}(?:\\) \\d{1,3}(?:-\\d{1,2}(?:-\\d{1,2})?)?)?)?|\\+[0-689]\\d*)$"
+  },
+  "asYouType": {
+    "description": "`typed`: formatAsYouType of every prefix of `input`, in order. `backspace`: starting from formatAsYouType(`input`).value, the values after removing the last character and formatting again, until empty. `prefixesStayPartial`: every prefix of these inputs gives a partial mask.",
+    "typed": [
+      {
+        "input": "+79123456789",
+        "values": [
+          "+",
+          "+7",
+          "+7 (9",
+          "+7 (91",
+          "+7 (912",
+          "+7 (912) 3",
+          "+7 (912) 34",
+          "+7 (912) 345",
+          "+7 (912) 345-6",
+          "+7 (912) 345-67",
+          "+7 (912) 345-67-8",
+          "+7 (912) 345-67-89"
+        ]
+      },
+      {
+        "input": "89123456789",
+        "values": [
+          "8",
+          "8 (9",
+          "8 (91",
+          "8 (912",
+          "8 (912) 3",
+          "8 (912) 34",
+          "8 (912) 345",
+          "8 (912) 345-6",
+          "8 (912) 345-67",
+          "8 (912) 345-67-8",
+          "8 (912) 345-67-89"
+        ]
+      }
+    ],
+    "backspace": {
+      "input": "+79123456789",
+      "values": [
+        "+7 (912) 345-67-8",
+        "+7 (912) 345-67",
+        "+7 (912) 345-6",
+        "+7 (912) 345",
+        "+7 (912) 34",
+        "+7 (912) 3",
+        "+7 (912",
+        "+7 (91",
+        "+7 (9",
+        "+7",
+        "+",
+        ""
+      ]
+    },
+    "prefixesStayPartial": [
+      "+79123456789",
+      "89123456789",
+      "9123456789",
+      "+7 8 912 345 67 89",
+      "8 (912) 345-67-89",
+      "+7 (912) 345-67-89",
+      "+380 67 123 45 67",
+      "4951234567"
+    ]
+  },
+  "cases": [
+    {
+      "call": "parsePhone",
+      "args": ["8 (912) 345-67-89"],
+      "returns": {
+        "e164": "+79123456789",
+        "national": "8 (912) 345-67-89",
+        "international": "+7 912 345-67-89",
+        "type": "mobile",
+        "country": "RU"
+      }
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+77011234567"],
+      "returns": {
+        "e164": "+77011234567",
+        "national": "8 (701) 123-45-67",
+        "international": "+7 701 123-45-67",
+        "type": "mobile",
+        "country": "KZ"
+      }
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+7 495 123-45-67"],
+      "matches": {
+        "type": "landline",
+        "country": "RU"
+      }
+    },
+    {
+      "call": "parsePhone",
+      "args": ["8 (812) 123-45-67"],
+      "matches": {
+        "type": "landline",
+        "country": "RU"
+      }
+    },
+    {
+      "call": "parsePhone",
+      "args": ["8 800 555-35-35"],
+      "matches": {
+        "e164": "+78005553535",
+        "type": "landline",
+        "country": "RU"
+      }
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+7 (3812) 12-34-56"],
+      "matches": {
+        "type": "landline",
+        "country": "RU"
+      }
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+7 999 000-00-00"],
+      "matches": {
+        "type": "mobile",
+        "country": "RU"
+      }
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+7 012 345 67 89"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["0123456789"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+7 112 345 67 89"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["1123456789"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+7 212 345 67 89"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["2123456789"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+7 512 345 67 89"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["5123456789"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": [""],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": [" "],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["8"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+7"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+7 912"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["8 912 345"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["912 345 67 8"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+7 912 345 67 8"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["abc"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["8 912 345 67 8"],
+      "matches": {
+        "e164": "+78912345678"
+      }
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+7 8 912 345 67 8"],
+      "matches": {
+        "e164": "+78912345678"
+      }
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+7 912 345 67 890"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["8 912 345 67 89 0"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["89123456789 доб. 123"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["79123456789 7"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+7 7 912 345 67 89"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["8 8 912 345 67 89"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+380 67 123 45 67"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+1 202 555 0123"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+44 20 7946 0958"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+49 30 123456"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+375 29 123-45-67"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+86 138 0013 8000"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+8 912 345 67 89"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+9123456789"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["380671234567"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["12025550123"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["00 7 912 345 67 89"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["＋8 912 345 67 89"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["8 912 345 67 89 +"],
+      "matches": {
+        "e164": "+79123456789"
+      }
+    },
+    {
+      "call": "parsePhone",
+      "args": ["9+123456789"],
+      "matches": {
+        "e164": "+79123456789"
+      }
+    },
+    {
+      "call": "parsePhone",
+      "args": ["тел. +8 912 345 67 89"],
+      "returns": null
+    },
+    {
+      "call": "parsePhone",
+      "args": ["+7 \u0669\u0661\u0662 345 67 89"],
+      "returns": null
+    },
+    {
+      "call": "formatPhone",
+      "args": ["79123456789", "e164"],
+      "returns": "+79123456789"
+    },
+    {
+      "call": "formatPhone",
+      "args": ["+7 912 345", "e164"],
+      "returns": null
+    },
+    {
+      "call": "formatPhone",
+      "args": ["+380 67 123 45 67", "e164"],
+      "returns": null
+    },
+    {
+      "call": "formatPhone",
+      "args": ["79123456789", "national"],
+      "returns": "8 (912) 345-67-89"
+    },
+    {
+      "call": "formatPhone",
+      "args": ["+7 912 345", "national"],
+      "returns": null
+    },
+    {
+      "call": "formatPhone",
+      "args": ["+380 67 123 45 67", "national"],
+      "returns": null
+    },
+    {
+      "call": "formatPhone",
+      "args": ["79123456789", "international"],
+      "returns": "+7 912 345-67-89"
+    },
+    {
+      "call": "formatPhone",
+      "args": ["+7 912 345", "international"],
+      "returns": null
+    },
+    {
+      "call": "formatPhone",
+      "args": ["+380 67 123 45 67", "international"],
+      "returns": null
+    },
+    {
+      "call": "formatPhone",
+      "args": ["79123456789", "mask"],
+      "returns": "+7 (912) 345-67-89"
+    },
+    {
+      "call": "formatPhone",
+      "args": ["+7 912 345", "mask"],
+      "returns": null
+    },
+    {
+      "call": "formatPhone",
+      "args": ["+380 67 123 45 67", "mask"],
+      "returns": null
+    },
+    {
+      "call": "formatPhone",
+      "args": ["8 (912) 345-67-89"],
+      "returns": "+79123456789"
+    },
+    {
+      "call": "formatPhone",
+      "args": ["+7 701 123 45 67", "national"],
+      "returns": "8 (701) 123-45-67"
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 912 345-67-89"],
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 912 345-67-89"],
+      "opts": {},
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 912 345-67-89"],
+      "opts": {
+        "country": "any",
+        "type": "any"
+      },
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 495 123-45-67"],
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 495 123-45-67"],
+      "opts": {},
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 495 123-45-67"],
+      "opts": {
+        "country": "any",
+        "type": "any"
+      },
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 701 123 45 67"],
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 701 123 45 67"],
+      "opts": {},
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 701 123 45 67"],
+      "opts": {
+        "country": "any",
+        "type": "any"
+      },
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 727 123 45 67"],
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 727 123 45 67"],
+      "opts": {},
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 727 123 45 67"],
+      "opts": {
+        "country": "any",
+        "type": "any"
+      },
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 600 123 45 67"],
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 600 123 45 67"],
+      "opts": {},
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 600 123 45 67"],
+      "opts": {
+        "country": "any",
+        "type": "any"
+      },
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 912 345-67-89"],
+      "opts": {
+        "country": "RU"
+      },
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 495 123-45-67"],
+      "opts": {
+        "country": "RU"
+      },
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 701 123 45 67"],
+      "opts": {
+        "country": "RU"
+      },
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 701 123 45 67"],
+      "opts": {
+        "country": "KZ"
+      },
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 912 345-67-89"],
+      "opts": {
+        "country": "KZ"
+      },
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 912 345-67-89"],
+      "opts": {
+        "type": "mobile"
+      },
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 701 123 45 67"],
+      "opts": {
+        "type": "mobile"
+      },
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 495 123-45-67"],
+      "opts": {
+        "type": "mobile"
+      },
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 727 123 45 67"],
+      "opts": {
+        "type": "mobile"
+      },
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 600 123 45 67"],
+      "opts": {
+        "type": "mobile"
+      },
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 912 345-67-89"],
+      "opts": {
+        "country": "RU",
+        "type": "mobile"
+      },
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 701 123 45 67"],
+      "opts": {
+        "country": "RU",
+        "type": "mobile"
+      },
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 495 123-45-67"],
+      "opts": {
+        "country": "RU",
+        "type": "mobile"
+      },
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 701 123 45 67"],
+      "opts": {
+        "country": "KZ",
+        "type": "mobile"
+      },
+      "returns": true
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+380 67 123 45 67"],
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+380 67 123 45 67"],
+      "opts": {
+        "country": "RU"
+      },
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+380 67 123 45 67"],
+      "opts": {
+        "country": "any",
+        "type": "any"
+      },
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+1 202 555 0123"],
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+1 202 555 0123"],
+      "opts": {
+        "country": "RU"
+      },
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+1 202 555 0123"],
+      "opts": {
+        "country": "any",
+        "type": "any"
+      },
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 912 345"],
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 912 345"],
+      "opts": {
+        "country": "RU"
+      },
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": ["+7 912 345"],
+      "opts": {
+        "country": "any",
+        "type": "any"
+      },
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": [""],
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": [""],
+      "opts": {
+        "country": "RU"
+      },
+      "returns": false
+    },
+    {
+      "call": "isValidPhone",
+      "args": [""],
+      "opts": {
+        "country": "any",
+        "type": "any"
+      },
+      "returns": false
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["+7912345"],
+      "returns": {
+        "value": "+7 (912) 345",
+        "digits": "912345",
+        "complete": false
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["9"],
+      "matches": {
+        "value": "+7 (9"
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["495"],
+      "matches": {
+        "value": "+7 (495"
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["7912"],
+      "matches": {
+        "value": "+7 (912"
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["9123456789"],
+      "returns": {
+        "value": "+7 (912) 345-67-89",
+        "digits": "9123456789",
+        "complete": true
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": [""],
+      "returns": {
+        "value": "",
+        "digits": "",
+        "complete": false
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["+"],
+      "returns": {
+        "value": "+",
+        "digits": "",
+        "complete": false
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["8"],
+      "returns": {
+        "value": "8",
+        "digits": "",
+        "complete": false
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["7"],
+      "returns": {
+        "value": "+7",
+        "digits": "",
+        "complete": false
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["+7 (912) 345-67-8"],
+      "returns": {
+        "value": "+7 (912) 345-67-8",
+        "digits": "912345678",
+        "complete": false
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["8 912 345 67 89"],
+      "returns": {
+        "value": "8 (912) 345-67-89",
+        "digits": "9123456789",
+        "complete": true
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["+7 012 345 67 89"],
+      "returns": {
+        "value": "+7 (012) 345-67-89",
+        "digits": "0123456789",
+        "complete": false
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["+7 8"],
+      "matches": {
+        "value": "+7 (8"
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["+7 8 912 345 67 8"],
+      "matches": {
+        "value": "+7 (891) 234-56-78"
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["+7 8 912 345 67 89"],
+      "returns": {
+        "value": "+7 (912) 345-67-89",
+        "digits": "9123456789",
+        "complete": true
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["+7 800 555 35 35"],
+      "matches": {
+        "value": "+7 (800) 555-35-35"
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["+7 (912) 345-67-890"],
+      "returns": {
+        "value": "+7 (912) 345-67-89",
+        "digits": "9123456789",
+        "complete": true
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["8 (912) 345-67-8999"],
+      "matches": {
+        "value": "8 (912) 345-67-89"
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["+380 67 123"],
+      "returns": {
+        "value": "+38067123",
+        "digits": "",
+        "complete": false
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["+1"],
+      "matches": {
+        "value": "+1"
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["＋７ ９１２"],
+      "returns": {
+        "value": "+7 (912",
+        "digits": "912",
+        "complete": false
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["тел +7 abc 912"],
+      "matches": {
+        "value": "+7 (912"
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["abc"],
+      "returns": {
+        "value": "",
+        "digits": "",
+        "complete": false
+      }
+    },
+    {
+      "call": "formatAsYouType",
+      "args": ["+7 \u0669\u0661\u0662"],
+      "returns": {
+        "value": "+7",
+        "digits": "",
+        "complete": false
+      }
+    }
+  ]
+}
