@@ -1,0 +1,99 @@
+[project]
+name = "russkit"
+version = "0.1.0"
+description = "Russian dev toolkit: plural forms, amount in words, INN/OGRN/SNILS/BIK/account validation, +7 phones. Pure Python, typed."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "nightlightmare" }]
+requires-python = ">=3.11"
+dependencies = []
+keywords = [
+  "bik",
+  "inn",
+  "kpp",
+  "number-to-words",
+  "ogrn",
+  "phone",
+  "plural",
+  "pluralize",
+  "requisites",
+  "russia",
+  "russian",
+  "snils",
+  "validation",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Natural Language :: Russian",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Software Development :: Libraries",
+  "Topic :: Text Processing :: Linguistic",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/nightlightmare/russkit/tree/main/python#readme"
+Repository = "https://github.com/nightlightmare/russkit"
+Issues = "https://github.com/nightlightmare/russkit/issues"
+Changelog = "https://github.com/nightlightmare/russkit/blob/main/python/CHANGELOG.md"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+  "coverage[toml]>=7.10",
+  "hypothesis>=6.140",
+  "mypy>=1.18",
+  "pytest>=8.4",
+  "ruff>=0.14",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "PT", "C4", "PIE", "RET", "N", "D"]
+ignore = [
+  "D105", # magic methods
+  "D107", # __init__
+  "D203", # one blank line before class (conflicts with D211)
+  "D213", # multi-line summary on the second line (conflicts with D212)
+  "RUF001", # Cyrillic and other Unicode characters are intended
+  "RUF002",
+  "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config", "-ra"]
+xfail_strict = true
+
+[tool.coverage.run]
+source = ["russkit"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+skip_covered = false
+exclude_also = ["if TYPE_CHECKING:", "@overload", "raise AssertionError"]
