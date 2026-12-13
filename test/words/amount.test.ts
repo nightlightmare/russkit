@@ -4,6 +4,7 @@ import type { Forms } from '../../src/plural/index'
 import {
   type AmountOptions,
   amountInWords,
+  amountInWordsFromMinor,
   type CurrencyCode,
   type CurrencyDef,
   currencies,
@@ -108,14 +109,17 @@ describe('amountInWords', () => {
     expect(() => amountInWords(1e-7)).toThrow(RangeError)
   })
 
-  it('takes a bigint as minor units (kopecks)', () => {
-    expect(amountInWords(123456n)).toBe('Одна тысяча двести тридцать четыре рубля 56 копеек')
-    expect(amountInWords(5n)).toBe('Ноль рублей 05 копеек')
-    expect(amountInWords(-100n)).toBe('Минус один рубль 00 копеек')
-    expect(amountInWords(10n ** 20n, { minor: 'none', capitalize: false })).toBe(
+  it('takes a bigint as whole major units (rubles), like a number', () => {
+    expect(amountInWords(100n)).toBe('Сто рублей 00 копеек')
+    expect(amountInWords(100n)).toBe(amountInWords(100))
+    expect(amountInWords(1234n)).toBe('Одна тысяча двести тридцать четыре рубля 00 копеек')
+    expect(amountInWords(5n, { minor: 'words' })).toBe('Пять рублей ноль копеек')
+    expect(amountInWords(-1n)).toBe('Минус один рубль 00 копеек')
+    expect(amountInWords(0n, { zeroMinor: false })).toBe('Ноль рублей')
+    expect(amountInWords(10n ** 18n, { minor: 'none', capitalize: false })).toBe(
       'один квинтиллион рублей',
     )
-    expect(amountInWords(2n ** 64n - 1n, { minor: 'none' })).toMatch(/^Сто восемьдесят четыре/)
+    expect(amountInWords(2n ** 64n - 1n, { minor: 'none' })).toMatch(/^Восемнадцать квинтиллионов/)
   })
 
   it('omits zero minor units with zeroMinor: false', () => {
@@ -139,8 +143,8 @@ describe('amountInWords', () => {
     expect(() => amountInWords(Number.NaN)).toThrow(RangeError)
     expect(() => amountInWords(Number.POSITIVE_INFINITY)).toThrow(RangeError)
     expect(() => amountInWords(`1${'0'.repeat(21)}`)).toThrow(RangeError)
-    expect(() => amountInWords(10n ** 23n)).toThrow(RangeError)
-    expect(amountInWords(10n ** 23n - 1n)).toMatch(/^Девятьсот девяносто девять квинт.* 99 копеек$/)
+    expect(() => amountInWords(10n ** 21n)).toThrow(RangeError)
+    expect(amountInWords(10n ** 21n - 1n)).toMatch(/^Девятьсот девяносто девять квинт.* 00 копеек$/)
   })
 
   it('throws RangeError for an unknown currency code', () => {
@@ -151,7 +155,7 @@ describe('amountInWords', () => {
   it('reads the integer part back with wordsToNumber', () => {
     fc.assert(
       fc.property(fc.bigInt({ min: 0n, max: 10n ** 14n }), (kopecks) => {
-        const text = amountInWords(kopecks, { minor: 'words', capitalize: false })
+        const text = amountInWordsFromMinor(kopecks, { minor: 'words', capitalize: false })
         const match = /^(.+) рубл(?:ь|я|ей) (.+) копе(?:йка|йки|ек)$/.exec(text)
         expect(match).not.toBeNull()
         expect(wordsToNumber(match?.[1] ?? '')).toBe(kopecks / 100n)
@@ -161,12 +165,21 @@ describe('amountInWords', () => {
     )
   })
 
-  it('gives the same result for a string and its bigint kopecks', () => {
+  it('gives the same result for a string and its kopecks via amountInWordsFromMinor', () => {
     fc.assert(
       fc.property(fc.bigInt({ min: -(10n ** 23n) + 1n, max: 10n ** 23n - 1n }), (kopecks) => {
         const abs = kopecks < 0n ? -kopecks : kopecks
         const s = `${kopecks < 0n ? '-' : ''}${abs / 100n},${String(abs % 100n).padStart(2, '0')}`
-        expect(amountInWords(s)).toBe(amountInWords(kopecks))
+        expect(amountInWords(s)).toBe(amountInWordsFromMinor(kopecks))
+      }),
+    )
+  })
+
+  it('gives the same result for a bigint and its number', () => {
+    fc.assert(
+      fc.property(fc.maxSafeInteger(), (n) => {
+        expect(amountInWords(BigInt(n))).toBe(amountInWords(n))
+        expect(amountInWords(BigInt(n))).toBe(amountInWordsFromMinor(BigInt(n) * 100n))
       }),
     )
   })
@@ -181,6 +194,57 @@ describe('amountInWords', () => {
     expectTypeOf(amountInWords).returns.toEqualTypeOf<string>()
     // @ts-expect-error: unknown currency code
     expectTypeOf(amountInWords).toBeCallableWith(1, { currency: 'GBP' })
+  })
+})
+
+describe('amountInWordsFromMinor', () => {
+  it('takes an integer count of minor units (kopecks)', () => {
+    expect(amountInWordsFromMinor(123456n)).toBe(
+      'Одна тысяча двести тридцать четыре рубля 56 копеек',
+    )
+    expect(amountInWordsFromMinor(123456)).toBe(amountInWordsFromMinor(123456n))
+    expect(amountInWordsFromMinor('123456')).toBe(amountInWordsFromMinor(123456n))
+    expect(amountInWordsFromMinor('123 456')).toBe(amountInWordsFromMinor(123456n))
+    expect(amountInWordsFromMinor(5n)).toBe('Ноль рублей 05 копеек')
+    expect(amountInWordsFromMinor(10000n)).toBe('Сто рублей 00 копеек')
+    expect(amountInWordsFromMinor(-100n)).toBe('Минус один рубль 00 копеек')
+    expect(amountInWordsFromMinor('-5')).toBe('Минус ноль рублей 05 копеек')
+    expect(amountInWordsFromMinor(0)).toBe('Ноль рублей 00 копеек')
+  })
+
+  it('takes every AmountOptions option', () => {
+    expect(amountInWordsFromMinor(2101n, { currency: 'EUR', minor: 'words' })).toBe(
+      'Двадцать одно евро один цент',
+    )
+    expect(amountInWordsFromMinor(2100n, { currency: 'EUR', zeroMinor: false })).toBe(
+      'Двадцать одно евро',
+    )
+    expect(amountInWordsFromMinor(599n, { minor: 'none', capitalize: false })).toBe('пять рублей')
+    expect(amountInWordsFromMinor(1n, { currency: 'EUR', minor: 'words', capitalize: false })).toBe(
+      'ноль евро один цент',
+    )
+  })
+
+  it('spells the whole range up to квинтиллион', () => {
+    expect(amountInWordsFromMinor(10n ** 23n - 1n)).toMatch(
+      /^Девятьсот девяносто девять квинт.* 99 копеек$/,
+    )
+    expect(() => amountInWordsFromMinor(10n ** 23n)).toThrow(RangeError)
+  })
+
+  it('throws RangeError for anything but an integer', () => {
+    for (const bad of [1.5, Number.NaN, Number.POSITIVE_INFINITY, 1e21, '1.5', '1,0', '', 'abc']) {
+      expect(() => amountInWordsFromMinor(bad)).toThrow(RangeError)
+    }
+    expect(() => amountInWordsFromMinor(1n, { currency: 'XYZ' as CurrencyCode })).toThrow(
+      RangeError,
+    )
+  })
+
+  it('has the decided signature', () => {
+    expectTypeOf(amountInWordsFromMinor).parameter(0).toEqualTypeOf<bigint | number | string>()
+    expectTypeOf(amountInWordsFromMinor).parameter(1).toEqualTypeOf<AmountOptions | undefined>()
+    expectTypeOf(amountInWordsFromMinor).returns.toEqualTypeOf<string>()
   })
 })
 
@@ -235,7 +299,8 @@ describe('currencies', () => {
       minorUnits: 3,
     }
     expect(amountInWords('1.5', { currency: dinar })).toBe('Один динар 500 филсов')
-    expect(amountInWords(1500n, { currency: dinar })).toBe('Один динар 500 филсов')
+    expect(amountInWordsFromMinor(1500n, { currency: dinar })).toBe('Один динар 500 филсов')
+    expect(amountInWords(1n, { currency: dinar })).toBe('Один динар 000 филсов')
     const yen: CurrencyDef = {
       major: { forms: ['иена', 'иены', 'иен'], gender: 'f' },
       minor: { forms: ['сен', 'сена', 'сен'], gender: 'm' },
@@ -244,6 +309,7 @@ describe('currencies', () => {
     expect(amountInWords('2.4', { currency: yen, minor: 'words' })).toBe('Две иены')
     expect(amountInWords('2.5', { currency: yen })).toBe('Три иены')
     expect(amountInWords(21n, { currency: yen })).toBe('Двадцать одна иена')
+    expect(amountInWordsFromMinor(21n, { currency: yen })).toBe('Двадцать одна иена')
   })
 
   it('has the spec types', () => {

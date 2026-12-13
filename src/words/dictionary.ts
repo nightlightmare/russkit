@@ -25,5 +25,5 @@ export function spellTriad(n: number, gender?: Gender | false): (string | undefi
 
 /** Throws the RangeError every invalid input of the words module gets. */
 export const fail = (what: string, value: unknown): never => {
-  throw new RangeError(`${what}: ${value as string}`)
+  throw new RangeError(`Invalid ${what}: ${value as string}`)
 }

@@ -31,9 +31,10 @@ const words = (m) => {
   assert.equal(m.numberToWords(2, { gender: 'f' }), 'две')
   assert.equal(m.amountInWords('1 234,56'), 'Одна тысяча двести тридцать четыре рубля 56 копеек')
   assert.equal(
-    m.amountInWords(1n, { currency: 'EUR', minor: 'words', capitalize: false }),
+    m.amountInWordsFromMinor(1n, { currency: 'EUR', minor: 'words', capitalize: false }),
     'ноль евро один цент',
   )
+  assert.equal(m.amountInWords(100n), 'Сто рублей 00 копеек')
   assert.equal(m.currencies.EUR.major.gender, 'n')
 }
 const checks = {
