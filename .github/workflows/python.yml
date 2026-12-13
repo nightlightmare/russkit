@@ -1,0 +1,57 @@
+name: Python
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'python/**'
+      - 'fixtures/**'
+      - '.github/workflows/python.yml'
+  pull_request:
+    paths:
+      - 'python/**'
+      - 'fixtures/**'
+      - '.github/workflows/python.yml'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: python
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv python install 3.15
+      - run: uv sync --locked --python 3.15
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      - run: uv run mypy
+      - run: uv run coverage run -m pytest
+      # docs/spec.md §6.5: ≥ 95% overall, 100% lines for plural and requisites.
+      - run: uv run coverage report
+      - run: uv run coverage report --include='src/russkit/plural.py,src/russkit/requisites.py' --fail-under=100
+      - run: uv build
+      - run: scripts/smoke.sh 3.11
+      - run: scripts/smoke.sh 3.15
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13', '3.14', '3.15']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv python install ${{ matrix.python }}
+      - run: uv sync --locked --python ${{ matrix.python }}
+      - run: uv run pytest
