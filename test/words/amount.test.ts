@@ -97,10 +97,15 @@ describe('amountInWords', () => {
 
   it('reads a number by its shortest decimal text: 0.1 + 0.2 is 30 kopecks', () => {
     expect(amountInWords(0.1 + 0.2)).toBe('Ноль рублей 30 копеек')
-    expect(amountInWords(1e-7)).toBe('Ноль рублей 00 копеек')
-    expect(amountInWords(-1e-7)).toBe('Ноль рублей 00 копеек')
-    expect(amountInWords(1e21, { minor: 'none' })).toBe('Один секстиллион рублей')
     expect(amountInWords(-0)).toBe('Ноль рублей 00 копеек')
+    expect(amountInWords(1e20, { minor: 'none' })).toBe('Сто квинтиллионов рублей')
+    expect(amountInWords(0.000001)).toBe('Ноль рублей 00 копеек')
+  })
+
+  it('rejects numbers that print in exponent form', () => {
+    // String(1e21) is '1e+21' and String(1e-7) is '1e-7'; pass a string or a bigint instead.
+    expect(() => amountInWords(1e21)).toThrow(RangeError)
+    expect(() => amountInWords(1e-7)).toThrow(RangeError)
   })
 
   it('takes a bigint as minor units (kopecks)', () => {
@@ -110,6 +115,7 @@ describe('amountInWords', () => {
     expect(amountInWords(10n ** 20n, { minor: 'none', capitalize: false })).toBe(
       'один квинтиллион рублей',
     )
+    expect(amountInWords(2n ** 64n - 1n, { minor: 'none' })).toMatch(/^Сто восемьдесят четыре/)
   })
 
   it('omits zero minor units with zeroMinor: false', () => {
@@ -132,7 +138,9 @@ describe('amountInWords', () => {
     }
     expect(() => amountInWords(Number.NaN)).toThrow(RangeError)
     expect(() => amountInWords(Number.POSITIVE_INFINITY)).toThrow(RangeError)
-    expect(() => amountInWords(`1${'0'.repeat(36)}`)).toThrow(RangeError)
+    expect(() => amountInWords(`1${'0'.repeat(21)}`)).toThrow(RangeError)
+    expect(() => amountInWords(10n ** 23n)).toThrow(RangeError)
+    expect(amountInWords(10n ** 23n - 1n)).toMatch(/^Девятьсот девяносто девять квинт.* 99 копеек$/)
   })
 
   it('throws RangeError for an unknown currency code', () => {
@@ -155,7 +163,7 @@ describe('amountInWords', () => {
 
   it('gives the same result for a string and its bigint kopecks', () => {
     fc.assert(
-      fc.property(fc.bigInt({ min: -(10n ** 20n), max: 10n ** 20n }), (kopecks) => {
+      fc.property(fc.bigInt({ min: -(10n ** 23n) + 1n, max: 10n ** 23n - 1n }), (kopecks) => {
         const abs = kopecks < 0n ? -kopecks : kopecks
         const s = `${kopecks < 0n ? '-' : ''}${abs / 100n},${String(abs % 100n).padStart(2, '0')}`
         expect(amountInWords(s)).toBe(amountInWords(kopecks))

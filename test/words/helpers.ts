@@ -44,19 +44,7 @@ const VALUES: Record<string, number> = {
   девятьсот: 900,
 }
 
-const SCALE_STEMS = [
-  'тысяч',
-  'миллион',
-  'миллиард',
-  'триллион',
-  'квадриллион',
-  'квинтиллион',
-  'секстиллион',
-  'септиллион',
-  'октиллион',
-  'нониллион',
-  'дециллион',
-]
+const SCALE_STEMS = ['тысяч', 'миллион', 'миллиард', 'триллион', 'квадриллион', 'квинтиллион']
 
 const SCALES: Record<string, bigint> = {}
 for (const [i, stem] of SCALE_STEMS.entries()) {

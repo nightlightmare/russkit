@@ -41,7 +41,7 @@ describe('numberToWords', () => {
   })
 
   it('spells integer doubles above 2^53 by their exact value', () => {
-    expect(numberToWords(1e21)).toBe('один секстиллион')
+    expect(numberToWords(1e20)).toBe('сто квинтиллионов')
     expect(numberToWords(2 ** 60)).toBe(numberToWords(2n ** 60n))
   })
 
@@ -51,10 +51,11 @@ describe('numberToWords', () => {
     expect(() => numberToWords(Number.POSITIVE_INFINITY)).toThrow(RangeError)
   })
 
-  it('throws RangeError from 10^36 (beyond дециллион)', () => {
-    expect(() => numberToWords(10n ** 36n)).toThrow(RangeError)
-    expect(() => numberToWords(-(10n ** 36n))).toThrow(RangeError)
-    expect(numberToWords(10n ** 36n - 1n)).toMatch(/^девятьсот девяносто девять дециллионов/)
+  it('throws RangeError from 10^21 (a thousand квинтиллионов)', () => {
+    expect(() => numberToWords(10n ** 21n)).toThrow(RangeError)
+    expect(() => numberToWords(-(10n ** 21n))).toThrow(RangeError)
+    expect(() => numberToWords(1e21)).toThrow(RangeError)
+    expect(numberToWords(-(10n ** 21n - 1n))).toMatch(/^минус девятьсот девяносто девять квинт/)
   })
 
   const gender = fc.constantFrom<Gender>('m', 'f', 'n')
@@ -72,7 +73,7 @@ describe('numberToWords', () => {
   })
 
   it('round-trips for the whole supported range, negatives included', () => {
-    const max = 10n ** 36n - 1n
+    const max = 10n ** 21n - 1n
     fc.assert(
       fc.property(fc.bigInt({ min: -max, max }), (n) => {
         expect(wordsToNumber(numberToWords(n))).toBe(n)

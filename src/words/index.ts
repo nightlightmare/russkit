@@ -1,8 +1,8 @@
 import { formIndex } from '../plural/rule'
-import { type CurrencyCode, type CurrencyDef, currencies } from './currencies'
+import { type CurrencyDef, currencies } from './currencies'
 import { toMinorUnits } from './decimal'
-import { type Gender, spellTriad } from './dictionary'
-import { scaleGender, SCALES } from './scales'
+import { fail, type Gender } from './dictionary'
+import { spell } from './spell'
 
 export type { Gender } from './dictionary'
 export { type CurrencyCode, type CurrencyDef, currencies } from './currencies'
@@ -19,23 +19,6 @@ export interface AmountOptions {
   zeroMinor?: boolean
 }
 
-/** Spells an integer; `gender` applies to the last group only. */
-export function spell(n: bigint, gender: Gender): string {
-  if (n === 0n) return 'ноль'
-  const words: string[] = n < 0n ? ['минус'] : []
-  const digits = (n < 0n ? -n : n).toString()
-  let group = Math.ceil(digits.length / 3) - 1
-  if (group > SCALES.length) throw new RangeError(`Number is too large: ${n}`)
-  for (let end = digits.length - group * 3; group >= 0; group--, end += 3) {
-    const value = +digits.slice(Math.max(0, end - 3), end)
-    if (!value) continue
-    const scale = SCALES[group - 1]
-    spellTriad(value, scale ? scaleGender(group - 1) : gender, words)
-    if (scale) words.push(scale[formIndex(value)])
-  }
-  return words.join(' ')
-}
-
 /**
  * Spells an integer in Russian words. The gender (default `'m'`) applies to the last group and
  * picks один/одна/одно, два/две. Negative numbers get «минус». Integers up to 10^36 − 1.
@@ -45,10 +28,9 @@ export function spell(n: bigint, gender: Gender): string {
  * @throws {RangeError} for fractions, `NaN`, `±Infinity` and |n| ≥ 10^36.
  */
 export function numberToWords(n: number | bigint, opts?: { gender?: Gender }): string {
-  if (typeof n === 'number' && !Number.isInteger(n)) {
-    throw new RangeError(`Not an integer: ${n}`)
-  }
-  return spell(BigInt(n), opts?.gender ?? 'm')
+  // BigInt() throws a RangeError for fractions, NaN and ±Infinity.
+  const value = BigInt(n)
+  return value < 0n ? `минус ${spell(-value, opts?.gender)}` : spell(value, opts?.gender)
 }
 
 /**
@@ -63,25 +45,22 @@ export function numberToWords(n: number | bigint, opts?: { gender?: Gender }): s
  */
 export function amountInWords(amount: number | string | bigint, opts?: AmountOptions): string {
   const currency = opts?.currency ?? 'RUB'
-  const def =
-    typeof currency === 'string'
-      ? Object.hasOwn(currencies, currency)
-        ? currencies[currency as CurrencyCode]
-        : undefined
-      : currency
-  if (!def) throw new RangeError(`Unknown currency: ${String(currency)}`)
-  const digits = def.minorUnits
-  const total = toMinorUnits(amount, digits)
+  const { major, minor, minorUnits } =
+    (typeof currency === 'string'
+      ? Object.hasOwn(currencies, currency) && currencies[currency]
+      : currency) || fail('Unknown currency', currency)
+  const total = toMinorUnits(amount, minorUnits)
   const abs = total < 0n ? -total : total
-  const scale = 10n ** BigInt(digits)
-  const major = abs / scale
+  const scale = 10n ** BigInt(minorUnits)
   const rest = abs % scale
-  let text = `${total < 0n ? 'минус ' : ''}${spell(major, def.major.gender)} ${def.major.forms[formIndex(major)]}`
-  const minor = opts?.minor ?? 'digits'
-  if (digits && minor !== 'none' && (rest || opts?.zeroMinor !== false)) {
-    const value =
-      minor === 'words' ? spell(rest, def.minor.gender) : String(rest).padStart(digits, '0')
-    text += ` ${value} ${def.minor.forms[formIndex(rest)]}`
+  const mode = opts?.minor
+  let text = (total < 0n ? 'минус ' : '') + say(abs / scale, major)
+  if (minorUnits && mode !== 'none' && (rest || opts?.zeroMinor !== false)) {
+    text += ` ${say(rest, minor, mode === 'words' ? '' : String(rest).padStart(minorUnits, '0'))}`
   }
-  return opts?.capitalize === false ? text : text.charAt(0).toUpperCase() + text.slice(1)
+  return opts?.capitalize === false ? text : (text[0] as string).toUpperCase() + text.slice(1)
 }
+
+/** `value` in words (or as `digits`) followed by the agreeing form of the unit. */
+const say = (value: bigint, unit: CurrencyDef['major'], digits = ''): string =>
+  `${digits || spell(value, unit.gender)} ${unit.forms[formIndex(value)]}`
