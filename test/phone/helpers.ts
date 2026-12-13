@@ -1,4 +1,5 @@
 import * as fc from 'fast-check'
+import phone from '../../fixtures/phone.json' with { type: 'json' }
 
 /** A 10-digit national number with a code from the +7 plan (3, 4, 8, 9 RU; 6, 7 KZ). */
 export const nationalNumber: fc.Arbitrary<string> = fc
@@ -13,8 +14,7 @@ export const nationalNumber: fc.Arbitrary<string> = fc
  * `(XXX) XXX-XX-XX` groups filled from the left, or `+` and digits for a foreign number.
  * It never ends with a separator.
  */
-export const PARTIAL_MASK: RegExp =
-  /^(?:|\+|(?:\+7|8)(?: \(\d{1,3}(?:\) \d{1,3}(?:-\d{1,2}(?:-\d{1,2})?)?)?)?|\+[0-689]\d*)$/
+export const PARTIAL_MASK: RegExp = new RegExp(phone.partialMask.pattern)
 
 /** Every string obtained from `s` by deleting one character. */
 export const deletions = (s: string): string[] =>
