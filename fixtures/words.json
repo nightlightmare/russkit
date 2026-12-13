@@ -1860,7 +1860,12 @@
     },
     {
       "call": "amountInWords",
-      "args": ["1 234,56"],
+      "args": ["1\ufeff234,56"],
+      "returns": "Одна тысяча двести тридцать четыре рубля 56 копеек"
+    },
+    {
+      "call": "amountInWords",
+      "args": ["1\u2028234,56"],
       "returns": "Одна тысяча двести тридцать четыре рубля 56 копеек"
     },
     {
@@ -2181,6 +2186,21 @@
     {
       "call": "amountInWords",
       "args": ["+-1"],
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountInWords",
+      "args": ["1\u001c234"],
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountInWords",
+      "args": ["1\u0085234"],
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountInWords",
+      "args": ["１２３"],
       "throws": "RangeError"
     },
     {

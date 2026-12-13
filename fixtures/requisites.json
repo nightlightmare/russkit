@@ -254,6 +254,55 @@
       }
     },
     {
+      "call": "validateInn",
+      "args": ["\ufeff7707083893\u3000"],
+      "returns": {
+        "valid": true,
+        "normalized": "7707083893",
+        "kind": "legal"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["7707083893\u001c"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["7707083893\u0085"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["7707083893\u200b"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["\u0667\u0667\u0660\u0667\u0660\u0668\u0663\u0668\u0669\u0663"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validateInn",
+      "args": ["7707083893_"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
       "call": "validateAccount",
       "args": ["40702810078000000000", "０４４５２５２２５"],
       "returns": {
