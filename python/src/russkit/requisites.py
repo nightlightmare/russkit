@@ -56,17 +56,17 @@ RequisitesError = Literal[
 InnKind = Literal["legal", "individual"]
 """`legal` for a 10-digit INN, `individual` for a 12-digit one."""
 
-E = TypeVar("E", bound=str)
+_E = TypeVar("_E", bound=str)
 
 
 @dataclass(frozen=True)
-class ValidationResult(Generic[E]):
+class ValidationResult(Generic[_E]):
     """Result of a validator: `valid` with the `normalized` value, or an `error` code."""
 
     valid: bool
     normalized: str | None = None
     """The value to store: no whitespace or dashes, ASCII digits; set when `valid`."""
-    error: E | None = None
+    error: _E | None = None
     """The reason the value is invalid; set when not `valid`."""
 
 
