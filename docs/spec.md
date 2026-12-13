@@ -1,18 +1,18 @@
 # russkit
 
-> Склонение после чисел, сумма прописью, проверка реквизитов (ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт), разбор и форматирование телефонов +7. Без зависимостей, с TypeScript-типами.
+> Plural forms after numbers, amounts in words, validation of requisites (INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts), parsing and formatting of +7 phones. Zero dependencies, with TypeScript types.
 
-## 1. Название и уникальность
+## 1. Name and availability
 
-- **npm:** `russkit` свободно (проверено 23.10.2026); `russ-kit` и `russ_kit` свободны. Близкое `rukit` занято, но npm сравнивает имена только без учёта пунктуации, а `russkit` и `rukit` отличаются буквами, поэтому конфликта нет.
-- **PyPI:** `russkit` свободно. Для Python-порта целесообразность высокая (см. раздел 9).
-- Смысл названия: *Russian kit*, набор инструментов для задач, специфичных для России.
+- **npm:** `russkit` is free (checked 23.10.2026); `russ-kit` and `russ_kit` are free. The similar `rukit` is taken, but npm only compares names with punctuation removed, and `russkit` and `rukit` differ in letters, so there is no conflict.
+- **PyPI:** `russkit` is free. A Python port is well worth doing (see section 9).
+- Meaning of the name: *Russian kit*, a set of tools for Russia-specific tasks.
 
-### Почему объединены четыре модуля
+### Why the four modules are combined
 
-Аудитория одна: разработчики российских бизнес-приложений (CRM, интернет-магазины, бухгалтерия, формы для юрлиц). Одна и та же форма «Реквизиты контрагента» использует все модули сразу: ИНН, телефон, сумму прописью в счёте, «3 документа». Модули импортируются раздельно (`russkit/plural`, `russkit/words`, `russkit/requisites`, `russkit/phone`).
+They share one audience: developers of Russian business applications (CRM, online shops, accounting, forms for legal entities). A single "Counterparty requisites" form uses all modules at once: INN, phone, amount in words on the invoice, «3 документа». The modules are imported separately (`russkit/plural`, `russkit/words`, `russkit/requisites`, `russkit/phone`).
 
-## 2. Описания для публикации
+## 2. Descriptions for publishing
 
 **npm `description`:**
 `Russian dev toolkit: plural forms, amount in words (сумма прописью), INN/OGRN/SNILS/BIK/account validation, +7 phones. Zero deps.`
@@ -22,21 +22,21 @@
 
 **Keywords:** `russian`, `russia`, `pluralize`, `plural`, `склонение`, `сумма-прописью`, `number-to-words`, `inn`, `ogrn`, `snils`, `bik`, `kpp`, `validation`, `phone`, `requisites`, `реквизиты`.
 
-## 3. Полное описание пакета
+## 3. Full package description
 
-### Проблема
+### Problem
 
-Функцию «1 файл / 2 файла / 5 файлов» пишет каждый русскоязычный проект, и половина реализаций ошибается на 11–14 («11 файл»), на дробных числах («1,5 файлов» вместо «1,5 файла») или на отрицательных.
+Every Russian-language project writes its own «1 файл / 2 файла / 5 файлов» function, and half of the implementations get 11–14 wrong («11 файл»), fractional numbers wrong («1,5 файлов» instead of «1,5 файла»), or negative numbers wrong.
 
-Сумму прописью для счетов, актов и договоров пишут заново или берут пакеты, которые давно не обновлялись, без типов и с ошибками в родах («две тысячи», но «два рубля»; «одна тысяча», но «один рубль»).
+Amounts in words for invoices, acts and contracts are written from scratch, or taken from packages that have not been updated in a long time, have no types and get genders wrong («две тысячи» but «два рубля»; «одна тысяча» but «один рубль»).
 
-Проверку ИНН, ОГРН и СНИЛС копируют с форумов. Часто проверяют только длину, а не контрольные суммы. Проверку расчётного счёта по БИК почти никто не делает, хотя она ловит большинство опечаток при вводе реквизитов.
+INN, OGRN and SNILS validation is copied from forums. Often only the length is checked, not the checksums. Almost nobody checks the settlement account against the BIK, even though that check catches most typos when requisites are entered.
 
-Телефоны: `libphonenumber-js` весит десятки килобайт ради одной страны, а самописные маски не обрабатывают «8» в начале, пробелы, скобки и «+7 (8…» с лишней восьмёркой.
+Phones: `libphonenumber-js` weighs tens of kilobytes for the sake of one country, and hand-written masks do not handle a leading "8", spaces, parentheses, or «+7 (8…» with an extra eight.
 
-### Решение
+### Solution
 
-Четыре модуля с типами, исчерпывающими тестами и понятными кодами ошибок, которые легко перевести в сообщения формы.
+Four modules with types, exhaustive tests and clear error codes that are easy to turn into form messages.
 
 ## 4. API
 
@@ -47,21 +47,21 @@ type Forms = readonly [one: string, few: string, many: string]; // ['файл', 
 
 function plural(n: number | bigint, forms: Forms): string;          // → 'файлов'
 function pluralize(n: number | bigint, forms: Forms, opts?: {
-  format?: boolean | Intl.NumberFormatOptions;  // true: «1 234 файла» с неразрывным пробелом
+  format?: boolean | Intl.NumberFormatOptions;  // true: «1 234 файла» with a non-breaking space
   hideNumber?: boolean;
 }): string;                                     // → '5 файлов'
 
-// Фабрика для частых слов
+// Factory for frequent words
 function createPlural(forms: Forms): (n: number | bigint, opts?: Parameters<typeof pluralize>[2]) => string;
 
-// Готовые формы для единиц времени и частых слов
+// Ready-made forms for time units and frequent words
 const units: {
   second: Forms; minute: Forms; hour: Forms; day: Forms; week: Forms; month: Forms; year: Forms;
   ruble: Forms; kopeck: Forms; item: Forms; person: Forms;
 };
 ```
 
-**Правила:** берётся абсолютное значение; для дробных используется форма `few` («1,5 файла», «0,5 файла»), что соответствует норме; 11–14 дают форму `many`; для `bigint` расчёт идёт без потери точности. Если задан `format`, форма выбирается по выведенному числу: `pluralize(1, forms, { format: { minimumFractionDigits: 1 } })` → «1,0 файла».
+**Rules:** the absolute value is used; fractional numbers take the `few` form («1,5 файла», «0,5 файла»), which matches the norm; 11–14 take the `many` form; `bigint` is handled without loss of precision. If `format` is set, the form is chosen by the printed number: `pluralize(1, forms, { format: { minimumFractionDigits: 1 } })` → «1,0 файла».
 
 ### 4.2 `russkit/words`
 
@@ -76,10 +76,10 @@ interface CurrencyDef { major: { forms: Forms; gender: Gender }; minor: { forms:
 const currencies: Record<'RUB' | 'USD' | 'EUR' | 'CNY' | 'KZT' | 'BYN', CurrencyDef>;
 
 interface AmountOptions {
-  currency?: keyof typeof currencies | CurrencyDef;  // по умолчанию 'RUB'
-  minor?: 'digits' | 'words' | 'none';              // по умолчанию 'digits': «56 копеек»
-  capitalize?: boolean;                             // по умолчанию true
-  zeroMinor?: boolean;                              // показывать «00 копеек»; по умолчанию true
+  currency?: keyof typeof currencies | CurrencyDef;  // default 'RUB'
+  minor?: 'digits' | 'words' | 'none';              // default 'digits': «56 копеек»
+  capitalize?: boolean;                             // default true
+  zeroMinor?: boolean;                              // show «00 копеек»; default true
 }
 
 function amountInWords(amount: number | string | bigint, opts?: AmountOptions): string;
@@ -91,9 +91,9 @@ function amountInWordsFromMinor(minor: bigint | number | string, opts?: AmountOp
 // amountInWordsFromMinor(123456n) → 'Одна тысяча двести тридцать четыре рубля 56 копеек'
 ```
 
-Входная строка (`'1234.56'`, `'1 234,56'`) парсится без потерь, чтобы избежать ошибок плавающей точки. Для денег рекомендуется передавать строку или копейки в `amountInWordsFromMinor`, и это рекомендация в README.
+An input string (`'1234.56'`, `'1 234,56'`) is parsed without loss to avoid floating-point errors. For money, pass a string, or kopecks to `amountInWordsFromMinor`; the README gives this recommendation.
 
-Примечание (решение мейнтейнера, PR #9): `amount` в `amountInWords` всегда в основных единицах (рублях), в том числе `bigint`. Целое количество дробных единиц (копеек) передаётся в `amountInWordsFromMinor`, число знаков берётся из `minorUnits` валюты; нецелое значение даёт `RangeError`. `minor: 'none'` отбрасывает копейки без округления. Число читается через `String(n)` с округлением половины вверх; экспоненциальная запись даёт `RangeError`. Диапазон: до квинтиллионов (меньше 10^21).
+Note (maintainer decision, PR #9): `amount` in `amountInWords` is always in major units (rubles), `bigint` included. A whole number of minor units (kopecks) is passed to `amountInWordsFromMinor`, and the number of digits comes from the currency's `minorUnits`; a non-integer value gives a `RangeError`. `minor: 'none'` drops the kopecks without rounding. A number is read through `String(n)` with round half up; exponential notation gives a `RangeError`. Range: up to quintillions (less than 10^21).
 
 ### 4.3 `russkit/requisites`
 
@@ -106,21 +106,21 @@ type CommonError = 'empty' | 'not_digits' | 'wrong_length' | 'checksum';
 
 function validateInn(v: string): ValidationResult<CommonError> & { kind?: 'legal' | 'individual' };
 function validateKpp(v: string): ValidationResult<'empty' | 'wrong_format'>;
-function validateOgrn(v: string): ValidationResult<CommonError>;    // 13 цифр
-function validateOgrnip(v: string): ValidationResult<CommonError>;  // 15 цифр
-function validateSnils(v: string): ValidationResult<CommonError>;   // принимает '112-233-445 95'
+function validateOgrn(v: string): ValidationResult<CommonError>;    // 13 digits
+function validateOgrnip(v: string): ValidationResult<CommonError>;  // 15 digits
+function validateSnils(v: string): ValidationResult<CommonError>;   // accepts '112-233-445 95'
 function validateBik(v: string): ValidationResult<'empty' | 'not_digits' | 'wrong_length' | 'wrong_prefix'>;
-function validateAccount(account: string, bik: string): ValidationResult<CommonError | 'invalid_bik'>;         // расчётный
-function validateCorrAccount(account: string, bik: string): ValidationResult<CommonError | 'invalid_bik'>;     // корреспондентский
+function validateAccount(account: string, bik: string): ValidationResult<CommonError | 'invalid_bik'>;         // settlement
+function validateCorrAccount(account: string, bik: string): ValidationResult<CommonError | 'invalid_bik'>;     // correspondent
 
-// Форматирование для отображения
+// Formatting for display
 function formatSnils(v: string): string;   // '11223344595' → '112-233-445 95'
 
-// Тексты ошибок по умолчанию (можно заменить своими)
+// Default error texts (can be replaced with your own)
 const messages: Record<string, string>;    // { checksum: 'Неверное контрольное число', ... }
 ```
 
-`normalized` содержит значение без пробелов и дефисов, готовое для сохранения в БД.
+`normalized` holds the value without spaces or hyphens, ready to be stored in the database.
 
 ### 4.4 `russkit/phone`
 
@@ -130,107 +130,107 @@ interface ParsedPhone {
   national: string;           // '8 (912) 345-67-89'
   international: string;      // '+7 912 345-67-89'
   type: 'mobile' | 'landline' | 'unknown';
-  country: 'RU' | 'KZ';       // +7 6xx/7xx → Казахстан
+  country: 'RU' | 'KZ';       // +7 6xx/7xx → Kazakhstan
 }
 
 function parsePhone(input: string): ParsedPhone | null;
 function formatPhone(input: string, style?: 'e164' | 'national' | 'international' | 'mask'): string | null;
 function isValidPhone(input: string, opts?: { country?: 'RU' | 'KZ' | 'any'; type?: 'mobile' | 'any' }): boolean;
 
-// Форматирование «по мере ввода» для input
+// "As you type" formatting for an input
 function formatAsYouType(partial: string): { value: string; digits: string; complete: boolean };
 ```
 
-Принимаются форматы `8 912 345 67 89`, `+7(912)3456789`, `79123456789`, `9123456789`, `+7 8 912…` (лишняя восьмёрка), а также буквенные и иные мусорные символы, которые отбрасываются.
+Accepted formats are `8 912 345 67 89`, `+7(912)3456789`, `79123456789`, `9123456789`, `+7 8 912…` (extra eight), as well as letters and other junk characters, which are dropped.
 
-## 5. Архитектура
+## 5. Architecture
 
 ```
 russkit/
 ├─ src/
 │  ├─ plural/
-│  │  ├─ rule.ts           # чистая функция выбора формы, number и bigint
+│  │  ├─ rule.ts           # pure form selection function, number and bigint
 │  │  ├─ units.ts
 │  │  └─ index.ts
 │  ├─ words/
-│  │  ├─ dictionary.ts     # единицы, десятки, сотни; рода для 1 и 2
-│  │  ├─ scales.ts         # тысяча (ж. р.), миллион, миллиард, триллион… (м. р.)
-│  │  ├─ decimal.ts        # точный разбор строковых сумм без float
+│  │  ├─ dictionary.ts     # units, tens, hundreds; genders for 1 and 2
+│  │  ├─ scales.ts         # тысяча (fem.), миллион, миллиард, триллион… (masc.)
+│  │  ├─ decimal.ts        # exact parsing of string amounts without float
 │  │  ├─ currencies.ts
-│  │  └─ index.ts          # зависит от plural
+│  │  └─ index.ts          # depends on plural
 │  ├─ requisites/
-│  │  ├─ checksum.ts       # общая функция взвешенной суммы
+│  │  ├─ checksum.ts       # shared weighted sum function
 │  │  ├─ inn.ts  kpp.ts  ogrn.ts  snils.ts  bik.ts  account.ts
 │  │  ├─ messages.ts
 │  │  └─ index.ts
 │  ├─ phone/
-│  │  ├─ normalize.ts      # очистка, обработка 8/7/+7
-│  │  ├─ ranges.ts         # коды: 9xx — мобильные РФ, 3xx/4xx/8xx — стационарные, 6xx/7xx — KZ
+│  │  ├─ normalize.ts      # cleanup, handling of 8/7/+7
+│  │  ├─ ranges.ts         # codes: 9xx — RU mobile, 3xx/4xx/8xx — landline, 6xx/7xx — KZ
 │  │  ├─ format.ts
 │  │  └─ index.ts
 │  └─ index.ts
 └─ package.json            # exports: ".", "./plural", "./words", "./requisites", "./phone"
 ```
 
-**Алгоритмы контрольных сумм** (реализованы и проверены на эталонных значениях):
+**Checksum algorithms** (implemented and verified against reference values):
 
-| Реквизит | Алгоритм |
+| Requisite | Algorithm |
 |---|---|
-| ИНН 10 | веса 2,4,10,3,5,9,4,6,8; сумма mod 11 mod 10 = 10-я цифра |
-| ИНН 12 | 11-я: веса 7,2,4,10,3,5,9,4,6,8; 12-я: веса 3,7,2,4,10,3,5,9,4,6,8; обе mod 11 mod 10 |
-| ОГРН | первые 12 цифр как число mod 11 mod 10 = 13-я |
-| ОГРНИП | первые 14 цифр как число mod 13 mod 10 = 15-я |
-| СНИЛС | веса 9…1 на первые 9 цифр; < 100 → сумма; 100 или 101 → 00; > 101 → mod 101, и 100 → 00. Проверка выполняется только для номеров больше 001-001-998 |
-| Расчётный счёт | 3 последние цифры БИК + 20 цифр счёта; веса 7,1,3 циклично; сумма младших разрядов произведений mod 10 = 0 |
-| Корр. счёт | «0» + 5-я и 6-я цифры БИК + 20 цифр счёта; тот же алгоритм |
+| INN 10 | weights 2,4,10,3,5,9,4,6,8; sum mod 11 mod 10 = 10th digit |
+| INN 12 | 11th: weights 7,2,4,10,3,5,9,4,6,8; 12th: weights 3,7,2,4,10,3,5,9,4,6,8; both mod 11 mod 10 |
+| OGRN | first 12 digits as a number mod 11 mod 10 = 13th |
+| OGRNIP | first 14 digits as a number mod 13 mod 10 = 15th |
+| SNILS | weights 9…1 on the first 9 digits; < 100 → the sum; 100 or 101 → 00; > 101 → mod 101, and 100 → 00. The check applies only to numbers greater than 001-001-998 |
+| Settlement account | last 3 digits of the BIK + 20 digits of the account; weights 7,1,3 cyclically; sum of the last digits of the products mod 10 = 0 |
+| Corr. account | "0" + 5th and 6th digits of the BIK + 20 digits of the account; same algorithm |
 
-Эталоны для тестов (проверены): ИНН `7707083893` и `500100732259`, ОГРН `1027700132195`, ОГРНИП `304500116000157`, СНИЛС `112-233-445 95`, БИК `044525225` с корр. счётом `30101810400000000225` и расчётным счётом `40702810078000000000`.
+Reference values for tests (verified): INN `7707083893` and `500100732259`, OGRN `1027700132195`, OGRNIP `304500116000157`, SNILS `112-233-445 95`, BIK `044525225` with correspondent account `30101810400000000225` and settlement account `40702810078000000000`.
 
-Для ОГРН и ОГРНИП деление больших чисел выполняется через `BigInt` или поразрядный остаток, а не через `Number`, иначе теряется точность.
+For OGRN and OGRNIP, division of large numbers is done with `BigInt` or a digit-by-digit remainder, not with `Number`, otherwise precision is lost.
 
-**Прочие решения:**
+**Other decisions:**
 
-- Модуль `words` зависит от `plural`; остальные модули независимы.
-- Тексты ошибок отделены от кодов: валидаторы возвращают коды, а `messages` даёт русские тексты по умолчанию. Это удобно для i18n и для форм с собственными формулировками.
-- Диапазоны телефонных кодов хранятся компактной таблицей префиксов; данные о конкретных операторах в ядро не входят (они меняются из-за переноса номеров и раздувают размер).
-- **Бюджет размера:** plural ≤ 0,4 КБ, words ≤ 1,5 КБ, requisites ≤ 1,2 КБ, phone ≤ 1 КБ min+gzip. Бюджет модуля относится к типичному импорту (например, `plural` без `units`, `words` как `{ amountInWords, numberToWords }`); у полного subpath со всеми экспортами свой лимит в `size-limit`.
+- The `words` module depends on `plural`; the other modules are independent.
+- Error texts are separate from codes: validators return codes, and `messages` gives default Russian texts. This helps with i18n and with forms that have their own wording.
+- Phone code ranges are stored as a compact prefix table; data about specific operators is not part of the core (it changes because of number porting and inflates the size).
+- **Size budget:** plural ≤ 0.4 KB, words ≤ 1.5 KB, requisites ≤ 1.2 KB, phone ≤ 1 KB min+gzip. A module's budget applies to its typical import (for example, `plural` without `units`, `words` as `{ amountInWords, numberToWords }`); the full subpath with all exports has its own limit in `size-limit`.
 
-## 6. Тест-план
+## 6. Test plan
 
 ### 6.1 plural
 
-- Таблица 0–200 сверяется с эталоном, построенным через `Intl.PluralRules('ru')`. Для целых чисел правила совпадают, и это независимый оракул.
-- Дроби (0,5; 1,5; 2,25), отрицательные числа, `bigint` больше 2^53, `NaN` и `Infinity` (документированное поведение: форма `many`).
-- Форматирование с неразрывным пробелом в разрядах.
+- A table for 0–200 is compared with a reference built with `Intl.PluralRules('ru')`. For integers the rules match, so it is an independent oracle.
+- Fractions (0.5; 1.5; 2.25), negative numbers, `bigint` greater than 2^53, `NaN` and `Infinity` (documented behaviour: the `many` form).
+- Formatting with a non-breaking space between digit groups.
 
 ### 6.2 words
 
-- Таблица ручных эталонов на 300+ чисел: 0, 1, 2 во всех родах, 11–19, круглые десятки и сотни, 1000/2000/5000 (тысяча, тысячи, тысяч), 21 000 («двадцать одна тысяча»), 1 000 000, 1 001 001, максимум (триллионы и выше).
-- Суммы: копейки 0, 1, 2, 5, 11, 21; `'0.1'` → 10 копеек; строковые входы с пробелами и запятой; число с плавающей точкой `0.1 + 0.2` (документировано: рекомендуется строка).
-- Каждая валюта: правильные рода (евро — средний род без склонения, юань, тенге).
-- Property-based: для любого целого n в диапазоне 0–10^12 результат не пустой, без двойных пробелов, все слова из словаря. Обратный парсер `wordsToNumber` в dev-зависимостях тестов позволяет проверить круг n → words → n.
+- A table of hand-written reference values for 300+ numbers: 0, 1, 2 in all genders, 11–19, round tens and hundreds, 1000/2000/5000 (тысяча, тысячи, тысяч), 21 000 («двадцать одна тысяча»), 1 000 000, 1 001 001, the maximum (trillions and beyond).
+- Amounts: kopecks 0, 1, 2, 5, 11, 21; `'0.1'` → 10 kopecks; string inputs with spaces and a comma; the floating-point number `0.1 + 0.2` (documented: a string is recommended).
+- Every currency: correct genders (euro is neuter and indeclinable, yuan, tenge).
+- Property-based: for any integer n in the range 0–10^12 the result is not empty, has no double spaces, and all words come from the dictionary. A reverse parser `wordsToNumber` in the test dev dependencies makes it possible to check the round trip n → words → n.
 
 ### 6.3 requisites
 
-- Эталонные валидные значения из таблицы выше, плюс выборка реальных реквизитов крупных публичных организаций (из открытых источников, 50+ на каждый тип).
-- Невалидные: изменение каждой цифры в каждой позиции валидного значения должно ломать контрольную сумму (кроме известных коллизий mod 11 → 10 → 0, которые документируются отдельным тестом).
-- Нормализация: пробелы, дефисы, неразрывные пробелы, полноширинные цифры.
-- Граничные случаи СНИЛС: суммы ровно 99, 100, 101, 102; номера до 001-001-998 (проверка не применяется).
-- Property-based: генератор валидного ИНН (вычисляет контрольные цифры) → `validateInn` всегда `valid`; генератор валидного счёта для случайного БИК → `validateAccount` всегда `valid`.
+- The valid reference values from the table above, plus a sample of real requisites of large public organizations (from open sources, 50+ for each type).
+- Invalid: changing any digit in any position of a valid value must break the checksum (except the known mod 11 → 10 → 0 collisions, which are documented by a separate test).
+- Normalization: spaces, hyphens, non-breaking spaces, full-width digits.
+- SNILS edge cases: sums of exactly 99, 100, 101, 102; numbers up to 001-001-998 (the check does not apply).
+- Property-based: a valid INN generator (computes the check digits) → `validateInn` is always `valid`; a valid account generator for a random BIK → `validateAccount` is always `valid`.
 
 ### 6.4 phone
 
-- 100+ форматов ввода одного и того же номера дают один `e164`.
-- Мобильные и стационарные номера, номера Казахстана, неполные номера (возврат `null`), лишние цифры, международные номера других стран (`null` при `country: 'RU'`).
-- `formatAsYouType`: каждая префиксная последовательность ввода даёт корректную частичную маску, удаление символов не ломает маску.
+- 100+ input formats of the same number give one `e164`.
+- Mobile and landline numbers, Kazakhstan numbers, incomplete numbers (return `null`), extra digits, international numbers of other countries (`null` with `country: 'RU'`).
+- `formatAsYouType`: every input prefix sequence gives a correct partial mask, and deleting characters does not break the mask.
 
-### 6.5 Общее
+### 6.5 General
 
-- Матрица: Vitest на Node 22/24, smoke-тест `dist` на Node 20, Bun и Deno, браузеры.
-- Покрытие 100 % строк для `requisites` и `plural`, ≥ 95 % для остальных.
+- Matrix: Vitest on Node 22/24, a `dist` smoke test on Node 20, Bun and Deno, browsers.
+- 100 % line coverage for `requisites` and `plural`, ≥ 95 % for the rest.
 - `publint`, `attw`, `size-limit`.
 
-## 7. README для GitHub
+## 7. README for GitHub
 
 ````markdown
 # 🇷🇺 russkit
@@ -329,7 +329,7 @@ MIT © Your Name
 Russian-specific utilities: plural forms, amount in words for invoices, checksum validation of Russian tax and bank identifiers (INN, OGRN, SNILS, BIK, bank accounts), and +7 phone parsing. TypeScript, zero dependencies.
 ````
 
-## 8. Особенности для npm
+## 8. npm specifics
 
 ```json
 {
@@ -347,15 +347,15 @@ Russian-specific utilities: plural forms, amount in words for invoices, checksum
 }
 ```
 
-npm ищет и по кириллическим ключевым словам, поэтому их стоит сохранить. Английская секция в конце README нужна иностранным разработчикам, работающим с российскими клиентами.
+npm also searches by Cyrillic keywords, so they are worth keeping. The English section at the end of the README is for foreign developers who work with Russian clients.
 
-## 9. PyPI: Python-порт
+## 9. PyPI: Python port
 
-Высокая ценность: бэкенды на Django и FastAPI тоже валидируют реквизиты и генерируют счета с суммой прописью (PDF, 1С-выгрузки). Имя `russkit` на PyPI свободно.
+High value: Django and FastAPI backends also validate requisites and generate invoices with amounts in words (PDF, 1C exports). The name `russkit` is free on PyPI.
 
 **PyPI summary:** `Russian dev toolkit: plural forms, amount in words, INN/OGRN/SNILS/BIK/account validation, +7 phones. Pure Python, typed.`
 
-**Классификаторы:** `Natural Language :: Russian`, `Programming Language :: Python :: 3.11`…`3.15` (поддерживаются версии ≥ 3.11, см. ADR 0013 и issue #4), `License :: OSI Approved :: MIT License`, `Typing :: Typed`, `Framework :: Django`, `Framework :: Pydantic :: 2` (после появления интеграций).
+**Classifiers:** `Natural Language :: Russian`, `Programming Language :: Python :: 3.11`…`3.15` (versions ≥ 3.11 are supported, see ADR 0013 and issue #4), `License :: OSI Approved :: MIT License`, `Typing :: Typed`, `Framework :: Django`, `Framework :: Pydantic :: 2` (once the integrations exist).
 
 ````markdown
 # 🇷🇺 russkit
@@ -403,61 +403,61 @@ inn = models.CharField(max_length=12, validators=[InnValidator()])
 MIT © Your Name
 ````
 
-Общие тестовые фикстуры (JSON с эталонами для всех модулей) хранятся в одном репозитории и используются обеими реализациями.
+Shared test fixtures (JSON with reference values for all modules) live in one repository and are used by both implementations.
 
-## 10. План расширения
+## 10. Expansion plan
 
-### Этап 1: MVP (v0.1–v0.4)
+### Stage 1: MVP (v0.1–v0.4)
 
-1. **v0.1:** `plural` и `requisites`: самые массовые задачи.
-2. **v0.2:** `words` (сумма прописью, валюты).
-3. **v0.3:** `phone` с `formatAsYouType`.
-4. **v0.4:** Python-порт с общими фикстурами.
+1. **v0.1:** `plural` and `requisites`: the most common tasks.
+2. **v0.2:** `words` (amount in words, currencies).
+3. **v0.3:** `phone` with `formatAsYouType`.
+4. **v0.4:** Python port with shared fixtures.
 
-### Этап 2: углубление модулей
+### Stage 2: deepening the modules
 
 - **`russkit/words`:**
-  - склонение числительных по падежам (`numberToWords(5, { case: 'genitive' })` → «пяти»), нужно для юридических текстов («в течение тридцати дней»);
-  - порядковые числительные («двадцать первое мая»);
-  - дата прописью для договоров («первое января две тысячи двадцать седьмого года»);
-  - проценты и доли прописью («двенадцать целых пять десятых процента»);
-  - сумма прописью с НДС одной функцией («…, в том числе НДС 20 % …»).
+  - declension of numerals by case (`numberToWords(5, { case: 'genitive' })` → «пяти»), needed for legal texts («в течение тридцати дней»);
+  - ordinal numerals («двадцать первое мая»);
+  - dates in words for contracts («первое января две тысячи двадцать седьмого года»);
+  - percentages and fractions in words («двенадцать целых пять десятых процента»);
+  - amount in words with VAT in one function («…, в том числе НДС 20 % …»).
 - **`russkit/requisites`:**
-  - ОКПО, ОКТМО, ОКАТО: форматы и контрольные числа для тех, у кого они есть;
-  - полис ОМС (16 цифр, алгоритм Луна), номер банковской карты (Луна) и ИНН нерезидента (КИО);
-  - номер паспорта РФ (формат серии и номера, без проверки по базам), водительского удостоверения, СТС и ПТС (форматы);
-  - госномер автомобиля (допустимые буквы с латинскими двойниками, регион);
-  - VIN (контрольная цифра для североамериканских VIN опционально);
-  - валидация КПП с учётом кода причины постановки на учёт;
-  - определение региона по ИНН, ОГРН и КПП (первые цифры — код налоговой) и типа организации по ОГРН (1/5 — юрлицо, 3 — ИП).
+  - OKPO, OKTMO, OKATO: formats, and check digits for those that have them;
+  - OMS medical insurance policy (16 digits, Luhn algorithm), bank card number (Luhn) and non-resident INN (KIO);
+  - Russian passport number (series and number format, without database lookups), driver's licence, STS and PTS vehicle documents (formats);
+  - car licence plate (allowed letters with Latin look-alikes, region);
+  - VIN (optional check digit for North American VINs);
+  - KPP validation that takes the registration reason code into account;
+  - detecting the region from INN, OGRN and KPP (the first digits are the tax office code) and the organization type from OGRN (1/5 — legal entity, 3 — sole proprietor).
 - **`russkit/phone`:**
-  - определение региона по коду для стационарных номеров (компактная таблица кодов);
-  - опционально модуль `russkit/phone-operators` с диапазонами из реестра Минцифры. Отдельный subpath, так как данные тяжёлые и устаревают, плюс скрипт обновления из открытого реестра в CI раз в месяц.
-- **`russkit/plural`:** склонение ФИО по падежам (`declineName({ last, first, middle }, 'dative')`, «Иванову Ивану Ивановичу»). Очень частая задача для документов и рассылок; требует словаря исключений, поэтому вероятно отдельный subpath `russkit/names`.
+  - detecting the region from the code for landline numbers (a compact code table);
+  - an optional `russkit/phone-operators` module with ranges from the Ministry of Digital Development registry. A separate subpath, because the data is heavy and goes stale, plus a script that updates it from the open registry in CI once a month.
+- **`russkit/plural`:** declension of full names by case (`declineName({ last, first, middle }, 'dative')`, «Иванову Ивану Ивановичу»). A very common task for documents and mailings; it needs a dictionary of exceptions, so it will probably be a separate subpath `russkit/names`.
 
-### Этап 3: новые модули
+### Stage 3: new modules
 
 - **`russkit/text`:**
-  - транслитерация по ГОСТ 7.79-2000, ICAO (как в загранпаспорте) и для URL-slug;
-  - типограф: неразрывные пробелы после предлогов, кавычки-ёлочки, тире, ₽;
-  - конвертация раскладки («ghbdtn» → «привет») для поисковых полей.
-- **`russkit/money`:** форматирование сумм по правилам Банка России («1 234,56 ₽»), безопасная арифметика в копейках, распределение суммы по позициям без потери копейки.
-- **`russkit/calendar`:** производственный календарь (рабочие дни, переносы, праздники) с данными на несколько лет и функциями `addBusinessDays`, `isWorkday`. Очень востребовано (сроки по договорам, SLA), но данные требуют ежегодного обновления, поэтому subpath и автоматизированное обновление.
-- **`russkit/address`:** нормализация почтового индекса, сокращения («ул.», «пр-кт», «д.», «корп.») и разбор адреса на компоненты эвристиками (без ФИАС, он огромен; интеграция с ФИАС и DaData как опциональные адаптеры).
+  - transliteration per GOST 7.79-2000, ICAO (as in international passports) and for URL slugs;
+  - typographer: non-breaking spaces after prepositions, guillemet quotes («»), dashes, ₽;
+  - keyboard layout conversion («ghbdtn» → «привет») for search fields.
+- **`russkit/money`:** formatting amounts by Bank of Russia rules («1 234,56 ₽»), safe arithmetic in kopecks, splitting an amount across line items without losing a kopeck.
+- **`russkit/calendar`:** the production calendar (working days, transferred days off, holidays) with data for several years and the functions `addBusinessDays`, `isWorkday`. In very high demand (contract deadlines, SLAs), but the data needs a yearly update, hence a subpath and automated updates.
+- **`russkit/address`:** postal code normalization, abbreviations («ул.», «пр-кт», «д.», «корп.») and heuristic parsing of an address into components (without FIAS, which is huge; integration with FIAS and DaData as optional adapters).
 
-### Этап 4: интеграции
+### Stage 4: integrations
 
-- `russkit/zod` и `russkit/valibot`: готовые схемы (`zInn()`, `zSnils()`, `zRuPhone()`) с русскими сообщениями.
-- React-хук `usePhoneMask` и компонент-маска для популярных UI-библиотек в отдельном пакете `@russkit/react`.
-- Python: `russkit.contrib.django` (валидаторы и поля форм), `russkit.contrib.pydantic` (типы), DRF-сериализаторы.
-- Генератор тестовых данных: `fake.inn()`, `fake.snils()`, `fake.account(bik)` с корректными контрольными суммами для тестов и сидов. Сами пользователи это часто ищут, и это даёт отдельный трафик.
+- `russkit/zod` and `russkit/valibot`: ready-made schemas (`zInn()`, `zSnils()`, `zRuPhone()`) with Russian messages.
+- A React hook `usePhoneMask` and a mask component for popular UI libraries in a separate `@russkit/react` package.
+- Python: `russkit.contrib.django` (validators and form fields), `russkit.contrib.pydantic` (types), DRF serializers.
+- A test data generator: `fake.inn()`, `fake.snils()`, `fake.account(bik)` with correct checksums for tests and seeds. Users often search for this themselves, and it brings its own traffic.
 
-### Этап 5: продвижение
+### Stage 5: promotion
 
-- Статья на Хабре «Как правильно проверять реквизиты в формах: контрольные суммы, о которых вы не знали».
-- Онлайн-демо на GitHub Pages: проверка реквизитов и сумма прописью (сама по себе SEO-страница с трафиком из поиска).
-- Публикация в русскоязычных Telegram-каналах для фронтенд- и бэкенд-разработчиков.
+- An article on Habr: «Как правильно проверять реквизиты в формах: контрольные суммы, о которых вы не знали» ("How to validate requisites in forms properly: checksums you did not know about").
+- An online demo on GitHub Pages: requisites validation and amounts in words (an SEO page in its own right, with traffic from search).
+- Posts in Russian-language Telegram channels for frontend and backend developers.
 
-### Метрики
+### Metrics
 
-Загрузки npm и PyPI, количество issues с найденными ошибками в эталонах (цель: ноль), запросы новых реквизитов как сигнал приоритетов этапа 2.
+npm and PyPI downloads, the number of issues reporting errors in reference values (goal: zero), and requests for new requisites as a signal for stage 2 priorities.
