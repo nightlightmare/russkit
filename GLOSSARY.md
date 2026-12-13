@@ -8,7 +8,8 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
   `['файл', 'файла', 'файлов']`.
 - **one / few / many**: the CLDR plural categories for Russian. `one`: integers ending in 1 except
   11 (`1 файл`); `few`: ending in 2–4 except 12–14 (`2 файла`), and every fraction (`1,5 файла`);
-  `many`: everything else, including 0, 11–14, `NaN` and `Infinity` (`5 файлов`).
+  `many`: everything else, including 0, 11–14, `NaN` and `Infinity` (`5 файлов`). With `format`,
+  the category comes from the displayed number: `1,0 файла`.
 - **units**: ready-made `Forms` for units of time and frequent nouns.
 
 ## requisites
@@ -36,3 +37,21 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 - **Error code**: the machine-readable reason a validator returns (`empty`, `not_digits`,
   `wrong_length`, `checksum`, `wrong_format`, `wrong_prefix`, `invalid_bik`); `messages` maps
   each code to a default Russian text.
+
+## words
+
+- **Amount in words** (сумма прописью): a money amount written out in words, as required on
+  invoices, acts and contracts: «Одна тысяча двести тридцать четыре рубля 56 копеек».
+- **Gender** (род): `'m'` masculine, `'f'` feminine, `'n'` neuter. Numerals 1 and 2 agree with the
+  noun they count: один рубль, одна копейка, одно евро; два рубля, две копейки.
+- **Group** (класс, триада): three digits counted by one scale word: units, thousands, millions…
+  The gender of the counted noun applies only to the last (units) group.
+- **Scale word**: тысяча (feminine), миллион, миллиард, триллион, квадриллион, квинтиллион
+  (masculine; short scale, each 1000 times the previous one).
+- **Major unit**: the main currency unit (рубль, доллар США, евро).
+- **Minor unit**: the fractional unit (копейка, цент); `minorUnits` is how many decimal digits it
+  takes (2 for every built-in currency). `amountInWords` takes major units, whatever the type
+  (`100n` is 100 rubles); `amountInWordsFromMinor` takes an integer count of minor units.
+- **Indeclinable** (несклоняемое): a noun with one form for every number: евро, тенге.
+- **Round half up**: extra fraction digits are rounded away from zero when the first dropped
+  digit is 5 or more (`1.005` → 1.01).

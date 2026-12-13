@@ -12,6 +12,7 @@ const plural = (m) => {
   assert.equal(m.pluralize(12, ['файл', 'файла', 'файлов']), '12 файлов')
   assert.equal(m.plural(10n ** 17n + 1n, m.units.day), 'день')
   assert.equal(m.createPlural(m.units.year)(1234, { format: true }), '1\u00a0234 года')
+  assert.equal(m.pluralize(1n, m.units.day, { format: { minimumFractionDigits: 1 } }), '1,0 дня')
 }
 const requisites = (m) => {
   assert.deepEqual(m.validateInn('7707083893'), {
@@ -25,12 +26,25 @@ const requisites = (m) => {
   assert.equal(m.messages[r.error], 'Неверное контрольное число')
   assert.equal(m.formatSnils('11223344595'), '112-233-445 95')
 }
+const words = (m) => {
+  assert.equal(m.numberToWords(21_000n), 'двадцать одна тысяча')
+  assert.equal(m.numberToWords(2, { gender: 'f' }), 'две')
+  assert.equal(m.amountInWords('1 234,56'), 'Одна тысяча двести тридцать четыре рубля 56 копеек')
+  assert.equal(
+    m.amountInWordsFromMinor(1n, { currency: 'EUR', minor: 'words', capitalize: false }),
+    'ноль евро один цент',
+  )
+  assert.equal(m.amountInWords(100n), 'Сто рублей 00 копеек')
+  assert.equal(m.currencies.EUR.major.gender, 'n')
+}
 const checks = {
   '.': (m) => {
     plural(m)
+    words(m)
     requisites(m)
   },
   './plural': plural,
+  './words': words,
   './requisites': requisites,
 }
 
