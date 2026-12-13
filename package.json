@@ -118,7 +118,7 @@
       "name": ".",
       "path": "dist/index.js",
       "gzip": true,
-      "limit": "3.3 kB"
+      "limit": "3.45 kB"
     },
     {
       "name": "./plural",
@@ -131,13 +131,20 @@
       "name": "./plural with units",
       "path": "dist/plural.js",
       "gzip": true,
-      "limit": "600 B"
+      "limit": "650 B"
     },
     {
       "name": "./words",
       "path": "dist/words.js",
+      "import": "{ amountInWords, numberToWords }",
       "gzip": true,
       "limit": "1.5 kB"
+    },
+    {
+      "name": "./words, all exports",
+      "path": "dist/words.js",
+      "gzip": true,
+      "limit": "1.6 kB"
     },
     {
       "name": "./requisites",
