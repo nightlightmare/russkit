@@ -50,7 +50,8 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
   (masculine; short scale, each 1000 times the previous one).
 - **Major unit**: the main currency unit (рубль, доллар США, евро).
 - **Minor unit**: the fractional unit (копейка, цент); `minorUnits` is how many decimal digits it
-  takes (2 for every built-in currency). A `bigint` amount counts minor units.
+  takes (2 for every built-in currency). `amountInWords` takes major units, whatever the type
+  (`100n` is 100 rubles); `amountInWordsFromMinor` takes an integer count of minor units.
 - **Indeclinable** (несклоняемое): a noun with one form for every number: евро, тенге.
 - **Round half up**: extra fraction digits are rounded away from zero when the first dropped
   digit is 5 or more (`1.005` → 1.01).
