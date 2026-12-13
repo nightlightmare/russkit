@@ -15,6 +15,8 @@ export default defineConfig({
         // docs/spec.md §6.5: 100% lines for plural and requisites.
         'src/plural/**': { lines: 100 },
         'src/requisites/**': { lines: 100 },
+        // §6.5: ≥ 95% for the other modules.
+        'src/words/**': { lines: 95, branches: 95, functions: 95, statements: 95 },
       },
     },
   },

@@ -4,6 +4,7 @@ export default defineConfig({
   entry: {
     index: 'src/index.ts',
     plural: 'src/plural/index.ts',
+    words: 'src/words/index.ts',
     requisites: 'src/requisites/index.ts',
   },
   format: ['esm', 'cjs'],

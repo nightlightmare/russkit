@@ -58,6 +58,16 @@
         "default": "./dist/plural.cjs"
       }
     },
+    "./words": {
+      "import": {
+        "types": "./dist/words.d.ts",
+        "default": "./dist/words.js"
+      },
+      "require": {
+        "types": "./dist/words.d.cts",
+        "default": "./dist/words.cjs"
+      }
+    },
     "./requisites": {
       "import": {
         "types": "./dist/requisites.d.ts",
@@ -108,7 +118,7 @@
       "name": ".",
       "path": "dist/index.js",
       "gzip": true,
-      "limit": "1.8 kB"
+      "limit": "3.3 kB"
     },
     {
       "name": "./plural",
@@ -122,6 +132,12 @@
       "path": "dist/plural.js",
       "gzip": true,
       "limit": "600 B"
+    },
+    {
+      "name": "./words",
+      "path": "dist/words.js",
+      "gzip": true,
+      "limit": "1.5 kB"
     },
     {
       "name": "./requisites",
