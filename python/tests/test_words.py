@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import dataclasses
+import importlib
 import re
 from decimal import Decimal
 from typing import Any
@@ -9,7 +10,6 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-import russkit.words
 from russkit.words import (
     CurrencyDef,
     CurrencyUnit,
@@ -22,6 +22,7 @@ from russkit.words import (
 
 from .fixtures import Case, check, load, params
 
+MODULE = importlib.import_module("russkit.words")
 FIXTURE = load("words")
 REFERENCES: list[dict[str, str]] = FIXTURE["numbers"]["values"]
 SAFE = 2**53 - 1
@@ -77,7 +78,7 @@ def test_reference_spelling(ref: dict[str, str]) -> None:
 
 @params(FIXTURE["cases"])
 def test_shared_fixture(case: Case) -> None:
-    check(russkit.words, case)
+    check(MODULE, case)
 
 
 def test_number_types() -> None:

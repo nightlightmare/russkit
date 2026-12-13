@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import dataclasses
+import importlib
 from decimal import Decimal
 from typing import cast
 
@@ -8,11 +9,12 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-import russkit.plural
 from russkit.plural import NumberFormat, create_plural, plural, pluralize, units
 
 from .fixtures import Case, check, load, params
 
+# `russkit.plural` as an attribute may be the re-exported function (ADR 0015); use the module.
+MODULE = importlib.import_module("russkit.plural")
 FIXTURE = load("plural")
 FILE = ("файл", "файла", "файлов")
 NBSP = "\u00a0"
@@ -21,7 +23,7 @@ INDEX = {"one": 0, "few": 1, "many": 2}
 
 @params(FIXTURE["cases"])
 def test_shared_fixture(case: Case) -> None:
-    check(russkit.plural, case)
+    check(MODULE, case)
 
 
 def test_fixture_uses_the_same_forms() -> None:

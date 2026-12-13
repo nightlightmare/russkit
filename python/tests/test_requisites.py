@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import dataclasses
+import importlib
 from collections.abc import Callable
 from typing import Any
 
@@ -8,7 +9,6 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-import russkit.requisites
 from russkit.requisites import (
     ValidationResult,
     format_snils,
@@ -25,6 +25,7 @@ from russkit.requisites import (
 
 from .fixtures import Case, check, load, params, snake
 
+MODULE = importlib.import_module("russkit.requisites")
 FIXTURE = load("requisites")
 BIK = "044525225"
 INN_WEIGHTS: list[int] = FIXTURE["weights"]["inn"]
@@ -34,7 +35,7 @@ Validator = Callable[[str], ValidationResult[Any]]
 
 
 def bound(call: str, extra: list[str]) -> Validator:
-    fn = getattr(russkit.requisites, snake(call))
+    fn = getattr(MODULE, snake(call))
     return lambda v: fn(v, *extra)
 
 
@@ -97,7 +98,7 @@ def digits(n: int) -> st.SearchStrategy[str]:
 
 @params(FIXTURE["cases"])
 def test_shared_fixture(case: Case) -> None:
-    check(russkit.requisites, case)
+    check(MODULE, case)
 
 
 @single
@@ -129,7 +130,7 @@ def test_error_codes(fn: Validator, value: str) -> None:
     "c", FIXTURE["collisions"]["values"], ids=lambda c: f"{c['call']} {c['note']}"
 )
 def test_known_collisions(c: dict[str, str]) -> None:
-    fn = getattr(russkit.requisites, snake(c["call"]))
+    fn = getattr(MODULE, snake(c["call"]))
     assert fn(c["original"]).valid
     assert fn(c["typo"]).valid
 
@@ -183,7 +184,7 @@ def test_every_mutation_of_an_account_breaks_it(free: str) -> None:
 @given(digits(9))
 def test_generated_inn10_is_valid_and_legal(base: str) -> None:
     inn = make_inn10(base)
-    assert validate_inn(inn) == russkit.requisites.InnResult(True, normalized=inn, kind="legal")
+    assert validate_inn(inn) == MODULE.InnResult(True, normalized=inn, kind="legal")
 
 
 @given(digits(10))

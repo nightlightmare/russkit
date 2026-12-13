@@ -43,8 +43,3 @@ def js_string(x: float) -> str:
         mantissa = digits if k == 1 else f"{digits[0]}.{digits[1:]}"
         text = f"{mantissa}e{'+' if e >= 0 else '-'}{abs(e)}"
     return "-" + text if sign else text
-
-
-def decimal_text(d: Decimal) -> str:
-    """Plain decimal text of a `Decimal` (no exponent), e.g. `Decimal("1E+2")` → `"100"`."""
-    return format(d, "f")
