@@ -5,7 +5,7 @@
 [![CI](https://github.com/nightlightmare/russkit/actions/workflows/ci.yml/badge.svg)](https://github.com/nightlightmare/russkit/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/russkit)](./LICENSE)
 
-**Всё, что каждый российский проект пишет заново.** Склонение после чисел и проверка реквизитов с контрольными суммами. TypeScript, без зависимостей, ESM и CommonJS, Node 20+, Bun, Deno и браузеры.
+**Всё, что каждый российский проект пишет заново.** Склонение после чисел, сумма прописью и проверка реквизитов с контрольными суммами. TypeScript, без зависимостей, ESM и CommonJS, Node 20+, Bun, Deno и браузеры.
 
 ```bash
 npm i russkit
@@ -14,9 +14,10 @@ npm i russkit
 | Модуль               | Что внутри                                                             | Размер (min+gzip) |
 | -------------------- | ---------------------------------------------------------------------- | ----------------- |
 | `russkit/plural`     | склонение после чисел                                                  | ≤ 0,4 КБ          |
+| `russkit/words`      | число и сумма прописью                                                 | ≤ 1,5 КБ          |
 | `russkit/requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт | ≤ 1,2 КБ          |
 
-Сумма прописью (`russkit/words`) и телефоны +7 (`russkit/phone`) появятся в следующих версиях.
+Телефоны +7 (`russkit/phone`) появятся в следующей версии.
 
 ## Склонение после чисел
 
@@ -42,6 +43,55 @@ files(7, { hideNumber: true }) // 'файлов'
 - `units`: готовые формы `second`, `minute`, `hour`, `day`, `week`, `month`, `year`, `ruble`, `kopeck`, `item`, `person`.
 
 **Правила.** Берётся абсолютное значение (`-2 файла`). Дробные числа получают форму `few` («1,5 файла», «0,5 файла»). Числа на 11–14 получают форму `many` («11 файлов», «112 файлов»). `bigint` обрабатывается точно при любом размере. `NaN` и `Infinity` получают форму `many`.
+
+## Сумма прописью
+
+```ts
+import { amountInWords, numberToWords, currencies } from 'russkit/words'
+
+amountInWords('1234.56')
+// 'Одна тысяча двести тридцать четыре рубля 56 копеек'
+
+amountInWords('2000000', { currency: 'USD', minor: 'none' })
+// 'Два миллиона долларов США'
+
+amountInWords('1 000 000,00', { minor: 'words' })
+// 'Один миллион рублей ноль копеек'
+
+amountInWords(2100n, { currency: 'EUR', zeroMinor: false })
+// 'Двадцать одно евро' (bigint — это копейки/центы)
+
+numberToWords(2, { gender: 'f' }) // 'две'
+numberToWords(21_000) // 'двадцать одна тысяча'
+numberToWords(1_000_001n) // 'один миллион один'
+```
+
+**Передавайте суммы строкой или в копейках через `bigint`, чтобы избежать ошибок плавающей точки.**
+Строка разбирается точно: пробелы (в том числе неразрывные) убираются, дробная часть отделяется точкой или запятой (`'1 234,56'`, `'1234.56'`, `'-5.30'`). Число читается по его записи `String(n)`, поэтому `0.1 + 0.2` даёт 30 копеек, а числа в экспоненциальной записи (`1e21`) отклоняются. `bigint` — это количество копеек (центов): `123456n` — 1234 рубля 56 копеек. Лишние знаки дробной части округляются: 5 и больше — вверх (от нуля) (`'1.005'` → 1 рубль 01 копейка).
+
+`amountInWords(amount, opts?)`:
+
+| Опция        | По умолчанию | Что делает                                                                     |
+| ------------ | ------------ | ------------------------------------------------------------------------------ |
+| `currency`   | `'RUB'`      | код из `currencies` (`RUB`, `USD`, `EUR`, `CNY`, `KZT`, `BYN`) или своя валюта |
+| `minor`      | `'digits'`   | копейки цифрами (`'56 копеек'`), словами (`'words'`) или без них (`'none'`)    |
+| `capitalize` | `true`       | первая буква заглавная                                                         |
+| `zeroMinor`  | `true`       | показывать «00 копеек»; `false` убирает нулевые копейки                        |
+
+`numberToWords(n, { gender? })` пишет целое число прописью; `gender` — род существительного (`'m'` по умолчанию, `'f'`, `'n'`), он влияет на «один/одна/одно» и «два/две». «Тысяча» всегда женского рода, «миллион» и дальше — мужского. Отрицательные числа начинаются с «минус». Поддерживаются числа по модулю меньше 10²¹ (до квинтиллионов), то есть любой 64-битный `bigint`; дробные числа, `NaN`, `Infinity` и слишком большие значения дают `RangeError`.
+
+Своя валюта:
+
+```ts
+import type { CurrencyDef } from 'russkit/words'
+
+const pound: CurrencyDef = {
+  major: { forms: ['фунт', 'фунта', 'фунтов'], gender: 'm' },
+  minor: { forms: ['пенни', 'пенни', 'пенни'], gender: 'n' },
+  minorUnits: 2,
+}
+amountInWords('2.01', { currency: pound, minor: 'words' }) // 'Два фунта одно пенни'
+```
 
 ## Проверка реквизитов
 
@@ -96,4 +146,4 @@ MIT © nightlightmare
 
 ### English
 
-Russian-specific utilities: plural forms after numbers (`russkit/plural`) and checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts (`russkit/requisites`). Validators return error codes; `messages` holds default Russian texts. Amount in words and +7 phone parsing are planned. TypeScript, zero dependencies, ESM and CommonJS.
+Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings or as `bigint` minor units to avoid float errors) and checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts (`russkit/requisites`). Validators return error codes; `messages` holds default Russian texts. +7 phone parsing is planned. TypeScript, zero dependencies, ESM and CommonJS.
