@@ -5,7 +5,7 @@
 [![CI](https://github.com/nightlightmare/russkit/actions/workflows/ci.yml/badge.svg)](https://github.com/nightlightmare/russkit/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/russkit)](./LICENSE)
 
-**Всё, что каждый российский проект пишет заново.** Склонение после чисел, сумма прописью и проверка реквизитов с контрольными суммами. TypeScript, без зависимостей, ESM и CommonJS, Node 20+, Bun, Deno и браузеры.
+**Всё, что каждый российский проект пишет заново.** Склонение после чисел, сумма прописью, проверка реквизитов с контрольными суммами и телефоны +7. TypeScript, без зависимостей, ESM и CommonJS, Node 20+, Bun, Deno и браузеры.
 
 ```bash
 npm i russkit
@@ -16,10 +16,9 @@ npm i russkit
 | `russkit/plural`     | склонение после чисел                                                  | ≤ 0,4 КБ          |
 | `russkit/words`      | число и сумма прописью                                                 | ≤ 1,5 КБ          |
 | `russkit/requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт | ≤ 1,2 КБ          |
+| `russkit/phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе        | ≤ 1 КБ            |
 
 Размер указан для типичного импорта (например, `plural` без `units`); полный модуль со всеми экспортами немного больше.
-
-Телефоны +7 (`russkit/phone`) появятся в следующей версии.
 
 ## Склонение после чисел
 
@@ -141,6 +140,36 @@ const myMessages = { ...messages, checksum: 'Проверьте номер: в �
 
 Проверка счёта по БИК ловит большинство опечаток при вводе реквизитов: одну неверную цифру или перестановку соседних. Контрольные числа ИНН, ОГРН, ОГРНИП и СНИЛС не ловят часть опечаток, при которых остаток меняется, а контрольная цифра нет (например, остатки 10 и 0 по модулю 11 дают одну цифру 0). Номера СНИЛС до 001-001-998 выданы до введения контрольного числа и проверяются только по формату.
 
+## Телефоны
+
+```ts
+import { parsePhone, formatPhone, isValidPhone, formatAsYouType } from 'russkit/phone'
+
+parsePhone('8 (912) 345-67-89')
+// { e164: '+79123456789', national: '8 (912) 345-67-89',
+//   international: '+7 912 345-67-89', type: 'mobile', country: 'RU' }
+
+formatPhone('79123456789', 'national') // '8 (912) 345-67-89'
+formatPhone('79123456789') // '+79123456789'
+isValidPhone('+7 701 123 45 67', { country: 'RU' }) // false: это Казахстан
+formatAsYouType('+7912345').value // '+7 (912) 345'
+```
+
+Без `libphonenumber-js` и его 100+ КБ, если вам нужен только +7.
+
+**Что принимается.** `8 912 345 67 89`, `+7(912)3456789`, `79123456789`, `9123456789`, `+7 8 912 345 67 89` (лишняя восьмёрка), буквы и прочий мусор вокруг цифр (`тел.: +7 912…`), полноширинные цифры. Неполные номера, лишние цифры (в том числе добавочный номер) и номера других стран (`+380…`, `+1…`) дают `null`. Десять цифр без префикса читаются как номер без кода страны, поэтому `8 912 345 67 8` с потерянной цифрой станет `+7 891 234-56-78`; если это важно, требуйте 11 цифр.
+
+| Функция                      | Что делает                                                                                                                                                                 |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `parsePhone(input)`          | `ParsedPhone` или `null`                                                                                                                                                   |
+| `formatPhone(input, style?)` | `'e164'` (по умолчанию) `+79123456789`, `'national'` `8 (912) 345-67-89`, `'international'` `+7 912 345-67-89`, `'mask'` `+7 (912) 345-67-89`; `null` для неверного номера |
+| `isValidPhone(input, opts?)` | `opts.country`: `'RU'`, `'KZ'` или `'any'` (по умолчанию); `opts.type`: `'mobile'` или `'any'` (по умолчанию)                                                              |
+| `formatAsYouType(partial)`   | `{ value, digits, complete }` для поля ввода                                                                                                                               |
+
+**Страна и тип** определяются по коду: 9xx — мобильные РФ; 3xx, 4xx, 8xx — стационарные РФ (8xx включает 800); 6xx и 7xx — Казахстан (70x, 747, 77x — мобильные; 71x, 72x — стационарные; остальные — `unknown`). Коды на 0, 1, 2 и 5 недействительны. Данных об операторах нет: номера переносятся между операторами, а таблицы устаревают.
+
+**Маска при вводе.** `formatAsYouType` вызывается на каждое изменение поля: `input.value = formatAsYouType(input.value).value`. Ведущая `8` остаётся префиксом (`8 (912) 3`), остальное получает `+7` (`9` → `+7 (9`). Разделители пишутся только перед цифрой, поэтому Backspace всегда удаляет цифру, а удаление любого символа оставляет корректную маску. `digits` — введённые цифры номера без `7`/`8` (до 10), `complete` — номер введён полностью и код действителен. Лишние цифры после полной маски отбрасываются; номер другой страны (`+380…`) возвращается без форматирования. Положение курсора остаётся за UI.
+
 ## Интеграция с формами
 
 ```ts
@@ -161,4 +190,4 @@ MIT © nightlightmare
 
 ### English
 
-Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings, or as minor units to `amountInWordsFromMinor`, to avoid float errors; a `bigint` given to `amountInWords` counts rubles) and checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts (`russkit/requisites`). Validators return error codes; `messages` holds default Russian texts. +7 phone parsing is planned. TypeScript, zero dependencies, ESM and CommonJS.
+Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings, or as minor units to `amountInWordsFromMinor`, to avoid float errors; a `bigint` given to `amountInWords` counts rubles), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts (`russkit/requisites`; validators return error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit/phone`: `parsePhone('8 (912) 345-67-89')?.e164` → `'+79123456789'`, `formatPhone(input, 'e164' | 'national' | 'international' | 'mask')`, `isValidPhone(input, { country, type })`, and `formatAsYouType(partial)` for input masks; country and line type come from a compact prefix table, without operator data). TypeScript, zero dependencies, ESM and CommonJS.
