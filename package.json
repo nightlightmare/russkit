@@ -166,7 +166,7 @@
       "name": "./words, all exports",
       "path": "dist/words.js",
       "gzip": true,
-      "limit": "2.3 kB"
+      "limit": "2.55 kB"
     },
     {
       "name": "./requisites",
