@@ -3,7 +3,13 @@
 The Python package `russkit` is versioned independently of the npm package. Releases are
 published to PyPI from `py-v<version>` tags (ADR 0016).
 
-## 0.1.0 (unreleased)
+## Unreleased
+
+- `russkit.words`: `decimal_to_words(value, *, unit=None)` and `percent_to_words(value)` write
+  decimal fractions and percents in words with the digits as written («двенадцать целых пять
+  десятых процента»); a `Decimal` keeps the digits of its exponent.
+
+## 0.1.0
 
 First real release; `0.0.1` only reserved the name on PyPI.
 
