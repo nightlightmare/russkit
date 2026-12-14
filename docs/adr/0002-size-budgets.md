@@ -52,6 +52,11 @@ v0.1 exports (still 1.2 kB), `./requisites classifiers` (400 B) and `./requisite
 (3 kB, spec §5). The full-subpath limit of `requisites` moves from 1.2 kB to 3 kB, so by the sum
 rule the root limit becomes 650 B + 3.5 kB + 3 kB + 1 kB + 1.6 kB (`./regions`) = 9.75 kB.
 
+## Amendment (2026-12-14, `phoneRegion`)
+
+`./phone, all exports` gets its own 1.5 kB entry (the typical import stays at 1 kB), so the root
+limit grows by 0.5 kB to 10.25 kB.
+
 ## Consequences
 
 Opt-in data and secondary exports are visible in their own entries and do not hide a regression

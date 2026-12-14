@@ -32,6 +32,47 @@ between operators and regions.
   Node, `import 'russkit'` would otherwise load the whole data set. Its size-limit entry is set to
   the measured size plus 15 % (upper bound 60 kB min+gzip).
 
+## Amendment (2026-12-14, `phoneRegion` implementation)
+
+**"Belongs to exactly one subject" is replaced by "holds at least two thirds of the code's
+capacity".** In the registry no ABC code of Moscow is pure: 495 is about 89 % г. Москва and 11 %
+Московская область by capacity (Химки, Мытищи, Люберцы… have 495 numbers), so the literal rule
+gives `null` for 495 and contradicts the spec's own example (`'+7 (495) 123-45-67'` → `'77'`).
+Per-number ranges would fit the data but not the 1 kB budget. The script therefore sums the
+capacity of each code by subject; the code maps to a subject with at least 2/3 of it. Rows that
+name no single subject (the whole country, a federal district, several subjects, a municipality
+written without its subject) count against every subject. In the data every geographic code is
+practically one subject (≥ 99 %) except 495 (77) and 818 (95 % Архангельская область, 5 %
+Ненецкий автономный округ → `'29'`); 80x codes are mostly «Российская Федерация» and give
+`null`. The README says that a minority of numbers of a code may be in a neighbouring subject.
+
+**Region names.** The script reads the «Территория ГАР» column when present, else «Регион»; a
+cell is a comma list of `place|…|subject` paths, sometimes joined with `*`, and the subject is
+the last part. Names are compared after normalizing spaces, hyphens, `обл.`, `АО` and `город`;
+`SUBJECTS` lists the registry spellings of each subject code (ADR 0020) and `NOT_SUBJECTS` the
+known texts that name no single subject. Any other name fails the run, so a new spelling is a
+reviewed one-line change rather than a silent `null`.
+
+**Formats and files.** The script accepts the current header (`АВС/ DEF;От;До;Емкость;Оператор;
+Регион;Территория ГАР;ИНН`) and the legacy one without the last two columns. It writes the
+intermediate JSON to `scripts/data/phone-regions.json` (committed: the shrink guard compares with
+it, and reviewers see data changes as a diff of codes) and renders `src/phone/regions.ts` and
+`python/src/russkit/_phone_regions_data.py` from it, as one string of 5-digit entries (ABC code +
+subject code) looked up by a linear scan: 91 entries, so no delta encoding or binary search is
+needed. `--input <dir>` reads local copies instead of downloading.
+
+**Access.** `opendata.digital.gov.ru` uses a certificate of the Russian Trusted Root CA, which
+Node does not trust by default (`NODE_EXTRA_CA_CERTS=<pem>` is needed), and answers 403 to
+requests from outside Russia, including GitHub-hosted runners. The monthly workflow (stage-2 Q70)
+will need a runner or proxy with access, or a maintainer runs `pnpm data:phone --input <dir>`
+with files downloaded by hand. The table first committed was generated from a 2020 copy of the
+registry files (legacy header) because the host was not reachable; checked against a 2026
+derived data set, it lacks only the codes of the subjects added in 2022 (810, 856, 857, 860),
+which give `null` until the next run. `Needs: maintainer` — re-run the script on the current
+registry and confirm the URL. The registry's terms of use (opendata.digital.gov.ru/terms, the
+standard open-data terms) allow copying, modifying and redistributing the data, including
+commercially.
+
 ## Consequences
 
 The core `phone` module gains only the ABC table. Operator data is as fresh as the last merged

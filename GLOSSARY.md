@@ -135,6 +135,18 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
   `+79123456789`. The form to store.
 - **Mask**: the `+7 (912) 345-67-89` layout of an input field; a **partial mask** is a prefix of
   it that ends with a digit (`+7 (912) 3`).
+- **Numbering-plan registry** (реестр российской системы и плана нумерации): the open data set of
+  the Ministry of Digital Development (formerly Rossvyaz) listing every allocated number range
+  with its operator and region. Published as `ABC-3xx.csv`, `ABC-4xx.csv`, `ABC-8xx.csv`
+  (geographic codes) and `DEF-9xx.csv` (mobile codes); `scripts/phone-data.mjs` reads the ABC
+  files.
+- **ABC code** (код ABC): the code of a geographic (landline) number, 3xx, 4xx or 8xx;
+  **DEF code** (код DEF): the code of a non-geographic number, 9xx mobile. 80x codes are in the
+  ABC files but are not tied to a territory (800 is toll-free).
+- **Capacity** (ёмкость): the count of numbers in a registry range, `До − От + 1`.
+- **Landline region**: the subject code `phoneRegion` returns for an ABC code: the subject that
+  holds at least two thirds of the code's capacity (ADR 0021). A **shared code** has no such
+  subject and gives `null`.
 
 ## regions
 

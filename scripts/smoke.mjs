@@ -84,6 +84,10 @@ const phone = (m) => {
     digits: '912345',
     complete: false,
   })
+  assert.equal(m.phoneRegion('+7 (495) 123-45-67'), '77')
+  assert.equal(m.phoneRegion('8 812 123-45-67'), '78')
+  assert.equal(m.phoneRegion('+7 912 345-67-89'), null)
+  assert.equal(m.phoneRegion('8 800 555-35-35'), null)
 }
 const regions = (m) => {
   assert.equal(m.regionName('77'), 'г. Москва')

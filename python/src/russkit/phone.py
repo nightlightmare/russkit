@@ -1,10 +1,12 @@
-"""Russian and Kazakh (+7) phone numbers: parsing, validation, formatting, input masks."""
+"""Russian and Kazakh (+7) phone numbers: parsing, validation, formatting, input masks, regions."""
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
 from typing import Literal
+
+from ._phone_regions_data import ABC_REGIONS
 
 __all__ = [
     "AsYouType",
@@ -16,6 +18,7 @@ __all__ = [
     "format_phone",
     "is_valid_phone",
     "parse_phone",
+    "phone_region",
 ]
 
 PhoneCountry = Literal["RU", "KZ"]
@@ -58,6 +61,11 @@ _NON_DIGITS = re.compile(r"[^0-9]")
 _PLUS = re.compile("[^0-9０-９]*[+＋]")
 _NATIONAL = re.compile(r"(?:78|[78])?([0-9]{10})")
 _NATIONAL_AFTER_PLUS = re.compile(r"78?([0-9]{10})")
+
+# ABC code → FNS subject code, from the numbering-plan registry (scripts/phone-data.mjs).
+_ABC_REGIONS = {
+    ABC_REGIONS[i : i + 3]: ABC_REGIONS[i + 3 : i + 5] for i in range(0, len(ABC_REGIONS), 5)
+}
 
 # Group boundaries of the national number: (XXX) XXX-XX-XX.
 _ENDS = (3, 6, 8, 10)
@@ -195,3 +203,20 @@ def format_as_you_type(partial: str) -> AsYouType:
         digits=d,
         complete=len(d) == 10 and _classify(d) is not None,
     )
+
+
+def phone_region(text: str) -> str | None:
+    """Return the FNS subject code of a Russian landline number by its ABC code (ADR 0021).
+
+    The code belongs to the subject that holds at least two thirds of its numbers in the
+    numbering-plan registry, so a minority of numbers may be in a neighbouring subject
+    (Moscow-oblast numbers in 495). `None` for mobile and non-geographic (8xx) numbers,
+    Kazakhstan, codes shared by several subjects and input `parse_phone` rejects.
+
+    >>> phone_region("+7 (495) 123-45-67")
+    '77'
+    >>> phone_region("+7 912 345-67-89") is None
+    True
+    """
+    n = _national_number(text)
+    return _ABC_REGIONS.get(n[:3]) if n else None
