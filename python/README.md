@@ -13,12 +13,12 @@ pip install russkit
 
 Это Python-порт [npm-пакета `russkit`](https://github.com/nightlightmare/russkit#readme) с тем же поведением: обе реализации проходят один набор эталонных тестов (`fixtures/` в репозитории).
 
-| Модуль               | Что внутри                                                             |
-| -------------------- | ---------------------------------------------------------------------- |
-| `russkit.plural`     | склонение после чисел                                                  |
-| `russkit.words`      | число, сумма, дроби и проценты прописью, числительные в падежах        |
-| `russkit.requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт |
-| `russkit.phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе        |
+| Модуль               | Что внутри                                                                                          |
+| -------------------- | --------------------------------------------------------------------------------------------------- |
+| `russkit.plural`     | склонение после чисел                                                                               |
+| `russkit.words`      | число, сумма, дроби и проценты прописью, числительные в падежах, число и сумма прописью, порядковые |
+| `russkit.requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт                              |
+| `russkit.phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе                                     |
 
 Все функции доступны и из корня (`from russkit import pluralize`), но рекомендуется импорт из модуля: `from russkit.plural import pluralize`. Обратите внимание: `russkit.plural` как атрибут корневого пакета — это функция `plural`, а не модуль, поэтому пишите `from russkit.plural import …`, а не `import russkit.plural`.
 
@@ -165,6 +165,36 @@ pip install russkit
 
 `decimal_to_words(value, *, unit=None)` пишет десятичную дробь так, как она записана: знаки дробной части не округляются, нули в конце строки или `Decimal` сохраняются (`Decimal("5.50")` — «пятьдесят сотых», а `float` `5.50` — это `5.5`, «пять десятых»). Значение читается как сумма в `amount_in_words`: `Decimal`, `int`, `str` (с пробелами, точкой или запятой и знаком) или `float` по кратчайшей записи. Целая часть — женского рода с «целая/целых», дробная — со знаменателем от «десятой» до «миллионной»; больше 6 знаков после запятой, экспоненциальная запись `float` и |значение| ≥ 10²¹ дают `ValueError`. У целого числа нет «целых»: оно пишется в роде `unit` (`CurrencyUnit`: формы и род), а `unit` согласуется по правилу `plural` («две тонны»). После дроби `unit` всегда во второй форме («тонны», «процента»). `percent_to_words(value)` — то же с единицей «процент».
 
+### Порядковые числительные
+
+```pycon
+>>> from russkit.words import ordinal_to_words
+>>> ordinal_to_words(21, gender="n")
+'двадцать первое'
+>>> ordinal_to_words(2027, case="genitive")  # года
+'две тысячи двадцать седьмого'
+>>> ordinal_to_words(2000, case="genitive")
+'двухтысячного'
+>>> ordinal_to_words(21_000)
+'двадцатиоднотысячный'
+>>> ordinal_to_words(1_500_000)
+'один миллион пятисоттысячный'
+>>> ordinal_to_words(3, gender="f", case="prepositional")
+'третьей'
+>>> ordinal_to_words(1, plural=True, case="accusative", animate=True)  # вижу первых
+'первых'
+>>> ordinal_to_words(0)
+'нулевой'
+
+```
+
+`ordinal_to_words(n, /, *, gender="m", plural=False, case="nominative", animate=False)` пишет порядковое числительное.
+
+- Порядковым становится только последнее слово, остальные остаются количественными в именительном падеже: «две тысячи двадцать седьмой», «сто первый».
+- Круглое число сливается с названием разряда в одно слово, множитель стоит в родительном падеже: «тысячный», «двухтысячный», «двадцатиоднотысячный», «стотысячный», «миллионный». Сливается только последняя группа: «один миллион пятисоттысячный».
+- `plural=True` — множественное число (род тогда не важен), `case` — падеж (тип `Case`). `animate=True` меняет только винительный падеж мужского рода и множественного числа: «вижу первого», «вижу первых».
+- Целые от 0 до 10^21 − 1; отрицательные, дробные, NaN и неизвестный падеж дают `ValueError`. Пишется «е», а не «ё» («четвертый», «трехсотый»).
+
 ## Проверка реквизитов
 
 ```pycon
@@ -235,3 +265,4 @@ MIT © nightlightmare
 Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; numerals in all six grammatical cases with `decline_number(2345, "genitive")` → «двух тысяч трехсот сорока пяти»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`). Pure Python 3.11+, zero dependencies, typed.
 
 Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; decimal fractions and percents as written: `percent_to_words("12.5")` → «двенадцать целых пять десятых процента»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`). Pure Python 3.11+, zero dependencies, typed.
+Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; numerals in all six grammatical cases with `decline_number(2345, "genitive")` → «двух тысяч трехсот сорока пяти», ordinals with `ordinal_to_words(2027, case="genitive")` → «две тысячи двадцать седьмого»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`). Pure Python 3.11+, zero dependencies, typed.

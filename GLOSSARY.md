@@ -75,6 +75,14 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 - **Unit** (единица): the counted noun after a decimal (`{ forms, gender }`): процент, тонна. After
   a fraction it takes its `few` form, the genitive singular («процента»); after an integer, the
   plural rule.
+- **Ordinal numeral** (порядковое числительное): first, second…: первый, двадцать первое, две
+  тысячи двадцать седьмого. Only the last word is ordinal and declines like an adjective
+  (`ordinalToWords`); the words before it are nominative cardinals.
+- **Fused ordinal** (сложное порядковое числительное): the ordinal of a round number, one word made
+  of the last group in the genitive and the scale word: двухтысячный, двадцатиоднотысячный,
+  стотысячный, миллионный (1 alone adds nothing; inside a compound it is `одно`).
+- **Hard / soft ordinal**: endings of a hard stem (первый, первого; stressed -ой in второй, шестой,
+  седьмой, восьмой, сороковой, нулевой) or of третий, the only soft one (третьего, третья, третьи).
 
 ## phone
 

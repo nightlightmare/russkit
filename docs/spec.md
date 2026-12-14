@@ -113,6 +113,7 @@ function ordinalToWords(n: number | bigint, opts?: {
 }): string;
 // ordinalToWords(21, { gender: 'n' }) → 'двадцать первое'
 // ordinalToWords(2027, { case: 'genitive' }) → 'две тысячи двадцать седьмого'
+// ordinalToWords(1_001_000) → 'один миллион тысячный' (ADR 0018, ordinals amendment)
 
 // Dates for contracts. A string must be 'YYYY-MM-DD'; a Date is read with local getters.
 function dateToWords(date: Date | string, opts?: {
@@ -430,7 +431,9 @@ Shared fixtures go into one file per feature, `fixtures/<module>-<feature>.json`
   every word comes from the case dictionary; no double spaces.
 - **Ordinals**: 0–120, round numbers up to 10^18 (тысячный, двухтысячный, двадцатиоднотысячный,
   стотысячный, миллионный), третий in all cases, every gender and the plural, animacy. Property: the
-  output differs from `numberToWords(n)` only in its last word.
+  output differs from `numberToWords(n)` only in its last word (for n not ending in a round group);
+  a round number fuses only its last group; gender is ignored in the plural and animacy outside the
+  masculine and plural accusative.
 - **Dates**: every day of a leap and a non-leap year in nominative; all cases for a few dates; `Date`
   input versus string; invalid dates and formats throw.
 - **Decimals and percents**: 1–6 fraction digits, trailing zeros kept, zero integer part, negative values,

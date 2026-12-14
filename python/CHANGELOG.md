@@ -11,6 +11,9 @@ published to PyPI from `py-v<version>` tags (ADR 0016).
 - `russkit.words`: `decimal_to_words(value, *, unit=None)` and `percent_to_words(value)` write
   decimal fractions and percents in words with the digits as written («двенадцать целых пять
   десятых процента»); a `Decimal` keeps the digits of its exponent.
+- `russkit.words`: `ordinal_to_words(n, /, *, gender="m", plural=False, case="nominative",
+  animate=False)` spells an ordinal numeral («две тысячи двадцать седьмого»), fusing round
+  numbers into one word («двухтысячный», «двадцатиоднотысячный»).
 
 ## 0.1.0
 

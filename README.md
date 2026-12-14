@@ -17,12 +17,12 @@
 npm i russkit
 ```
 
-| Модуль               | Что внутри                                                             | Размер (min+gzip) |
-| -------------------- | ---------------------------------------------------------------------- | ----------------- |
-| `russkit/plural`     | склонение после чисел                                                  | ≤ 0,4 КБ          |
-| `russkit/words`      | число, сумма, дроби и проценты прописью, числительные в падежах        | ≤ 1,5 КБ          |
-| `russkit/requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт | ≤ 1,2 КБ          |
-| `russkit/phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе        | ≤ 1 КБ            |
+| Модуль               | Что внутри                                                                                          | Размер (min+gzip) |
+| -------------------- | --------------------------------------------------------------------------------------------------- | ----------------- |
+| `russkit/plural`     | склонение после чисел                                                                               | ≤ 0,4 КБ          |
+| `russkit/words`      | число, сумма, дроби и проценты прописью, числительные в падежах, число и сумма прописью, порядковые | ≤ 1,5 КБ          |
+| `russkit/requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт                              | ≤ 1,2 КБ          |
+| `russkit/phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе                                     | ≤ 1 КБ            |
 
 Размер указан для типичного импорта (например, `plural` без `units`); полный модуль со всеми экспортами немного больше.
 
@@ -151,6 +151,28 @@ decimalToWords(2, { unit: ton }) // 'две тонны'
 
 `decimalToWords(value, { unit? })` пишет десятичную дробь так, как она записана: знаки дробной части не округляются, нули в конце строки сохраняются (`'5.50'` — «пятьдесят сотых», а число `5.50` — это `5.5`, «пять десятых»). Значение читается как сумма в `amountInWords`: строка — точно, с пробелами, точкой или запятой и знаком, число — по записи `String(n)`. Целая часть — женского рода с «целая/целых», дробная — со знаменателем от «десятой» до «миллионной»; больше 6 знаков после запятой, экспоненциальная запись и |значение| ≥ 10²¹ дают `RangeError`. У целого числа нет «целых»: оно пишется в роде `unit`, а `unit` согласуется по правилу `plural` («две тонны»). После дроби `unit` всегда в форме `few` («тонны», «процента»). `percentToWords(value)` — то же с единицей «процент».
 
+### Порядковые числительные
+
+```ts
+import { ordinalToWords } from 'russkit/words'
+
+ordinalToWords(21, { gender: 'n' }) // 'двадцать первое'
+ordinalToWords(2027, { case: 'genitive' }) // 'две тысячи двадцать седьмого' (года)
+ordinalToWords(2000, { case: 'genitive' }) // 'двухтысячного'
+ordinalToWords(21_000) // 'двадцатиоднотысячный'
+ordinalToWords(1_500_000n) // 'один миллион пятисоттысячный'
+ordinalToWords(3, { gender: 'f', case: 'prepositional' }) // 'третьей'
+ordinalToWords(1, { plural: true, case: 'accusative', animate: true }) // 'первых' (вижу первых)
+ordinalToWords(0) // 'нулевой'
+```
+
+`ordinalToWords(n, { gender?, plural?, case?, animate? })` пишет порядковое числительное. По умолчанию мужской род, единственное число, именительный падеж.
+
+- Порядковым становится только последнее слово, остальные остаются количественными в именительном падеже: «две тысячи двадцать седьмой», «сто первый».
+- Круглое число сливается с названием разряда в одно слово, множитель стоит в родительном падеже: «тысячный», «двухтысячный», «двадцатиоднотысячный», «стотысячный», «миллионный». Сливается только последняя группа: «один миллион пятисоттысячный».
+- `gender` — род, `plural: true` — множественное число (род тогда не важен), `case` — падеж (тип `Case`, как у `declineNumber`). `animate: true` меняет только винительный падеж мужского рода и множественного числа: «вижу первого», «вижу первых».
+- Целые от 0 до 10^21 − 1 (`number` или `bigint`); отрицательные, дробные, `NaN` и неизвестный падеж дают `RangeError`. Пишется «е», а не «ё» («четвертый», «трехсотый»).
+
 ## Проверка реквизитов
 
 ```ts
@@ -238,4 +260,4 @@ MIT © nightlightmare
 
 ### English
 
-Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings, or as minor units to `amountInWordsFromMinor`, to avoid float errors; a `bigint` given to `amountInWords` counts rubles; numerals in all six grammatical cases with `declineNumber(2345, 'genitive')` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percentToWords('12.5')` → «двенадцать целых пять десятых процента»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts (`russkit/requisites`; validators return error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit/phone`: `parsePhone('8 (912) 345-67-89')?.e164` → `'+79123456789'`, `formatPhone(input, 'e164' | 'national' | 'international' | 'mask')`, `isValidPhone(input, { country, type })`, and `formatAsYouType(partial)` for input masks; country and line type come from a compact prefix table, without operator data). TypeScript, zero dependencies, ESM and CommonJS. A Python port with the same behaviour lives in [`python/`](./python/README.md) (`pip install russkit`).
+Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings, or as minor units to `amountInWordsFromMinor`, to avoid float errors; a `bigint` given to `amountInWords` counts rubles; numerals in all six grammatical cases with `declineNumber(2345, 'genitive')` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percentToWords('12.5')` → «двенадцать целых пять десятых процента, ordinals with `ordinalToWords(2027, { case: 'genitive' })` → «две тысячи двадцать седьмого»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts (`russkit/requisites`; validators return error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit/phone`: `parsePhone('8 (912) 345-67-89')?.e164` → `'+79123456789'`, `formatPhone(input, 'e164' | 'national' | 'international' | 'mask')`, `isValidPhone(input, { country, type })`, and `formatAsYouType(partial)` for input masks; country and line type come from a compact prefix table, without operator data). TypeScript, zero dependencies, ESM and CommonJS. A Python port with the same behaviour lives in [`python/`](./python/README.md) (`pip install russkit`).

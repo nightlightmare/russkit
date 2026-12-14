@@ -51,6 +51,27 @@ round numbers (2000 → «двухтысячный»), or `ё`.
   сто; both parts for 50–80 and 200–900; -ь → -и/-ью for the rest. A scale noun is singular when
   its nominative form is (after 1), plural otherwise.
 
+## Amendment (2026-12-14, `ordinalToWords` implementation)
+
+- **A group of 1 after higher groups.** The fused word drops a multiplier of 1 whatever precedes
+  it: 1 001 000 → «один миллион тысячный», as 1000 → «тысячный»; one-word compounds take `одно`
+  only after other words of the group (21 000 → «двадцатиоднотысячный», 101 000 →
+  «стооднотысячный»).
+- **Leading words** are exactly `numberToWords`' («одна тысяча первый», not «тысяча первый»), so
+  the output differs from the cardinal only in its last word.
+- **Own genitive table.** The decision asks ordinals to reuse the genitive stems of
+  `declineNumber`. Importing its `oblique` (with the dative, instrumental and prepositional
+  tables) puts `{ ordinalToWords }` at 1.71 kB, over its 1.5 kB budget. `ordinal.ts` keeps a
+  small genitive-only table for the multipliers inside a compound (двух, восьми, сорока, сто,
+  девяносто; -ь → -и; both parts of 50–80 and 200–900) and shares only the case list with
+  `decline.ts`; `{ ordinalToWords }` measures 1.46 kB. The duplication costs the
+  `./words, all exports` entry about 0.1 kB, which its limit (2.9 kB, under the spec's 3.2 kB)
+  absorbs.
+- **Animacy** changes only the masculine singular and plural accusative; `gender` is ignored with
+  `plural: true`; an unknown gender reads as masculine, as in `numberToWords`.
+- **Root entry.** `.` re-exports `./words, all exports`, so its limit follows the spec's rule (the
+  sum of the full-subpath limits): 650 B + 2.9 kB + 1.2 kB + 1 kB = 5.75 kB.
+
 ## Consequences
 
 Callers of `amountInWords` and `numberToWords` pay nothing for cases. `declineNumber(n,
