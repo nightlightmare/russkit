@@ -16,7 +16,7 @@ pip install russkit
 | Модуль               | Что внутри                                                             |
 | -------------------- | ---------------------------------------------------------------------- |
 | `russkit.plural`     | склонение после чисел                                                  |
-| `russkit.words`      | число и сумма прописью, числительные в падежах                         |
+| `russkit.words`      | число, сумма, дроби и проценты прописью, числительные в падежах        |
 | `russkit.requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт |
 | `russkit.phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе        |
 
@@ -142,6 +142,29 @@ pip install russkit
 - «Минус» не склоняется, ограничения и ошибки те же, что у `number_to_words`; неизвестный падеж даёт `ValueError`.
 - Пишется «е», а не «ё» («трех», «четырехсот»), как в бухгалтерских и юридических документах. Если нужна «ё», замените `трех|четырех` сами.
 
+### Дроби и проценты прописью
+
+```pycon
+>>> from decimal import Decimal
+>>> from russkit.words import CurrencyUnit, decimal_to_words, percent_to_words
+>>> percent_to_words("12.5")
+'двенадцать целых пять десятых процента'
+>>> percent_to_words(22)
+'двадцать два процента'
+>>> decimal_to_words("0.25")
+'ноль целых двадцать пять сотых'
+>>> decimal_to_words(Decimal("5.50"))  # нули сохраняются
+'пять целых пятьдесят сотых'
+>>> ton = CurrencyUnit(("тонна", "тонны", "тонн"), "f")
+>>> decimal_to_words("1,5", unit=ton)
+'одна целая пять десятых тонны'
+>>> decimal_to_words(2, unit=ton)
+'две тонны'
+
+```
+
+`decimal_to_words(value, *, unit=None)` пишет десятичную дробь так, как она записана: знаки дробной части не округляются, нули в конце строки или `Decimal` сохраняются (`Decimal("5.50")` — «пятьдесят сотых», а `float` `5.50` — это `5.5`, «пять десятых»). Значение читается как сумма в `amount_in_words`: `Decimal`, `int`, `str` (с пробелами, точкой или запятой и знаком) или `float` по кратчайшей записи. Целая часть — женского рода с «целая/целых», дробная — со знаменателем от «десятой» до «миллионной»; больше 6 знаков после запятой, экспоненциальная запись `float` и |значение| ≥ 10²¹ дают `ValueError`. У целого числа нет «целых»: оно пишется в роде `unit` (`CurrencyUnit`: формы и род), а `unit` согласуется по правилу `plural` («две тонны»). После дроби `unit` всегда во второй форме («тонны», «процента»). `percent_to_words(value)` — то же с единицей «процент».
+
 ## Проверка реквизитов
 
 ```pycon
@@ -210,3 +233,5 @@ MIT © nightlightmare
 ### English
 
 Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; numerals in all six grammatical cases with `decline_number(2345, "genitive")` → «двух тысяч трехсот сорока пяти»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`). Pure Python 3.11+, zero dependencies, typed.
+
+Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; decimal fractions and percents as written: `percent_to_words("12.5")` → «двенадцать целых пять десятых процента»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`). Pure Python 3.11+, zero dependencies, typed.
