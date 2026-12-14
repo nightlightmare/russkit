@@ -22,7 +22,9 @@ __all__ = [
     "amount_in_words",
     "amount_in_words_from_minor",
     "currencies",
+    "decimal_to_words",
     "number_to_words",
+    "percent_to_words",
 ]
 
 Gender = Literal["m", "f", "n"]
@@ -215,16 +217,23 @@ def _text(amount: object) -> str:
     raise TypeError(f"Expected a Decimal, int, str or float amount, got {type(amount).__name__}")
 
 
+def _parse_decimal(value: object, what: str) -> tuple[bool, str, str]:
+    """Read a decimal from its text: (negative sign, integer digits, fraction digits or "")."""
+    match = _AMOUNT.fullmatch(_WHITESPACE.sub("", _text(value)))
+    if not match:
+        raise ValueError(f"Invalid {what}: {value}")
+    return bool(match[1]), match[2], match[3] or ""
+
+
 def _to_minor_units(amount: object, minor_units: int, integer: bool) -> int:
     """Scale a decimal amount by 10^`minor_units` into an exact count of minor units.
 
     Extra fraction digits are rounded half up, away from zero. With `integer`, any fraction is
     rejected instead.
     """
-    match = _AMOUNT.fullmatch(_WHITESPACE.sub("", _text(amount)))
-    if not match or (integer and match[3]):
+    sign, whole, fraction = _parse_decimal(amount, "amount")
+    if integer and fraction:
         raise ValueError(f"Invalid amount: {amount}")
-    sign, whole, fraction = match[1], match[2], match[3] or ""
     total = int(whole + fraction[:minor_units].ljust(minor_units, "0"))
     if fraction[minor_units : minor_units + 1] > "4":
         total += 1
@@ -309,3 +318,64 @@ def amount_in_words_from_minor(
 
     """
     return _write(amount, currency, minor, capitalize, zero_minor, from_minor=True)
+
+
+# Denominator stems for 1–6 fraction digits; with целая they take the feminine (-ая, -ых, -ых).
+_STEMS = ("цел", "десят", "сот", "тысячн", "десятитысячн", "стотысячн", "миллионн")
+_PERCENT = CurrencyUnit(("процент", "процента", "процентов"), "m")
+
+
+def _feminine(n: int, stem: str) -> str:
+    """`n` (feminine) followed by the feminine adjective `stem` agreeing with it."""
+    return f"{_spell(n, 'f')} {stem}{'ых' if _form_index(n) else 'ая'}"
+
+
+def decimal_to_words(
+    value: Decimal | int | str | float, /, *, unit: CurrencyUnit | None = None
+) -> str:
+    """Write a decimal fraction in words, digits as written.
+
+    Trailing zeros are kept and nothing is rounded: `"5.50"` is «пять целых пятьдесят сотых»,
+    and a `Decimal` keeps the digits of its exponent. The integer part takes «целая/целых», the
+    fraction its denominator (десятая … миллионная). The `unit` (a `CurrencyUnit`: forms and
+    gender) follows in its `few` form (the genitive singular) after a fraction, and in the
+    agreeing form after an integer, which is spelled in the unit's gender. Input is read like an
+    amount: strings exactly (`"1 234,5"`), a float from its shortest decimal text.
+
+    >>> decimal_to_words("0.25")
+    'ноль целых двадцать пять сотых'
+    >>> decimal_to_words(Decimal("5.50"))
+    'пять целых пятьдесят сотых'
+    >>> decimal_to_words(2, unit=CurrencyUnit(("тонна", "тонны", "тонн"), "f"))
+    'две тонны'
+
+    Raises:
+        ValueError: for an unparsable value, more than 6 fraction digits or |value| ≥ 10^21.
+
+    """
+    sign, whole_digits, fraction = _parse_decimal(value, "number")
+    if len(fraction) > 6:
+        raise ValueError(f"Invalid number: {value}")
+    whole = int(whole_digits)
+    if fraction:
+        text = f"{_feminine(whole, _STEMS[0])} {_feminine(int(fraction), _STEMS[len(fraction)])}"
+    else:
+        text = _spell(whole, unit.gender if unit else "m")
+    if sign and (whole or fraction.strip("0")):
+        text = "минус " + text
+    return f"{text} {unit.forms[1 if fraction else _form_index(whole)]}" if unit else text
+
+
+def percent_to_words(value: Decimal | int | str | float, /) -> str:
+    """`decimal_to_words` with the unit процент.
+
+    >>> percent_to_words("12.5")
+    'двенадцать целых пять десятых процента'
+    >>> percent_to_words(22)
+    'двадцать два процента'
+
+    Raises:
+        ValueError: as `decimal_to_words`.
+
+    """
+    return decimal_to_words(value, unit=_PERCENT)

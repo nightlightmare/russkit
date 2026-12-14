@@ -62,6 +62,10 @@ def kwargs(opts: Mapping[str, Any]) -> dict[str, Any]:
     for key, value in opts.items():
         if key == "currency":
             out[key] = currency(value)
+        elif key == "unit":
+            from russkit.words import CurrencyUnit
+
+            out[key] = CurrencyUnit(forms=value["forms"], gender=value["gender"])
         elif isinstance(value, dict):
             out[snake(key)] = {snake(k): v for k, v in value.items()}
         else:
