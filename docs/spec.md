@@ -212,7 +212,7 @@ function kppInfo(v: string): { region: string; taxOffice: string; reason: string
 
 | Identifier | Rule |
 |---|---|
-| OKPO | 8 or 10 digits; weights 1, 2, 3… (cycling 1–10), sum mod 11; remainder 10 → weights 3, 4, 5… (cycling), mod 11; still 10 → 0. 14 digits: format only. Reference `47296611` |
+| OKPO | 8 or 10 digits; weights 1, 2, 3… (cycling 1–10), sum mod 11; remainder 10 → weights 3, 4, 5… (cycling: 10 is followed by 1), mod 11; still 10 → 0. 14 digits: format only. Reference `47296611` |
 | OKATO, OKTMO | format only; their control numbers are not written as part of the code |
 | OMS policy | 16 digits, Luhn (the FFOMS rule is arithmetically identical) |
 | Bank card | 13–19 digits, Luhn |
