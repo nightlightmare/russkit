@@ -513,6 +513,15 @@
     },
     {
       "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": null,
+        "vat": "excluded"
+      },
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountWithVat",
       "args": ["abc"],
       "opts": {
         "rate": 22

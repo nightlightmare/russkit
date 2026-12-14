@@ -38,10 +38,10 @@ export function amountWithVat(amount: number | string | bigint, opts: VatOptions
     amount,
     (typeof currency === 'string' ? currencies[currency] : currency)?.minorUnits ?? 0,
   )
+  const added = vat === 'added' || (vat !== 'included' && fail('vat', vat))
   let tail = ', без НДС'
   if (rate !== null) {
     const [, int = '', fraction = ''] = RATE.exec(String(rate)) || fail('rate', rate)
-    const added = vat === 'added' || (vat !== 'included' && fail('vat', vat))
     // The rate in hundredths of a percent: 7.5 % → 750; the VAT rounded half up away from zero.
     const hundredths = BigInt(int + fraction.padEnd(2, '0'))
     const divisor = added ? 10_000n : 10_000n + hundredths
