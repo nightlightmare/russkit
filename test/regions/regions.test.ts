@@ -15,9 +15,8 @@ const table = new Map(fixture.regions.values)
 
 describe('regions', () => {
   it('lists exactly the fixture codes and names', () => {
-    // Integer-like keys (10–95) enumerate before 01–09, so compare in code order.
-    const entries = Object.entries(regions).sort(([a], [b]) => (a < b ? -1 : 1))
-    expect(entries).toStrictEqual(fixture.regions.values)
+    expect({ ...regions }).toStrictEqual(Object.fromEntries(fixture.regions.values))
+    expect(Object.keys(regions)).toHaveLength(fixture.regions.values.length)
   })
 
   it('has the 89 subjects of Article 65 with unique, non-empty, trimmed names', () => {
