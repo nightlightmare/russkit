@@ -74,17 +74,26 @@ const phone = (m) => {
     complete: false,
   })
 }
+const regions = (m) => {
+  assert.equal(m.regionName('77'), 'г. Москва')
+  assert.equal(m.regionName('02'), 'Республика Башкортостан')
+  assert.equal(m.regionName('99'), undefined)
+  assert.equal(m.regions['90'], 'Запорожская область')
+  assert.ok(Object.isFrozen(m.regions))
+}
 const checks = {
   '.': (m) => {
     plural(m)
     words(m)
     requisites(m)
     phone(m)
+    regions(m)
   },
   './plural': plural,
   './words': words,
   './requisites': requisites,
   './phone': phone,
+  './regions': regions,
 }
 
 for (const [subpath, target] of Object.entries(pkg.exports)) {
