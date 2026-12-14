@@ -70,3 +70,11 @@ Details the decision above leaves open:
 Old installs never print a stale default VAT rate. A rate such as 22/122 is not accepted as a
 fraction; callers pass the percentage rate and choose `included`. Callers who need «г.» or
 «01» January formats build them from `ordinalToWords` or plain digits.
+
+## Size note (merging `amountWithVat` after ordinals)
+
+With `declineNumber`, decimals, ordinals and `amountWithVat` together, `./words, all exports`
+measures 3.17 kB, so its limit is set to the spec's stage-2 ceiling of 3.2 kB, and the root limit
+to the sum of the full-subpath limits: 650 B + 3.2 kB + 1.2 kB + 1 kB = 6.05 kB. `dateToWords`
+(#19) does not fit under the ceiling without savings elsewhere in `words`: its PR must either
+compact shared code or revisit the ceiling in an ADR.
