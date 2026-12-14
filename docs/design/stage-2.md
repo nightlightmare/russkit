@@ -219,6 +219,9 @@ the last group fuses). Multiplier stems: 1 → (none when alone) / `одно` in
 0 → «нулевой». Negative, fractions, NaN → `RangeError`.
 **Why:** years like «двухтысячного года» need the compound rule, and once it exists the full range
 costs only the stem table.
+_Clarified during implementation (ADR 0018, ordinals amendment): a last group of 1 adds nothing
+after higher groups too (1 001 000 → «один миллион тысячный»); the ordinal keeps its own small
+genitive table instead of importing `declineNumber`'s, to stay within Q18's budget._
 
 **17. Q:** Ordinal case endings.
 **A:** Regular adjective endings by stem type: hard (`-ый/-ой`: первый, второй, шестой,

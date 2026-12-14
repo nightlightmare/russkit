@@ -7,6 +7,7 @@ import { spell } from './spell'
 export type { Case } from '../shared/case'
 export type { Gender } from './dictionary'
 export { declineNumber } from './decline'
+export { ordinalToWords } from './ordinal'
 export { type CurrencyCode, type CurrencyDef, currencies } from './currencies'
 export { decimalToWords, percentToWords } from './decimals'
 
