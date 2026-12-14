@@ -83,6 +83,14 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
   стотысячный, миллионный (1 alone adds nothing; inside a compound it is `одно`).
 - **Hard / soft ordinal**: endings of a hard stem (первый, первого; stressed -ой in второй, шестой,
   седьмой, восьмой, сороковой, нулевой) or of третий, the only soft one (третьего, третья, третьи).
+- **VAT** (НДС, налог на добавленную стоимость): the tax shown on an invoice line. Its **rate**
+  (ставка) is a percentage: 22 % (the general rate since 2026-01-01), 10 %, 0 %, and 5 % or 7 %
+  for simplified-tax payers. «Без НДС» means the seller does not charge VAT, which differs from
+  a 0 % rate.
+- **VAT included** (НДС в том числе): the amount already contains the VAT, which is extracted
+  with the **calculated rate** (расчетная ставка) rate / (100 + rate), such as 22/122. **VAT
+  added** (НДС сверху): the VAT is charged on a net amount, net × rate / 100, and the invoice
+  shows net + VAT.
 
 ## phone
 

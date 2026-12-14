@@ -7,6 +7,7 @@ Reference cases shared by the TypeScript suite (`test/`, Vitest) and the Python 
 behaviour change updates the fixture and both implementations in the same pull request. See ADR
 0014 for the design.
 `phone.json`, plus one file per stage 2 feature (`words-cases.json`, `words-ordinals.json`, ADR 0017). Both implementations must pass every case; a behaviour change updates the fixture
+`phone.json`, plus one file per stage 2 feature (`words-cases.json`, `words-vat.json`, ADR 0017). Both implementations must pass every case; a behaviour change updates the fixture
 and both implementations in the same pull request. See ADR 0014 for the design.
 
 Neither the npm package nor the Python wheel ships this directory.

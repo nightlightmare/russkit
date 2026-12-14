@@ -14,6 +14,10 @@ published to PyPI from `py-v<version>` tags (ADR 0016).
 - `russkit.words`: `ordinal_to_words(n, /, *, gender="m", plural=False, case="nominative",
   animate=False)` spells an ordinal numeral («две тысячи двадцать седьмого»), fusing round
   numbers into one word («двухтысячный», «двадцатиоднотысячный»).
+- `russkit.words`: `amount_with_vat(amount, /, *, rate, vat="included", …)` writes the invoice
+  line «…, в том числе НДС 22 % — …»: `rate` is required (`int`, `Decimal`, `str`, `float` or
+  `None` for «без НДС»), VAT included or added, exact half-up rounding to the kopeck. New
+  `VatMode` literal type.
 
 ## 0.1.0
 

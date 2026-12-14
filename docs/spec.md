@@ -138,6 +138,7 @@ function amountWithVat(amount: number | string | bigint, opts: AmountOptions & {
 //   → 'Двенадцать тысяч двести рублей 00 копеек, в том числе НДС 22 % — две тысячи двести рублей 00 копеек'
 //   (U+00A0 between 22 and %)
 // amountWithVat('100', { rate: null }) → 'Сто рублей 00 копеек, без НДС'
+// amountWithVat(10000, { rate: '7.5', vat: 'added' }) → 'Десять тысяч семьсот пятьдесят рублей 00 копеек, в том числе НДС 7,5 % — семьсот пятьдесят рублей 00 копеек'
 ```
 
 Rules (details in the ADRs): oblique cases decline every word, scale nouns take the singular after 1 and
@@ -440,7 +441,8 @@ Shared fixtures go into one file per feature, `fixtures/<module>-<feature>.json`
   units of each gender, more than 6 digits and exponent forms throw. Property: integer inputs give the
   same words as `numberToWords` followed by the plural form of the unit.
 - **VAT**: 22 %, 10 %, 0 %, 5 %, 7 %, `'7.5'`, `null`; included and added; rounding half up at the kopeck
-  boundary; other currencies. Property: for random amounts and rates, the included VAT is never more than
+  boundary; other currencies; negative amounts; the printed rate is normalized (`'7.50'` → «7,5»,
+  ADR 0022). Property: for random amounts and rates, the included VAT is never more than
   the amount and `added` total minus VAT equals the input.
 - **Requisites**: reference values per identifier; mutation tests for every checked code (OKPO, OMS,
   card, VIN with `checkDigit`), documented collisions excepted; generators of valid OKPO, OMS, card numbers
