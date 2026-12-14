@@ -573,6 +573,9 @@ Russian landline number whose 3-digit ABC code belongs to exactly one subject (4
 ABC codes shared by several subjects.
 **Why:** mobile numbers are portable across regions (MNP since 2013) and DEF ranges are covered
 by `russkit/phone-operators`.
+**Amended during implementation (ADR 0021):** "exactly one subject" became "a subject that holds
+at least two thirds of the code's numbering capacity"; in the registry 495 is about 11 %
+Московская область, so the literal rule would give `null` for 495.
 
 **63. Q:** Add `region` to `ParsedPhone`?
 **A:** No (Q3, P2).
@@ -583,6 +586,9 @@ by `russkit/phone-operators`.
 (Q67) by `scripts/phone-data.mjs`, reduced to "ABC code → subject code" where all ranges of the
 code map to one subject; committed as a compact string in `src/phone/regions.ts`. Refreshed by the
 same monthly workflow as the operators data (Q70).
+**Amended during implementation (ADR 0021):** the registry host answers 403 outside Russia and
+uses the Russian Trusted Root CA; the script takes `--input <dir>` for files downloaded by hand,
+and the first table came from a 2020 copy of the registry (`Needs: maintainer` — re-run).
 **Why:** ABC codes change rarely; one pipeline for both data sets.
 
 **65. Q:** Budget.

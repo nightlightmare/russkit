@@ -259,6 +259,8 @@ function phoneRegion(input: string): string | null;
 // phoneRegion('+7 (495) 123-45-67') → '77'
 ```
 
+An ABC code belongs to the subject that holds at least two thirds of its numbering capacity in the registry (ADR 0021, amendment): 495 also has numbers in Московская область.
+
 ### 4.5 `russkit/names`
 
 ```ts
