@@ -27,6 +27,7 @@ __all__ = [
     "decimal_to_words",
     "decline_number",
     "number_to_words",
+    "ordinal_to_words",
     "percent_to_words",
 ]
 
@@ -259,6 +260,124 @@ def decline_number(
         slot = c - 1 - (c > 3)
         words = [_oblique(word, slot) for word in words]
     return ("минус " if value < 0 else "") + " ".join(words)
+
+
+# Ordinals no rule derives, by the cardinal word; the others drop -ь (пятый) or take the
+# genitive (пятидесятый, двухсотый).
+_ORDINALS: dict[str, str] = {
+    "ноль": "нулевой",
+    "один": "первый",
+    "два": "второй",
+    "три": "третий",
+    "четыре": "четвертый",
+    "шесть": "шестой",
+    "семь": "седьмой",
+    "восемь": "восьмой",
+    "сорок": "сороковой",
+    "сто": "сотый",
+    "девяносто": "девяностый",
+}
+# Genitives no rule derives, as they appear inside a compound (одно, сто: стотысячный).
+_GENITIVES: dict[str, str] = {
+    "один": "одно",
+    "два": "двух",
+    "две": "двух",
+    "три": "трех",
+    "четыре": "четырех",
+    "восемь": "восьми",
+    "сорок": "сорока",
+    "сто": "сто",
+    "девяносто": "девяносто",
+}
+# Adjective endings of a hard stem (первый) and of the soft третий (третьего).
+_HARD = ("ый", "ого", "ому", "ым", "ом", "ая", "ой", "ую", "ое", "ые", "ых", "ыми")
+_SOFT = ("ий", "ьего", "ьему", "ьим", "ьем", "ья", "ьей", "ью", "ье", "ьи", "ьих", "ьими")
+# For the masculine, feminine, neuter and plural: the index into _HARD of each case; the
+# accusative is the inanimate one.
+_ENDINGS = (
+    (0, 1, 2, 0, 3, 4),
+    (5, 6, 6, 7, 6, 6),
+    (8, 1, 2, 8, 3, 4),
+    (9, 10, 3, 9, 11, 10),
+)
+
+
+def _genitive(word: str) -> str:
+    """Return the genitive stem of a cardinal word inside a compound: двух, пятидесяти."""
+    if word in _GENITIVES:
+        return _GENITIVES[word]
+    # 50–80 and 200–900: both parts (пяти-десяти, двух-сот).
+    compound = _COMPOUND.fullmatch(word)
+    if compound:
+        return _genitive(compound[1]) + ("десяти" if compound[2] == "десят" else "сот")
+    return word[:-1] + "и"
+
+
+def ordinal_to_words(
+    n: int | float | Decimal,
+    /,
+    *,
+    gender: Gender = "m",
+    plural: bool = False,
+    case: Case = "nominative",
+    animate: bool = False,
+) -> str:
+    """Spell an ordinal numeral in Russian words.
+
+    Only the last word is ordinal; the words before it stay nominative cardinals: «две тысячи
+    двадцать седьмой». A round number fuses its last group with the scale word: «двухтысячный»,
+    «двадцатиоднотысячный», «один миллион пятисоттысячный». `gender` is ignored with
+    `plural=True`, and `animate` only changes the masculine and plural accusative. `е` is
+    written for `ё`.
+
+    >>> ordinal_to_words(21, gender="n")
+    'двадцать первое'
+    >>> ordinal_to_words(2027, case="genitive")
+    'две тысячи двадцать седьмого'
+    >>> ordinal_to_words(2000)
+    'двухтысячный'
+
+    Raises:
+        ValueError: for negative numbers, fractions, NaN, ±infinity, n ≥ 10^21 and an unknown
+            case.
+
+    """
+    if case not in _CASES:
+        raise ValueError(f"Invalid case: {case}")
+    c = _CASES.index(case)
+    value = _to_int(n)
+    if not 0 <= value < _LIMIT:
+        raise ValueError(f"Invalid number: {n}")
+    # 0 masculine, 1 feminine, 2 neuter, 3 plural.
+    kind = 3 if plural else {"f": 1, "n": 2}.get(gender, 0)
+    # The animate accusative of the masculine and the plural is the genitive.
+    if c == 3 and animate and kind in (0, 3):
+        c = 1
+    # Strip the trailing zero groups: `scale` of them; `group` is the last non-zero group.
+    scale, rest = 0, value
+    while rest and not rest % 1000:
+        rest //= 1000
+        scale += 1
+    group = rest % 1000
+    if scale:
+        # The group in the genitive fused with the scale word: двадцатиоднотысячный,
+        # стотысячный; миллионный for a group of 1.
+        head = _spell((rest - group) * 1000**scale, "m").split(" ") if rest > group else []
+        multiplier = "".join(map(_genitive, _spell_triad(group, "m"))) if group > 1 else ""
+        word = multiplier + _SCALES[scale - 1][0].removesuffix("а") + "ный"
+    else:
+        head = _spell(value, "m").split(" ")
+        last = head.pop()
+        word = (
+            _ORDINALS.get(last)
+            or (last[:-1] if last.endswith("ь") else _genitive(last).removesuffix("и")) + "ый"
+        )
+    i = _ENDINGS[kind][c]
+    ending = (_SOFT if word.endswith("ий") else _HARD)[i]
+    # второй, шестой, седьмой, восьмой, сороковой, нулевой keep their stressed -ой.
+    if not i and word.endswith("ой"):
+        ending = "ой"
+    return " ".join([*head, word[:-2] + ending])
 
 
 @dataclass(frozen=True)
