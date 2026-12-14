@@ -623,6 +623,7 @@ def percent_to_words(value: Decimal | int | str | float, /) -> str:
     """
     return decimal_to_words(value, unit=_PERCENT)
 
+
 # Integer digits and at most two fraction digits after a dot or a comma.
 _RATE = re.compile(r"([0-9]+)(?:[.,]([0-9]{1,2}))?")
 
