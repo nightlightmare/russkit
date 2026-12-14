@@ -25,6 +25,12 @@ const requisites = (m) => {
   const r = m.validateCorrAccount('30101810400000000226', '044525225')
   assert.equal(m.messages[r.error], 'Неверное контрольное число')
   assert.equal(m.formatSnils('11223344595'), '112-233-445 95')
+  assert.deepEqual(m.validatePlate('a123bc 777'), {
+    valid: true,
+    normalized: 'А123ВС777',
+    region: '777',
+  })
+  assert.equal(m.validatePlate('А000ВС77').error, 'wrong_format')
 }
 const words = (m) => {
   assert.equal(m.numberToWords(21_000n), 'двадцать одна тысяча')
