@@ -9,6 +9,7 @@ import {
   percentToWords,
 } from '../../src/words/index'
 import { formIndex } from '../../src/plural/rule'
+import readme from '../../README.md?raw'
 import decimalsJson from '../../fixtures/words-decimals.json' with { type: 'json' }
 import { check, fixture, title } from '../fixtures'
 import { wordsToNumber } from './helpers'
@@ -122,5 +123,24 @@ describe('percentToWords', () => {
         expect(percentToWords(s)).toBe(decimalToWords(s, { unit }))
       }),
     )
+  })
+})
+
+describe('README', () => {
+  // Every `call // 'result'` line of the README section runs as a test (a doctest).
+  const block = /### Дроби и проценты прописью\n+```ts\n([^`]+)```/.exec(readme)?.[1] ?? ''
+  const examples = [...block.matchAll(/^(.+?) \/\/ '(.+?)'/gm)].map((m) => [m[1], m[2]])
+
+  it('has the examples', () => {
+    expect(examples.length).toBeGreaterThanOrEqual(6)
+  })
+
+  it.each(examples)('%s', (code, expected) => {
+    const run = new Function(
+      'decimalToWords',
+      'percentToWords',
+      `const ton = { forms: ['тонна', 'тонны', 'тонн'], gender: 'f' }; return ${code}`,
+    ) as (...fns: unknown[]) => unknown
+    expect(run(decimalToWords, percentToWords)).toBe(expected)
   })
 })

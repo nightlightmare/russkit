@@ -20,7 +20,7 @@ npm i russkit
 | Модуль               | Что внутри                                                             | Размер (min+gzip) |
 | -------------------- | ---------------------------------------------------------------------- | ----------------- |
 | `russkit/plural`     | склонение после чисел                                                  | ≤ 0,4 КБ          |
-| `russkit/words`      | число и сумма прописью                                                 | ≤ 1,5 КБ          |
+| `russkit/words`      | число, сумма, дроби и проценты прописью                                | ≤ 1,5 КБ          |
 | `russkit/requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт | ≤ 1,2 КБ          |
 | `russkit/phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе        | ≤ 1 КБ            |
 
@@ -113,6 +113,23 @@ const pound: CurrencyDef = {
 amountInWords('2.01', { currency: pound, minor: 'words' }) // 'Два фунта одно пенни'
 ```
 
+### Дроби и проценты прописью
+
+```ts
+import { decimalToWords, percentToWords } from 'russkit/words'
+
+percentToWords('12.5') // 'двенадцать целых пять десятых процента'
+percentToWords(22) // 'двадцать два процента'
+decimalToWords('0.25') // 'ноль целых двадцать пять сотых'
+decimalToWords('5.50') // 'пять целых пятьдесят сотых' (нули в строке сохраняются)
+
+const ton = { forms: ['тонна', 'тонны', 'тонн'], gender: 'f' } as const
+decimalToWords('1,5', { unit: ton }) // 'одна целая пять десятых тонны'
+decimalToWords(2, { unit: ton }) // 'две тонны'
+```
+
+`decimalToWords(value, { unit? })` пишет десятичную дробь так, как она записана: знаки дробной части не округляются, нули в конце строки сохраняются (`'5.50'` — «пятьдесят сотых», а число `5.50` — это `5.5`, «пять десятых»). Значение читается как сумма в `amountInWords`: строка — точно, с пробелами, точкой или запятой и знаком, число — по записи `String(n)`. Целая часть — женского рода с «целая/целых», дробная — со знаменателем от «десятой» до «миллионной»; больше 6 знаков после запятой, экспоненциальная запись и |значение| ≥ 10²¹ дают `RangeError`. У целого числа нет «целых»: оно пишется в роде `unit`, а `unit` согласуется по правилу `plural` («две тонны»). После дроби `unit` всегда в форме `few` («тонны», «процента»). `percentToWords(value)` — то же с единицей «процент».
+
 ## Проверка реквизитов
 
 ```ts
@@ -200,4 +217,4 @@ MIT © nightlightmare
 
 ### English
 
-Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings, or as minor units to `amountInWordsFromMinor`, to avoid float errors; a `bigint` given to `amountInWords` counts rubles), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts (`russkit/requisites`; validators return error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit/phone`: `parsePhone('8 (912) 345-67-89')?.e164` → `'+79123456789'`, `formatPhone(input, 'e164' | 'national' | 'international' | 'mask')`, `isValidPhone(input, { country, type })`, and `formatAsYouType(partial)` for input masks; country and line type come from a compact prefix table, without operator data). TypeScript, zero dependencies, ESM and CommonJS. A Python port with the same behaviour lives in [`python/`](./python/README.md) (`pip install russkit`).
+Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings, or as minor units to `amountInWordsFromMinor`, to avoid float errors; a `bigint` given to `amountInWords` counts rubles; decimal fractions and percents as written: `percentToWords('12.5')` → «двенадцать целых пять десятых процента»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts (`russkit/requisites`; validators return error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit/phone`: `parsePhone('8 (912) 345-67-89')?.e164` → `'+79123456789'`, `formatPhone(input, 'e164' | 'national' | 'international' | 'mask')`, `isValidPhone(input, { country, type })`, and `formatAsYouType(partial)` for input masks; country and line type come from a compact prefix table, without operator data). TypeScript, zero dependencies, ESM and CommonJS. A Python port with the same behaviour lives in [`python/`](./python/README.md) (`pip install russkit`).
