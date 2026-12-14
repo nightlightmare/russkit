@@ -284,7 +284,7 @@ const regions: Readonly<Record<string, string>>;   // { '77': 'г. Москва'
 function regionName(code: string): string | undefined;
 ```
 
-FNS subject codes 01–89 and 91–95 with official names; service codes such as `99` have no name (ADR 0020).
+The 89 subjects of Article 65 of the Constitution with their official names, under their FNS subject codes 01–79, 83, 86, 87, 89 and 90–95 (`90` is Запорожская область). Service codes such as `99` and the codes of former autonomous okrugs (80–82, 84, 85, 88) have no name; input is not trimmed or padded (ADR 0020 and its amendment).
 
 ### 4.7 `russkit/phone-operators`
 

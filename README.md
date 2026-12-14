@@ -29,6 +29,7 @@ npm i russkit
 | `russkit/words`      | число и сумма прописью, числительные в падежах, НДС прописью                                        | ≤ 1,5 КБ          |
 | `russkit/requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт                              | ≤ 1,2 КБ          |
 | `russkit/phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе                                     | ≤ 1 КБ            |
+| `russkit/regions`    | названия субъектов РФ по коду                                                                       | ≤ 1,6 КБ          |
 
 Размер указан для типичного импорта (например, `plural` без `units`); полный модуль со всеми экспортами немного больше.
 
@@ -287,6 +288,23 @@ formatAsYouType('+7912345').value // '+7 (912) 345'
 
 **Маска при вводе.** `formatAsYouType` вызывается на каждое изменение поля: `input.value = formatAsYouType(input.value).value`. Ведущая `8` остаётся префиксом (`8 (912) 3`), остальное получает `+7` (`9` → `+7 (9`). Разделители пишутся только перед цифрой, поэтому Backspace всегда удаляет цифру, а удаление любого символа оставляет корректную маску. `digits` — введённые цифры номера без `7`/`8` (до 10), `complete` — номер введён полностью и код действителен. Лишние цифры после полной маски отбрасываются; номер другой страны (`+380…`) возвращается без форматирования. Положение курсора остаётся за UI.
 
+## Регионы
+
+```ts
+import { regionName, regions } from 'russkit/regions'
+
+regionName('77') // 'г. Москва'
+regionName('02') // 'Республика Башкортостан'
+regionName('99') // undefined
+regionName('7') // undefined
+regions['86'] // 'Ханты-Мансийский автономный округ — Югра'
+Object.keys(regions).length // 89
+```
+
+`regions` — неизменяемая таблица «код субъекта → официальное название», `regionName(code)` возвращает название или `undefined`. Код субъекта — две цифры, которыми начинаются ИНН и КПП (коды налоговых органов ФНС). В таблице 89 субъектов из статьи 65 Конституции под их кодами ФНС: 01–79, 83, 86, 87, 89, 90 (Запорожская область) и 91–95. Нет названий у служебных кодов (`99` — межрегиональные инспекции) и у кодов бывших автономных округов, объединённых с соседними регионами в 2005–2008 годах (80–82, 84, 85, 88). Код передаётся строкой ровно из двух цифр: `'7'` и `'077'` дают `undefined`. Коды регионов на автомобильных номерах (`177`, `777`) — другая система и здесь не поддерживаются.
+
+Модуль не зависит от остальных: валидаторы реквизитов и телефонов возвращают код, а названия подключаются только там, где они нужны.
+
 ## Интеграция с формами
 
 ```ts
@@ -312,3 +330,5 @@ MIT © nightlightmare
 ### English
 
 Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings, or as minor units to `amountInWordsFromMinor`, to avoid float errors; a `bigint` given to `amountInWords` counts rubles; numerals in all six grammatical cases with `declineNumber(2345, 'genitive')` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percentToWords('12.5')` → «двенадцать целых пять десятых процента»; ordinals with `ordinalToWords(2027, { case: 'genitive' })` → «две тысячи двадцать седьмого»; the invoice line with VAT, `amountWithVat('12200', { rate: 22 })` → «…, в том числе НДС 22 % — две тысячи двести рублей 00 копеек», with a required rate, VAT included or added and exact half-up rounding to the kopeck; dates for contracts with `dateToWords('2027-01-01')` → «первое января две тысячи двадцать седьмого года», pass `'YYYY-MM-DD'` strings on servers since a `Date` is read in local time), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts (`russkit/requisites`; validators return error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit/phone`: `parsePhone('8 (912) 345-67-89')?.e164` → `'+79123456789'`, `formatPhone(input, 'e164' | 'national' | 'international' | 'mask')`, `isValidPhone(input, { country, type })`, and `formatAsYouType(partial)` for input masks; country and line type come from a compact prefix table, without operator data). TypeScript, zero dependencies, ESM and CommonJS. A Python port with the same behaviour lives in [`python/`](./python/README.md) (`pip install russkit`).
+
+Subject names (`russkit/regions`): `regionName('77')` → «г. Москва», `regions` maps the two-digit FNS subject codes of the 89 federal subjects (Article 65 of the Constitution) to their official names; service codes such as `99` have none.

@@ -19,6 +19,7 @@ pip install russkit
 | `russkit.words`      | число, сумма, дроби и проценты прописью, числительные в падежах, число и сумма прописью, порядковые |
 | `russkit.requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт                              |
 | `russkit.phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе                                     |
+| `russkit.regions`    | названия субъектов РФ по коду                                                                       |
 
 Все функции доступны и из корня (`from russkit import pluralize`), но рекомендуется импорт из модуля: `from russkit.plural import pluralize`. Обратите внимание: `russkit.plural` как атрибут корневого пакета — это функция `plural`, а не модуль, поэтому пишите `from russkit.plural import …`, а не `import russkit.plural`.
 
@@ -298,6 +299,25 @@ False
 
 **Страна и тип** определяются по коду: 9xx — мобильные РФ; 3xx, 4xx, 8xx — стационарные РФ; 6xx и 7xx — Казахстан (70x, 747, 77x — мобильные; 71x, 72x — стационарные; остальные — `unknown`). Данных об операторах нет.
 
+## Регионы
+
+```pycon
+>>> from russkit.regions import region_name, regions
+>>> region_name("77")
+'г. Москва'
+>>> region_name("02")
+'Республика Башкортостан'
+>>> region_name("99") is None
+True
+>>> regions["86"]
+'Ханты-Мансийский автономный округ — Югра'
+>>> len(regions)
+89
+
+```
+
+`regions` — неизменяемый словарь (`MappingProxyType`) «код субъекта → официальное название», `region_name(code)` возвращает название или `None`. Код субъекта — две цифры, которыми начинаются ИНН и КПП. В таблице 89 субъектов из статьи 65 Конституции под их кодами ФНС: 01–79, 83, 86, 87, 89, 90 (Запорожская область) и 91–95. Нет названий у служебных кодов (`99`) и у кодов бывших автономных округов (80–82, 84, 85, 88). Код передаётся строкой ровно из двух цифр: `"7"` и `"077"` дают `None`.
+
 ## Для мейнтейнеров
 
 Пакет версионируется отдельно от npm (`python/CHANGELOG.md`). Публикация на PyPI запускается тегом `py-v<версия>` (например, `py-v0.1.0`) через workflow `release-python.yml` с PyPI Trusted Publishing (OIDC, без токенов) и аттестациями. Перед первым релизом мейнтейнер один раз настраивает trusted publisher на pypi.org: проект `russkit`, владелец `nightlightmare`, репозиторий `russkit`, workflow `release-python.yml`, окружение `pypi` (подробнее в `docs/adr/0016-python-release-flow.md`).
@@ -311,3 +331,5 @@ MIT © nightlightmare
 ### English
 
 Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; numerals in all six grammatical cases with `decline_number(2345, "genitive")` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percent_to_words("12.5")` → «двенадцать целых пять десятых процента»; ordinals with `ordinal_to_words(2027, case="genitive")` → «две тысячи двадцать седьмого»; the invoice line with VAT, `amount_with_vat("12200", rate=22)`, with a required rate, VAT included or added and exact half-up rounding to the kopeck; dates for contracts with `date_to_words("2027-01-01")` → «первое января две тысячи двадцать седьмого года»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`). Pure Python 3.11+, zero dependencies, typed.
+
+Subject names (`russkit.regions`): `region_name("77")` → «г. Москва»; `regions` is a read-only mapping from the two-digit FNS subject codes of the 89 federal subjects to their official names.

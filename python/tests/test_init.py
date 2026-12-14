@@ -8,7 +8,7 @@ import russkit
 
 MODULES = tuple(
     importlib.import_module(f"russkit.{name}")
-    for name in ("phone", "plural", "requisites", "words")
+    for name in ("phone", "plural", "regions", "requisites", "words")
 )
 
 
