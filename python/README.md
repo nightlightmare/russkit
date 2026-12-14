@@ -18,7 +18,7 @@ pip install russkit
 | `russkit.plural`     | склонение после чисел                                                                                          |
 | `russkit.words`      | число, сумма, дроби и проценты прописью, числительные в падежах, число и сумма прописью, порядковые            |
 | `russkit.requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт, ОКПО, ОКАТО, ОКТМО, номера автомобилей |
-| `russkit.phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе                                                |
+| `russkit.phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе, регион стационарного номера                   |
 | `russkit.regions`    | названия субъектов РФ по коду                                                                                  |
 
 Все функции доступны и из корня (`from russkit import pluralize`), но рекомендуется импорт из модуля: `from russkit.plural import pluralize`. Обратите внимание: `russkit.plural` как атрибут корневого пакета — это функция `plural`, а не модуль, поэтому пишите `from russkit.plural import …`, а не `import russkit.plural`.
@@ -345,6 +345,26 @@ False
 
 **Страна и тип** определяются по коду: 9xx — мобильные РФ; 3xx, 4xx, 8xx — стационарные РФ; 6xx и 7xx — Казахстан (70x, 747, 77x — мобильные; 71x, 72x — стационарные; остальные — `unknown`). Данных об операторах нет.
 
+### Регион стационарного номера
+
+```pycon
+>>> from russkit.phone import phone_region
+>>> from russkit.regions import region_name
+>>> phone_region("+7 (495) 123-45-67")
+'77'
+>>> phone_region("8 812 123-45-67")
+'78'
+>>> region_name(phone_region("+7 343 123-45-67"))
+'Свердловская область'
+>>> phone_region("+7 912 345-67-89") is None  # мобильный
+True
+>>> phone_region("8 800 555-35-35") is None
+True
+
+```
+
+`phone_region(text)` возвращает код субъекта (как в `russkit.regions` и в начале ИНН) по коду ABC стационарного номера РФ, или `None`: для мобильных (9xx) и непривязанных к территории (800 и другие 80x) номеров, для Казахстана, для кодов, которые делят несколько субъектов, и для всего, что не принимает `parse_phone`. Таблица кодов собрана из реестра российской системы и плана нумерации Минцифры. Код относится к субъекту, которому принадлежат не меньше двух третей его номеров, поэтому часть номеров может оказаться в соседнем регионе: в коде 495 есть номера Московской области, в коде 818 — Ненецкого автономного округа. Мобильные номера не поддерживаются: они переносятся между регионами.
+
 ## Регионы
 
 ```pycon
@@ -376,6 +396,6 @@ MIT © nightlightmare
 
 ### English
 
-Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; numerals in all six grammatical cases with `decline_number(2345, "genitive")` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percent_to_words("12.5")` → «двенадцать целых пять десятых процента»; ordinals with `ordinal_to_words(2027, case="genitive")` → «две тысячи двадцать седьмого»; the invoice line with VAT, `amount_with_vat("12200", rate=22)`, with a required rate, VAT included or added and exact half-up rounding to the kopeck; dates for contracts with `date_to_words("2027-01-01")` → «первое января две тысячи двадцать седьмого года»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts, statistics classifier codes (OKPO with its Rosstat check digit, OKATO and OKTMO by format) and GOST R 50577 type 1 licence plates with `validate_plate` (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`). Pure Python 3.11+, zero dependencies, typed.
+Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; numerals in all six grammatical cases with `decline_number(2345, "genitive")` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percent_to_words("12.5")` → «двенадцать целых пять десятых процента»; ordinals with `ordinal_to_words(2027, case="genitive")` → «две тысячи двадцать седьмого»; the invoice line with VAT, `amount_with_vat("12200", rate=22)`, with a required rate, VAT included or added and exact half-up rounding to the kopeck; dates for contracts with `date_to_words("2027-01-01")` → «первое января две тысячи двадцать седьмого года»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts, statistics classifier codes (OKPO with its Rosstat check digit, OKATO and OKTMO by format) and GOST R 50577 type 1 licence plates with `validate_plate` (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`, and `phone_region` for the subject code of a landline number). Pure Python 3.11+, zero dependencies, typed.
 
 Subject names (`russkit.regions`): `region_name("77")` → «г. Москва»; `regions` is a read-only mapping from the two-digit FNS subject codes of the 89 federal subjects to their official names.

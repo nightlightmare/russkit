@@ -32,6 +32,10 @@ published to PyPI from `py-v<version>` tags (ADR 0016).
   (`А123ВС77`, `А123ВС777`): Latin twins map to Cyrillic, lower case is upper-cased, spaces,
   dashes and `|` are removed. Returns `PlateResult` with the plate `region` code as written.
   New `PlateError` literal type.
+- `russkit.phone`: `phone_region(text)` returns the FNS subject code of a Russian landline
+  number by its ABC code (`"+7 (495) 123-45-67"` → `"77"`), from the numbering-plan registry of
+  the Ministry of Digital Development; `None` for mobile, non-geographic 8xx, Kazakh, shared and
+  unparsable numbers. Re-exported from `russkit`.
 
 ## 0.1.0
 
