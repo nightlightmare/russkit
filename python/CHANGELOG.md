@@ -3,7 +3,7 @@
 The Python package `russkit` is versioned independently of the npm package. Releases are
 published to PyPI from `py-v<version>` tags (ADR 0016).
 
-## Unreleased
+## 0.2.0
 
 - `russkit.words`: `decline_number(n, case, /, *, gender="m", animate=False)` spells an integer
   in any of the six grammatical cases, declining every word («двух тысяч трехсот сорока пяти»),
