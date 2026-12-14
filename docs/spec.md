@@ -369,7 +369,7 @@ For OGRN and OGRNIP, division of large numbers is done with `BigInt` or a digit-
   | `./words dateToWords` | `{ dateToWords }` | 1.75 kB (raised from 1.7 kB, ADR 0002) |
   | `./words decimalToWords` | `{ decimalToWords, percentToWords }` | 1.6 kB |
   | `./words amountWithVat` | `{ amountWithVat }` | 1.8 kB |
-  | `./words, all exports` | everything | 3.2 kB |
+  | `./words, all exports` | everything | 3.5 kB (raised from 3.2 kB, ADR 0002) |
   | `./requisites` | the v0.1 exports (explicit list) | 1.2 kB |
   | `./requisites classifiers` | `{ validateOkpo, validateOkato, validateOktmo }` | 400 B |
   | `./requisites luhn` | `{ validateOmsPolicy, validateCard, validateKio }` | 350 B |

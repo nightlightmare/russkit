@@ -126,7 +126,7 @@
       "name": ".",
       "path": "dist/index.js",
       "gzip": true,
-      "limit": "6.05 kB"
+      "limit": "6.35 kB"
     },
     {
       "name": "./plural",
@@ -187,7 +187,7 @@
       "name": "./words, all exports",
       "path": "dist/words.js",
       "gzip": true,
-      "limit": "3.2 kB"
+      "limit": "3.5 kB"
     },
     {
       "name": "./requisites",

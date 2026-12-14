@@ -65,7 +65,6 @@ Details the decision above leaves open:
   `amountWithVat` calls it on minor units (`fromMinor`) for both amounts and lower-cases the
   VAT through `capitalize: false`. The frozen typical import stays at its pre-VAT size (1447 B).
 
-
 ## Amendment (2026-12-14, implementation of `dateToWords`)
 
 Details the design left open, decided while implementing:
@@ -100,3 +99,6 @@ measures 3.17 kB, so its limit is set to the spec's stage-2 ceiling of 3.2 kB, a
 to the sum of the full-subpath limits: 650 B + 3.2 kB + 1.2 kB + 1 kB = 6.05 kB. `dateToWords`
 (#19) does not fit under the ceiling without savings elsewhere in `words`: its PR must either
 compact shared code or revisit the ceiling in an ADR.
+
+With `dateToWords` merged the entry measures 3.44 kB; the ceiling is raised to 3.5 kB and the
+root limit to 6.35 kB (ADR 0002 amendment, `./words` ceiling).

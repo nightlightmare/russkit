@@ -33,10 +33,17 @@ measures 1.74 kB: `ordinalToWords` alone already takes 1.46 kB, the twelve genit
 about 0.1 kB and the parsing and validation of `YYYY-MM-DD` strings and `Date`s about 0.18 kB.
 Tried and rejected: a `split(' ')` month string with a `@__PURE__` annotation (17 B larger than
 the array literal), month stems without the final «я» (no gain), and hand-written month lengths
-(13 B larger than the `Date.UTC` round trip that is kept). `./words, all exports` goes to 3.2 kB
-(measured 3.17 kB, the spec's upper bound) and the root entry to 6.05 kB (650 B + 3.2 kB + 1.2 kB
+(13 B larger than the `Date.UTC` round trip that is kept). On its own branch `./words, all
+exports` measured 3.17 kB, the spec's upper bound of 3.2 kB.
 
-- 1 kB).
+## Amendment (2026-12-14, `./words` ceiling)
+
+With `declineNumber`, decimals, ordinals, `amountWithVat` and `dateToWords` all on `main`,
+`./words, all exports` measures 3.44 kB, 242 B over the spec's stage-2 ceiling of 3.2 kB. Each
+feature fits its own typical-import budget, and the shrinking options listed above were already
+tried, so the ceiling is raised to **3.5 kB** (spec §5 updated) instead of cutting a feature. The
+root entry follows the sum rule: 650 B + 3.5 kB + 1.2 kB + 1 kB = 6.35 kB, plus the limits of
+subpaths added later. The typical imports stay frozen; only the full-subpath entry moves.
 
 ## Consequences
 
