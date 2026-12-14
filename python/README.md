@@ -16,7 +16,7 @@ pip install russkit
 | Модуль               | Что внутри                                                             |
 | -------------------- | ---------------------------------------------------------------------- |
 | `russkit.plural`     | склонение после чисел                                                  |
-| `russkit.words`      | число и сумма прописью                                                 |
+| `russkit.words`      | число и сумма прописью, числительные в падежах                         |
 | `russkit.requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт |
 | `russkit.phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе        |
 
@@ -114,6 +114,34 @@ pip install russkit
 
 ```
 
+### Числительные в падежах
+
+```pycon
+>>> from russkit.words import decline_number
+>>> decline_number(30, "genitive")  # в течение тридцати дней
+'тридцати'
+>>> decline_number(2345, "instrumental", gender="f")
+'двумя тысячами тремястами сорока пятью'
+>>> decline_number(5000, "dative")
+'пяти тысячам'
+>>> decline_number(21, "prepositional", gender="f")
+'двадцати одной'
+>>> decline_number(2, "accusative", animate=True)  # вижу двух студентов
+'двух'
+>>> decline_number(22, "accusative", animate=True)  # вижу двадцать два студента
+'двадцать два'
+>>> decline_number(-3, "genitive")
+'минус трех'
+
+```
+
+`decline_number(n, case, /, *, gender="m", animate=False)` пишет целое число прописью в нужном падеже: `"nominative"`, `"genitive"`, `"dative"`, `"accusative"`, `"instrumental"`, `"prepositional"` (тип `Case`). Склоняется каждое слово, как требует литературная норма: «двух тысяч трехсот сорока пяти». В именительном падеже результат совпадает с `number_to_words`.
+
+- `gender` — род существительного, как у `number_to_words`.
+- `animate=True` — для одушевлённых существительных в винительном падеже: «один», «два», «три», «четыре» становятся «одного», «двух», «трех», «четырех», если число состоит только из них. В составных числительных на 2–4 остаётся именительный падеж («вижу двадцать два студента»), а «один» в конце меняется на «одного» («двадцать одного студента»). В других падежах аргумент ни на что не влияет.
+- «Минус» не склоняется, ограничения и ошибки те же, что у `number_to_words`; неизвестный падеж даёт `ValueError`.
+- Пишется «е», а не «ё» («трех», «четырехсот»), как в бухгалтерских и юридических документах. Если нужна «ё», замените `трех|четырех` сами.
+
 ## Проверка реквизитов
 
 ```pycon
@@ -181,4 +209,4 @@ MIT © nightlightmare
 
 ### English
 
-Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`). Pure Python 3.11+, zero dependencies, typed.
+Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; numerals in all six grammatical cases with `decline_number(2345, "genitive")` → «двух тысяч трехсот сорока пяти»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`). Pure Python 3.11+, zero dependencies, typed.

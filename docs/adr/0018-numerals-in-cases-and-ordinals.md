@@ -34,6 +34,23 @@ round numbers (2000 → «двухтысячный»), or `ё`.
 - «минус» is not declined (`минус двух`). Invalid input and an unknown case throw `RangeError`,
   as in ADR 0007.
 
+## Amendment (2026-12-14, `declineNumber` implementation)
+
+- **Animate один in composites.** The decision above keeps every composite numeral ending in 1–4
+  in the nominative. That is the norm for 2–4 («вижу двадцать два студента»), but один in a
+  composite numeral agrees with its singular noun like an adjective, animacy included: «вижу
+  двадцать одного студента», «сто одного участника»; «двадцать один студента» is not Russian. So
+  with `animate: true` a final один (masculine) also becomes одного; одна → одну as in the
+  inanimate accusative, одно stays. Composites ending in 2–4 keep the nominative as decided.
+- **Variant forms.** Where the norm allows two forms, the code writes one: instrumental
+  «тысячей» (not «тысячью»), «восемью», «восемьюдесятью», «восемьюстами» (not «восьмью…»).
+- **Accusative of тысяча.** The scale noun follows the case like any noun: «одну тысячу»,
+  «двадцать одну тысячу»; миллион and larger are inanimate and keep the nominative.
+- **Derivation.** Oblique forms are derived from the nominative spelling word by word: a small
+  table for один/одна/одно, два/две, три, четыре, восемь, ноль, тысяча; -а for сорок, девяносто,
+  сто; both parts for 50–80 and 200–900; -ь → -и/-ью for the rest. A scale noun is singular when
+  its nominative form is (after 1), plural otherwise.
+
 ## Consequences
 
 Callers of `amountInWords` and `numberToWords` pay nothing for cases. `declineNumber(n,
