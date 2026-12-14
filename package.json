@@ -156,6 +156,13 @@
       "limit": "1.4 kB"
     },
     {
+      "name": "./words decimalToWords",
+      "path": "dist/words.js",
+      "import": "{ decimalToWords, percentToWords }",
+      "gzip": true,
+      "limit": "1.6 kB"
+    },
+    {
       "name": "./words, all exports",
       "path": "dist/words.js",
       "gzip": true,

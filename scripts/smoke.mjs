@@ -39,6 +39,12 @@ const words = (m) => {
   assert.equal(m.declineNumber(2345n, 'genitive'), 'двух тысяч трехсот сорока пяти')
   assert.equal(m.declineNumber(1, 'accusative', { gender: 'f' }), 'одну')
   assert.equal(m.declineNumber(2, 'accusative', { animate: true }), 'двух')
+  assert.equal(m.percentToWords('12.5'), 'двенадцать целых пять десятых процента')
+  assert.equal(m.percentToWords(22n), 'двадцать два процента')
+  assert.equal(
+    m.decimalToWords('5,50', { unit: { forms: ['тонна', 'тонны', 'тонн'], gender: 'f' } }),
+    'пять целых пятьдесят сотых тонны',
+  )
 }
 const phone = (m) => {
   assert.equal(m.parsePhone('8 (912) 345-67-89')?.e164, '+79123456789')
