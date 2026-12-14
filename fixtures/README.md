@@ -2,8 +2,10 @@
 
 Reference cases shared by the TypeScript suite (`test/`, Vitest) and the Python suite
 (`python/tests/`, pytest). One file per module: `plural.json`, `requisites.json`, `words.json`,
-`phone.json`, plus one file per stage 2 feature (`words-cases.json`, ADR 0017). Both implementations must pass every case; a behaviour change updates the fixture
-and both implementations in the same pull request. See ADR 0014 for the design.
+`phone.json`; stage 2 features get their own file, `fixtures/<module>-<feature>.json`
+(`words-cases.json`, `words-decimals.json`, ADR 0017). Both implementations must pass every case; a
+behaviour change updates the fixture and both implementations in the same pull request. See ADR
+0014 for the design.
 
 Neither the npm package nor the Python wheel ships this directory.
 
