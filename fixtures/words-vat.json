@@ -1,0 +1,503 @@
+{
+  "description": "Reference cases for amountWithVat (russkit/words), shared by the TypeScript and Python test suites. Format: fixtures/README.md (ADR 0014); one file per feature (ADR 0017). VAT amounts were computed by hand: included round(total · rate / (100 + rate)), added round(net · rate / 100), half up away from zero, in kopecks.",
+  "cases": [
+    {
+      "call": "amountWithVat",
+      "args": ["12200"],
+      "opts": {
+        "rate": 22
+      },
+      "returns": "Двенадцать тысяч двести рублей 00 копеек, в том числе НДС 22 % — две тысячи двести рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": [12200],
+      "opts": {
+        "rate": 22
+      },
+      "returns": "Двенадцать тысяч двести рублей 00 копеек, в том числе НДС 22 % — две тысячи двести рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": [
+        {
+          "$int": "12200"
+        }
+      ],
+      "opts": {
+        "rate": "22",
+        "vat": "included"
+      },
+      "returns": "Двенадцать тысяч двести рублей 00 копеек, в том числе НДС 22 % — две тысячи двести рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1000"],
+      "opts": {
+        "rate": 22
+      },
+      "returns": "Одна тысяча рублей 00 копеек, в том числе НДС 22 % — сто восемьдесят рублей 33 копейки"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1100"],
+      "opts": {
+        "rate": 10
+      },
+      "returns": "Одна тысяча сто рублей 00 копеек, в том числе НДС 10 % — сто рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1050"],
+      "opts": {
+        "rate": 5
+      },
+      "returns": "Одна тысяча пятьдесят рублей 00 копеек, в том числе НДС 5 % — пятьдесят рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1000"],
+      "opts": {
+        "rate": 5
+      },
+      "returns": "Одна тысяча рублей 00 копеек, в том числе НДС 5 % — сорок семь рублей 62 копейки"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1070"],
+      "opts": {
+        "rate": 7
+      },
+      "returns": "Одна тысяча семьдесят рублей 00 копеек, в том числе НДС 7 % — семьдесят рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1075"],
+      "opts": {
+        "rate": "7.5"
+      },
+      "returns": "Одна тысяча семьдесят пять рублей 00 копеек, в том числе НДС 7,5 % — семьдесят пять рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1075"],
+      "opts": {
+        "rate": 7.5
+      },
+      "returns": "Одна тысяча семьдесят пять рублей 00 копеек, в том числе НДС 7,5 % — семьдесят пять рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1075"],
+      "opts": {
+        "rate": "7,50"
+      },
+      "returns": "Одна тысяча семьдесят пять рублей 00 копеек, в том числе НДС 7,5 % — семьдесят пять рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1220"],
+      "opts": {
+        "rate": "22.00"
+      },
+      "returns": "Одна тысяча двести двадцать рублей 00 копеек, в том числе НДС 22 % — двести двадцать рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100.25"],
+      "opts": {
+        "rate": "0.25"
+      },
+      "returns": "Сто рублей 25 копеек, в том числе НДС 0,25 % — ноль рублей 25 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["112.05"],
+      "opts": {
+        "rate": "12.05"
+      },
+      "returns": "Сто двенадцать рублей 05 копеек, в том числе НДС 12,05 % — двенадцать рублей 05 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["12200"],
+      "opts": {
+        "rate": 0
+      },
+      "returns": "Двенадцать тысяч двести рублей 00 копеек, в том числе НДС 0 % — ноль рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": null
+      },
+      "returns": "Сто рублей 00 копеек, без НДС"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": null,
+        "vat": "added"
+      },
+      "returns": "Сто рублей 00 копеек, без НДС"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["10000"],
+      "opts": {
+        "rate": 22,
+        "vat": "added"
+      },
+      "returns": "Двенадцать тысяч двести рублей 00 копеек, в том числе НДС 22 % — две тысячи двести рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1234.56"],
+      "opts": {
+        "rate": 22,
+        "vat": "added"
+      },
+      "returns": "Одна тысяча пятьсот шесть рублей 16 копеек, в том числе НДС 22 % — двести семьдесят один рубль 60 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1000"],
+      "opts": {
+        "rate": 10,
+        "vat": "added"
+      },
+      "returns": "Одна тысяча сто рублей 00 копеек, в том числе НДС 10 % — сто рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1000"],
+      "opts": {
+        "rate": 0,
+        "vat": "added"
+      },
+      "returns": "Одна тысяча рублей 00 копеек, в том числе НДС 0 % — ноль рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1000"],
+      "opts": {
+        "rate": "7.5",
+        "vat": "added"
+      },
+      "returns": "Одна тысяча семьдесят пять рублей 00 копеек, в том числе НДС 7,5 % — семьдесят пять рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["0.25"],
+      "opts": {
+        "rate": 22,
+        "vat": "added"
+      },
+      "returns": "Ноль рублей 31 копейка, в том числе НДС 22 % — ноль рублей 06 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["0.34"],
+      "opts": {
+        "rate": 22,
+        "vat": "added"
+      },
+      "returns": "Ноль рублей 41 копейка, в том числе НДС 22 % — ноль рублей 07 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["0.05"],
+      "opts": {
+        "rate": 10,
+        "vat": "added"
+      },
+      "returns": "Ноль рублей 06 копеек, в том числе НДС 10 % — ноль рублей 01 копейка"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["0.04"],
+      "opts": {
+        "rate": 10,
+        "vat": "added"
+      },
+      "returns": "Ноль рублей 04 копейки, в том числе НДС 10 % — ноль рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["0.03"],
+      "opts": {
+        "rate": 20
+      },
+      "returns": "Ноль рублей 03 копейки, в том числе НДС 20 % — ноль рублей 01 копейка"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["0.02"],
+      "opts": {
+        "rate": 20
+      },
+      "returns": "Ноль рублей 02 копейки, в том числе НДС 20 % — ноль рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["0.03"],
+      "opts": {
+        "rate": 100
+      },
+      "returns": "Ноль рублей 03 копейки, в том числе НДС 100 % — ноль рублей 02 копейки"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["-0.03"],
+      "opts": {
+        "rate": 100
+      },
+      "returns": "Минус ноль рублей 03 копейки, в том числе НДС 100 % — минус ноль рублей 02 копейки"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["-122"],
+      "opts": {
+        "rate": 22
+      },
+      "returns": "Минус сто двадцать два рубля 00 копеек, в том числе НДС 22 % — минус двадцать два рубля 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["-100"],
+      "opts": {
+        "rate": 22,
+        "vat": "added"
+      },
+      "returns": "Минус сто двадцать два рубля 00 копеек, в том числе НДС 22 % — минус двадцать два рубля 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1220"],
+      "opts": {
+        "rate": 22,
+        "currency": "USD"
+      },
+      "returns": "Одна тысяча двести двадцать долларов США 00 центов, в том числе НДС 22 % — двести двадцать долларов США 00 центов"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["110"],
+      "opts": {
+        "rate": 10,
+        "currency": "EUR"
+      },
+      "returns": "Сто десять евро 00 центов, в том числе НДС 10 % — десять евро 00 центов"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100.01"],
+      "opts": {
+        "rate": 20,
+        "currency": "EUR",
+        "vat": "added",
+        "minor": "words"
+      },
+      "returns": "Сто двадцать евро один цент, в том числе НДС 20 % — двадцать евро ноль центов"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1000"],
+      "opts": {
+        "rate": 22,
+        "minor": "words"
+      },
+      "returns": "Одна тысяча рублей ноль копеек, в том числе НДС 22 % — сто восемьдесят рублей тридцать три копейки"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1000"],
+      "opts": {
+        "rate": 22,
+        "minor": "none"
+      },
+      "returns": "Одна тысяча рублей, в том числе НДС 22 % — сто восемьдесят рублей"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["12200"],
+      "opts": {
+        "rate": 22,
+        "zeroMinor": false
+      },
+      "returns": "Двенадцать тысяч двести рублей, в том числе НДС 22 % — две тысячи двести рублей"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1000"],
+      "opts": {
+        "rate": 22,
+        "zeroMinor": false
+      },
+      "returns": "Одна тысяча рублей, в том числе НДС 22 % — сто восемьдесят рублей 33 копейки"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": null,
+        "capitalize": false
+      },
+      "returns": "сто рублей 00 копеек, без НДС"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["12200"],
+      "opts": {
+        "rate": 22,
+        "capitalize": false
+      },
+      "returns": "двенадцать тысяч двести рублей 00 копеек, в том числе НДС 22 % — две тысячи двести рублей 00 копеек"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["1 234,56"],
+      "opts": {
+        "rate": 22
+      },
+      "returns": "Одна тысяча двести тридцать четыре рубля 56 копеек, в том числе НДС 22 % — двести двадцать два рубля 63 копейки"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": -1
+      },
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": "-5"
+      },
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": "7.555"
+      },
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": 0.001
+      },
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": "abc"
+      },
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": ""
+      },
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": " 22"
+      },
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": "22%"
+      },
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": "1e2"
+      },
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": {
+          "$num": "NaN"
+        }
+      },
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": {
+          "$num": "Infinity"
+        }
+      },
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": 1e21
+      },
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": 22,
+        "vat": "excluded"
+      },
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["abc"],
+      "opts": {
+        "rate": 22
+      },
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100"],
+      "opts": {
+        "rate": null,
+        "currency": "XYZ"
+      },
+      "throws": "RangeError"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["900000000000000000000"],
+      "opts": {
+        "rate": 22,
+        "vat": "added"
+      },
+      "throws": "RangeError"
+    }
+  ]
+}
