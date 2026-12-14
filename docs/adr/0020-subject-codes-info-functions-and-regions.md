@@ -25,6 +25,33 @@ OGRN, and the region of landline phone numbers. The validators are in the frozen
   name. Both `requisites` and `phone` stay independent of it; callers combine them.
 - Plate region codes (`77`, `177`, `777`…) are not subject codes and are not mapped.
 
+## Amendment (2026-12-14, `russkit/regions` implementation)
+
+The range "01–89 and 91–95" (stage-2 Q60) does not match either of its own sources. Article 65
+lists 89 subjects, while that range holds 94 codes; and in the FNS tax-office codes (SOUN), which
+INN and KPP prefixes use, `90` is Запорожская область (nalog.gov.ru serves it as region 90; 93 is
+the DNR, 94 the LNR, 95 Херсонская область). The codes 80, 81, 82, 84, 85 and 88 belonged to
+autonomous okrugs that merged with neighbouring subjects in 2005–2008 and are no longer subjects.
+
+- **The table is the 89 subjects of Article 65 under their FNS codes:** 01–79, 83, 86, 87, 89,
+  90–95. `90` → «Запорожская область». Article 65 governs the names, the FNS codes the keys.
+- **Former okrug codes (80–82, 84, 85, 88) have no name.** Old INNs may still start with them;
+  mapping them to the successor subject would be a guess about where a taxpayer is now. A caller
+  who needs it can add their own entries.
+- **Names.** The three cities of federal significance are written «г. Москва», «г.
+  Санкт-Петербург», «г. Севастополь», as the spec's example and the FNS write them. Two-part
+  names use an em dash between spaces («Республика Северная Осетия — Алания», «Чувашская
+  Республика — Чувашия», «Кемеровская область — Кузбасс», «Ханты-Мансийский автономный округ —
+  Югра»). No name contains «ё».
+- **Lookup.** `regionName` looks up own keys only (`Object.hasOwn`), so `'toString'` and
+  `'__proto__'` give `undefined`; input is not trimmed or padded (`'7'`, `'077'`, `' 77'` →
+  `undefined`). `regions` is frozen. In JavaScript the integer-like keys `10`–`95` enumerate before
+  `01`–`09`; `Object.keys(regions)` is therefore not in code order.
+- **Size.** The plain object literal measures 1.17 kB min+gzip, within the 1.6 kB budget, so the
+  table is not compacted.
+
+`Needs: maintainer` — confirm the list and names against the current FNS reference before release.
+
 ## Consequences
 
 Callers who only need the code pay nothing for names. Changes to the list of subjects need a

@@ -116,6 +116,19 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 - **Mask**: the `+7 (912) 345-67-89` layout of an input field; a **partial mask** is a prefix of
   it that ends with a digit (`+7 (912) 3`).
 
+## regions
+
+- **Subject** (субъект РФ): one of the 89 federal subjects listed in Article 65 of the
+  Constitution: republics, krais, oblasts, cities of federal significance, the autonomous oblast
+  and autonomous okrugs.
+- **Subject code** (код субъекта РФ): the two digits the FNS uses for a subject, the first two
+  digits of an INN or KPP and of a tax office code (`'77'` Москва, `'90'` Запорожская область).
+  What every stage 2 function means by **region**.
+- **Service code**: a two-digit FNS code that is not a subject (`99`, interregional inspections);
+  `regionName` returns `undefined` for it.
+- **Former okrug code**: 80–82, 84, 85, 88, codes of autonomous okrugs merged into neighbouring
+  subjects in 2005–2008; they have no name in `regions`.
+
 ## shared fixtures and the Python port
 
 - **Shared fixture**: a JSON file in `fixtures/` (one per module) with reference cases that

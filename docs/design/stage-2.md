@@ -555,6 +555,9 @@ requisites and phone. ADR 0020.
 time of implementation, with official names as in Article 65 of the Constitution. `99` and other
 service codes are not regions. The table is static (changes need a release).
 **Why:** a code system the requisites already use. `Needs: maintainer` to confirm the list.
+**Amended during implementation (ADR 0020):** 01–89 and 91–95 is 94 codes for 89 subjects; the
+table holds 01–79, 83, 86, 87, 89 and 90–95 (`90` is Запорожская область in the FNS codes); the
+former okrug codes 80–82, 84, 85, 88 have no name.
 
 **61. Q:** Budget and Python.
 **A:** `./regions` ≤ 1.6 kB. Python: `russkit.regions` with `regions` (`MappingProxyType`) and

@@ -22,6 +22,10 @@ published to PyPI from `py-v<version>` tags (ADR 0016).
   writes a `datetime.date` or a `"YYYY-MM-DD"` string as in contracts («первое января две тысячи
   двадцать седьмого года», «1 января 2027 года»); only the day follows `case`.
 
+- New module `russkit.regions`: `region_name("77")` → «г. Москва»; `regions` is a read-only
+  mapping (`MappingProxyType`) from the two-digit FNS subject codes of the 89 federal subjects to
+  their official names. Re-exported from `russkit`.
+
 ## 0.1.0
 
 First real release; `0.0.1` only reserved the name on PyPI.

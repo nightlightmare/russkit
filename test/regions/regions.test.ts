@@ -28,7 +28,8 @@ describe('regions', () => {
   })
 
   it('uses two-digit codes 01–79, 83, 86, 87, 89 and 90–95', () => {
-    for (const code of Object.keys(regions)) expect(code).toMatch(/^(0[1-9]|[1-7]\d|8[3679]|9[0-5])$/)
+    for (const code of Object.keys(regions))
+      expect(code).toMatch(/^(0[1-9]|[1-7]\d|8[3679]|9[0-5])$/)
   })
 
   it('is read-only', () => {
