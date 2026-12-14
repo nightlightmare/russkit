@@ -10,10 +10,12 @@ from decimal import Decimal
 from types import MappingProxyType
 from typing import Literal
 
+from ._case import Case
 from ._number import JS_WHITESPACE, js_string
 from .plural import Forms, _form_index
 
 __all__ = [
+    "Case",
     "CurrencyCode",
     "CurrencyDef",
     "CurrencyUnit",
@@ -22,6 +24,7 @@ __all__ = [
     "amount_in_words",
     "amount_in_words_from_minor",
     "currencies",
+    "decline_number",
     "number_to_words",
 ]
 
@@ -147,6 +150,113 @@ def number_to_words(n: int | float | Decimal, *, gender: Gender = "m") -> str:
     """
     value = _to_int(n)
     return ("минус " if value < 0 else "") + _spell(abs(value), gender)
+
+
+_CASES: tuple[str, ...] = (
+    "nominative",
+    "genitive",
+    "dative",
+    "accusative",
+    "instrumental",
+    "prepositional",
+)
+# Genitive, dative, instrumental and prepositional of the words no rule derives.
+_ONE = ("одного", "одному", "одним", "одном")
+_TWO = ("двух", "двум", "двумя", "двух")
+_IRREGULAR: dict[str, tuple[str, ...]] = {
+    "один": _ONE,
+    "одно": _ONE,
+    "одна": ("одной", "одной", "одной", "одной"),
+    "два": _TWO,
+    "две": _TWO,
+    "три": ("трех", "трем", "тремя", "трех"),
+    "четыре": ("четырех", "четырем", "четырьмя", "четырех"),
+    "восемь": ("восьми", "восьми", "восемью", "восьми"),
+    "ноль": ("ноля", "нолю", "нолем", "ноле"),
+    "тысяча": ("тысячи", "тысяче", "тысячей", "тысяче"),
+}
+_COMPOUND = re.compile(r"(.+?)(десят|сот|ста|сти)")
+_HUNDREDS_OBLIQUE = ("сот", "стам", "стами", "стах")
+
+
+def _oblique(word: str, slot: int) -> str:
+    """Return the oblique form of a nominative numeral word.
+
+    `slot` is 0..3 for the genitive, dative, instrumental and prepositional.
+    """
+    if word in _IRREGULAR:
+        return _IRREGULAR[word][slot]
+    # сорок, девяносто, сто: one form -а for every oblique case.
+    if word in ("сорок", "девяносто", "сто"):
+        return word.removesuffix("о") + "а"
+    # 50–80 and 200–900: both parts decline (пятидесяти, пятьюдесятью; двухсот, двумстам).
+    compound = _COMPOUND.fullmatch(word)
+    if compound:
+        head, tail = compound[1], compound[2]
+        if tail == "десят":
+            return _oblique(head, slot) + ("десятью" if slot == 2 else "десяти")
+        return _oblique(head, slot) + _HUNDREDS_OBLIQUE[slot]
+    # 5–20 and 30: -ь → -и, -ью.
+    if word.endswith("ь"):
+        return word[:-1] + ("ью" if slot == 2 else "и")
+    # A scale noun after 2 or more (тысячи, тысяч, миллиона, миллионов): the plural of the case.
+    stem = re.sub(r"(и|а|ов)$", "", word)
+    if stem != word or stem == "тысяч":
+        return stem + ("" if stem == "тысяч" and slot == 0 else ("ов", "ам", "ами", "ах")[slot])
+    # миллион and larger after 1: the singular of the case.
+    return word + ("а", "у", "ом", "е")[slot]
+
+
+def decline_number(
+    n: int | float | Decimal,
+    case: Case,
+    /,
+    *,
+    gender: Gender = "m",
+    animate: bool = False,
+) -> str:
+    """Spell an integer in Russian words in a grammatical case.
+
+    Every word declines, as the literary norm prescribes: «двух тысяч трехсот сорока пяти». The
+    gender (default masculine) applies to the last group, as in `number_to_words`. In the
+    accusative, `animate=True` (a noun like «студент») turns один, два, три, четыре into
+    одного, двух, трех, четырех, but only when the numeral is one of them alone (or, for один,
+    ends a composite one): «двадцать два студента». «минус» does not decline; `е` is written
+    for `ё` (трех, четырех).
+
+    >>> decline_number(30, "genitive")
+    'тридцати'
+    >>> decline_number(2345, "instrumental", gender="f")
+    'двумя тысячами тремястами сорока пятью'
+    >>> decline_number(2, "accusative", animate=True)
+    'двух'
+
+    Raises:
+        ValueError: for fractions, NaN, ±infinity, |n| ≥ 10^21 and an unknown case.
+
+    """
+    if case not in _CASES:
+        raise ValueError(f"Invalid case: {case}")
+    c = _CASES.index(case)
+    value = _to_int(n)
+    words = _spell(abs(value), gender).split(" ")
+    if c == 3:
+        # The accusative is the nominative, except одна → одну, тысяча → тысячу and animacy.
+        last = len(words) - 1
+        words = [
+            "одну"
+            if word == "одна"
+            else "тысячу"
+            if word == "тысяча"
+            else _oblique(word, 0)
+            if animate and i == last and (word == "один" or 1 < abs(value) < 5)
+            else word
+            for i, word in enumerate(words)
+        ]
+    elif c:
+        slot = c - 1 - (c > 3)
+        words = [_oblique(word, slot) for word in words]
+    return ("минус " if value < 0 else "") + " ".join(words)
 
 
 @dataclass(frozen=True)
