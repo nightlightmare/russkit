@@ -1,0 +1,480 @@
+{
+  "description": "Reference cases for decimalToWords and percentToWords in russkit/words, shared by the TypeScript and Python test suites. Format: fixtures/README.md; design: docs/design/stage-2.md §E, ADR 0022.",
+  "cases": [
+    {
+      "call": "percentToWords",
+      "args": ["12.5"],
+      "returns": "двенадцать целых пять десятых процента"
+    },
+    {
+      "call": "percentToWords",
+      "args": [22],
+      "returns": "двадцать два процента"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["0.25"],
+      "returns": "ноль целых двадцать пять сотых"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["1.1"],
+      "returns": "одна целая одна десятая"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["2.02"],
+      "returns": "две целых две сотых"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["3.003"],
+      "returns": "три целых три тысячных"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["4.0021"],
+      "returns": "четыре целых двадцать одна десятитысячная"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["5.00005"],
+      "returns": "пять целых пять стотысячных"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["0.000001"],
+      "returns": "ноль целых одна миллионная"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["21.123456"],
+      "returns": "двадцать одна целая сто двадцать три тысячи четыреста пятьдесят шесть миллионных"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["11.11"],
+      "returns": "одиннадцать целых одиннадцать сотых"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["101.999999"],
+      "returns": "сто одна целая девятьсот девяносто девять тысяч девятьсот девяносто девять миллионных"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [0.5],
+      "returns": "ноль целых пять десятых"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [1e-6],
+      "returns": "ноль целых одна миллионная"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["5.50"],
+      "returns": "пять целых пятьдесят сотых"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["5.0"],
+      "returns": "пять целых ноль десятых"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["5.000000"],
+      "returns": "пять целых ноль миллионных"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [5.5],
+      "returns": "пять целых пять десятых"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["0.1"],
+      "returns": "ноль целых одна десятая"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["0"],
+      "returns": "ноль"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [0],
+      "returns": "ноль"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["1 234,5"],
+      "returns": "одна тысяча двести тридцать четыре целых пять десятых"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["+3,14"],
+      "returns": "три целых четырнадцать сотых"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["-3.14"],
+      "returns": "минус три целых четырнадцать сотых"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["−2.5"],
+      "returns": "минус две целых пять десятых"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [-0.5],
+      "returns": "минус ноль целых пять десятых"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [-7],
+      "returns": "минус семь"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["-0"],
+      "returns": "ноль"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["-0.00"],
+      "returns": "ноль целых ноль сотых"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [1],
+      "returns": "один"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [2],
+      "returns": "два"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [
+        {
+          "$int": "2"
+        }
+      ],
+      "returns": "два"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["1"],
+      "returns": "один"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [1],
+      "opts": {
+        "unit": {
+          "forms": ["тонна", "тонны", "тонн"],
+          "gender": "f"
+        }
+      },
+      "returns": "одна тонна"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [2],
+      "opts": {
+        "unit": {
+          "forms": ["тонна", "тонны", "тонн"],
+          "gender": "f"
+        }
+      },
+      "returns": "две тонны"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [5],
+      "opts": {
+        "unit": {
+          "forms": ["тонна", "тонны", "тонн"],
+          "gender": "f"
+        }
+      },
+      "returns": "пять тонн"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [21],
+      "opts": {
+        "unit": {
+          "forms": ["метр", "метра", "метров"],
+          "gender": "m"
+        }
+      },
+      "returns": "двадцать один метр"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [2],
+      "opts": {
+        "unit": {
+          "forms": ["метр", "метра", "метров"],
+          "gender": "m"
+        }
+      },
+      "returns": "два метра"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [1],
+      "opts": {
+        "unit": {
+          "forms": ["место", "места", "мест"],
+          "gender": "n"
+        }
+      },
+      "returns": "одно место"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [2],
+      "opts": {
+        "unit": {
+          "forms": ["место", "места", "мест"],
+          "gender": "n"
+        }
+      },
+      "returns": "два места"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [11],
+      "opts": {
+        "unit": {
+          "forms": ["место", "места", "мест"],
+          "gender": "n"
+        }
+      },
+      "returns": "одиннадцать мест"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [
+        {
+          "$int": "999999999999999999999"
+        }
+      ],
+      "returns": "девятьсот девяносто девять квинтиллионов девятьсот девяносто девять квадриллионов девятьсот девяносто девять триллионов девятьсот девяносто девять миллиардов девятьсот девяносто девять миллионов девятьсот девяносто девять тысяч девятьсот девяносто девять"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["1.5"],
+      "opts": {
+        "unit": {
+          "forms": ["тонна", "тонны", "тонн"],
+          "gender": "f"
+        }
+      },
+      "returns": "одна целая пять десятых тонны"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["2.5"],
+      "opts": {
+        "unit": {
+          "forms": ["метр", "метра", "метров"],
+          "gender": "m"
+        }
+      },
+      "returns": "две целых пять десятых метра"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["0.1"],
+      "opts": {
+        "unit": {
+          "forms": ["место", "места", "мест"],
+          "gender": "n"
+        }
+      },
+      "returns": "ноль целых одна десятая места"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["1.0"],
+      "opts": {
+        "unit": {
+          "forms": ["метр", "метра", "метров"],
+          "gender": "m"
+        }
+      },
+      "returns": "одна целая ноль десятых метра"
+    },
+    {
+      "call": "percentToWords",
+      "args": [1],
+      "returns": "один процент"
+    },
+    {
+      "call": "percentToWords",
+      "args": [0],
+      "returns": "ноль процентов"
+    },
+    {
+      "call": "percentToWords",
+      "args": [11],
+      "returns": "одиннадцать процентов"
+    },
+    {
+      "call": "percentToWords",
+      "args": [100],
+      "returns": "сто процентов"
+    },
+    {
+      "call": "percentToWords",
+      "args": ["0.01"],
+      "returns": "ноль целых одна сотая процента"
+    },
+    {
+      "call": "percentToWords",
+      "args": ["7.25"],
+      "returns": "семь целых двадцать пять сотых процента"
+    },
+    {
+      "call": "percentToWords",
+      "args": [-1.5],
+      "returns": "минус одна целая пять десятых процента"
+    },
+    {
+      "call": "percentToWords",
+      "args": [
+        {
+          "$int": "3"
+        }
+      ],
+      "returns": "три процента"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["0.0000001"],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["1.1234567"],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [1e-7],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [1e21],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["1e5"],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["1E-3"],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [
+        {
+          "$num": "NaN"
+        }
+      ],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [
+        {
+          "$num": "Infinity"
+        }
+      ],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [
+        {
+          "$num": "-Infinity"
+        }
+      ],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["1000000000000000000000"],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["-1000000000000000000000.5"],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [
+        {
+          "$int": "1000000000000000000000"
+        }
+      ],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [""],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["abc"],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["1."],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": [".5"],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["1.2.3"],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["1,2,3"],
+      "throws": "RangeError"
+    },
+    {
+      "call": "decimalToWords",
+      "args": ["--1"],
+      "throws": "RangeError"
+    },
+    {
+      "call": "percentToWords",
+      "args": ["1.1234567"],
+      "throws": "RangeError"
+    },
+    {
+      "call": "percentToWords",
+      "args": ["x"],
+      "throws": "RangeError"
+    }
+  ]
+}

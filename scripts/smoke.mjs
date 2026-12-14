@@ -36,6 +36,12 @@ const words = (m) => {
   )
   assert.equal(m.amountInWords(100n), 'Сто рублей 00 копеек')
   assert.equal(m.currencies.EUR.major.gender, 'n')
+  assert.equal(m.percentToWords('12.5'), 'двенадцать целых пять десятых процента')
+  assert.equal(m.percentToWords(22n), 'двадцать два процента')
+  assert.equal(
+    m.decimalToWords('5,50', { unit: { forms: ['тонна', 'тонны', 'тонн'], gender: 'f' } }),
+    'пять целых пятьдесят сотых тонны',
+  )
 }
 const phone = (m) => {
   assert.equal(m.parsePhone('8 (912) 345-67-89')?.e164, '+79123456789')

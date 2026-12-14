@@ -6,6 +6,7 @@ import { spell } from './spell'
 
 export type { Gender } from './dictionary'
 export { type CurrencyCode, type CurrencyDef, currencies } from './currencies'
+export { decimalToWords, percentToWords } from './decimals'
 
 /** Options of {@link amountInWords}. */
 export interface AmountOptions {
