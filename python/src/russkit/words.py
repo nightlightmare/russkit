@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import contextlib
 import math
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal
 from types import MappingProxyType
 from typing import Literal
@@ -26,6 +28,7 @@ __all__ = [
     "amount_in_words_from_minor",
     "amount_with_vat",
     "currencies",
+    "date_to_words",
     "decimal_to_words",
     "decline_number",
     "number_to_words",
@@ -566,6 +569,73 @@ def amount_in_words_from_minor(
 # Denominator stems for 1–6 fraction digits; with целая they take the feminine (-ая, -ых, -ых).
 _STEMS = ("цел", "десят", "сот", "тысячн", "десятитысячн", "стотысячн", "миллионн")
 _PERCENT = CurrencyUnit(("процент", "процента", "процентов"), "m")
+
+
+_MONTHS = (
+    "января",
+    "февраля",
+    "марта",
+    "апреля",
+    "мая",
+    "июня",
+    "июля",
+    "августа",
+    "сентября",
+    "октября",
+    "ноября",
+    "декабря",
+)
+_ISO_DATE = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})")
+
+
+def _parse_date(text: str) -> date:
+    """Parse an exact `YYYY-MM-DD` string; `ValueError` for anything else."""
+    match = _ISO_DATE.fullmatch(text)
+    if match:
+        with contextlib.suppress(ValueError):
+            return date(*map(int, match.groups()))
+    raise ValueError(f"Invalid date: {text}")
+
+
+def date_to_words(
+    value: date | str,
+    /,
+    *,
+    day: Literal["words", "digits"] = "words",
+    year: Literal["words", "digits"] = "words",
+    case: Case = "nominative",
+) -> str:
+    """Write a calendar date in Russian words, as in contracts and powers of attorney.
+
+    The day is a neuter ordinal in `case`, the month is genitive and the year is a genitive
+    ordinal with «года»; `day="digits"` and `year="digits"` keep the numbers. Never capitalized.
+    A string must be exactly `YYYY-MM-DD`; a `datetime` is read through its date part.
+
+    >>> date_to_words("2027-01-01")
+    'первое января две тысячи двадцать седьмого года'
+    >>> date_to_words("2027-01-01", case="genitive", year="digits")
+    'первого января 2027 года'
+
+    Raises:
+        ValueError: for an impossible date (`"2027-02-30"`), the year 0000, any other string
+            format and an unknown case.
+        TypeError: for anything but a `str` or a `datetime.date`.
+
+    """
+    if isinstance(value, str):
+        value = _parse_date(value)
+    elif not isinstance(value, date):
+        raise TypeError(f"Invalid date type: {type(value).__name__}")
+    # Spelled even for digits, so that an unknown case always raises.
+    words = ordinal_to_words(value.day, gender="n", case=case)
+    return " ".join(
+        (
+            str(value.day) if day == "digits" else words,
+            _MONTHS[value.month - 1],
+            str(value.year) if year == "digits" else ordinal_to_words(value.year, case="genitive"),
+            "года",
+        )
+    )
 
 
 def _feminine(n: int, stem: str) -> str:

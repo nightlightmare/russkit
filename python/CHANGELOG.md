@@ -18,6 +18,9 @@ published to PyPI from `py-v<version>` tags (ADR 0016).
   line «…, в том числе НДС 22 % — …»: `rate` is required (`int`, `Decimal`, `str`, `float` or
   `None` for «без НДС»), VAT included or added, exact half-up rounding to the kopeck. New
   `VatMode` literal type.
+- `russkit.words`: `date_to_words(value, /, *, day="words", year="words", case="nominative")`
+  writes a `datetime.date` or a `"YYYY-MM-DD"` string as in contracts («первое января две тысячи
+  двадцать седьмого года», «1 января 2027 года»); only the day follows `case`.
 
 ## 0.1.0
 

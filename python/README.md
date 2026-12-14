@@ -217,6 +217,32 @@ pip install russkit
 - НДС считается точно, в копейках, и округляется до копейки: 5 и больше — вверх (от нуля). Отрицательная сумма даёт отрицательный НДС.
 - Обе суммы пишутся с одними и теми же аргументами `amount_in_words`; заглавной становится только первая буква всей строки. Ставка пишется с десятичной запятой и без лишних нулей (`"7.50"` → «7,5 %»).
 
+### Даты прописью
+
+```pycon
+>>> from datetime import date, datetime
+>>> from russkit.words import date_to_words
+>>> date_to_words("2027-01-01")
+'первое января две тысячи двадцать седьмого года'
+>>> date_to_words("2027-01-01", year="digits")
+'первое января 2027 года'
+>>> date_to_words("2027-01-01", day="digits", year="digits")
+'1 января 2027 года'
+>>> date_to_words(date(2027, 1, 1), case="genitive")
+'первого января две тысячи двадцать седьмого года'
+>>> date_to_words("2027-03-08", case="dative", year="digits")  # к восьмому марта
+'восьмому марта 2027 года'
+>>> date_to_words(datetime(2000, 2, 29, 23, 59))
+'двадцать девятое февраля двухтысячного года'
+
+```
+
+`date_to_words(value, /, *, day="words", year="words", case="nominative")` пишет дату так, как её пишут в договорах и доверенностях. `day="digits"` и `year="digits"` оставляют цифры.
+
+- По падежам (`case`, тип `Case`) склоняется только число месяца: «к первому января». Месяц всегда в родительном падеже, год — порядковое числительное в родительном падеже со словом «года». Первая буква не делается заглавной.
+- Принимается `datetime.date` или строка ровно `"YYYY-MM-DD"`. У `datetime` берётся его дата как есть, без перевода в другой часовой пояс.
+- Несуществующая дата (`"2027-02-30"`, 29 февраля не високосного года), год `0000`, другой формат строки и неизвестный падеж дают `ValueError`, другие типы — `TypeError`. Високосные годы — по григорианскому календарю, как в `datetime`.
+
 ## Проверка реквизитов
 
 ```pycon
@@ -284,8 +310,4 @@ MIT © nightlightmare
 
 ### English
 
-Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; numerals in all six grammatical cases with `decline_number(2345, "genitive")` → «двух тысяч трехсот сорока пяти»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`). Pure Python 3.11+, zero dependencies, typed.
-
-Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; decimal fractions and percents as written: `percent_to_words("12.5")` → «двенадцать целых пять десятых процента»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`). Pure Python 3.11+, zero dependencies, typed.
-Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; numerals in all six grammatical cases with `decline_number(2345, "genitive")` → «двух тысяч трехсот сорока пяти», ordinals with `ordinal_to_words(2027, case="genitive")` → «две тысячи двадцать седьмого»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`). Pure Python 3.11+, zero dependencies, typed.
-Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; numerals in all six grammatical cases with `decline_number(2345, "genitive")` → «двух тысяч трехсот сорока пяти»; the invoice line with VAT, `amount_with_vat("12200", rate=22)`, with a required rate, VAT included or added, exact half-up rounding to the kopeck), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`). Pure Python 3.11+, zero dependencies, typed.
+Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; numerals in all six grammatical cases with `decline_number(2345, "genitive")` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percent_to_words("12.5")` → «двенадцать целых пять десятых процента»; ordinals with `ordinal_to_words(2027, case="genitive")` → «две тысячи двадцать седьмого»; the invoice line with VAT, `amount_with_vat("12200", rate=22)`, with a required rate, VAT included or added and exact half-up rounding to the kopeck; dates for contracts with `date_to_words("2027-01-01")` → «первое января две тысячи двадцать седьмого года»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`). Pure Python 3.11+, zero dependencies, typed.

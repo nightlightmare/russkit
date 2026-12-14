@@ -271,7 +271,8 @@ calendar.
 **Why:** words output; abbreviations belong to typographic formatting (stage 3 `text`).
 
 **24. Q:** Budget.
-**A:** `./words dateToWords` ≤ 1.7 kB (ordinals plus 12 month names).
+**A:** `./words dateToWords` ≤ 1.7 kB (ordinals plus 12 month names). Raised to 1.75 kB during
+implementation (measured 1.74 kB; ADR 0002 amendment).
 **Why:** P2.
 
 ## E. Words: decimal fractions and percents

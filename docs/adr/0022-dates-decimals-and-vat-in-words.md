@@ -65,6 +65,27 @@ Details the decision above leaves open:
   `amountWithVat` calls it on minor units (`fromMinor`) for both amounts and lower-cases the
   VAT through `capitalize: false`. The frozen typical import stays at its pre-VAT size (1447 B).
 
+## Amendment (2026-12-14, implementation of `dateToWords`)
+
+Details the design left open, decided while implementing:
+
+- An unknown `case` throws even with `day: 'digits'`, where the case has no visible effect, so a
+  typo is never silent. `day` and `year` are not validated: any value but `'digits'` means words,
+  like `minor` of the amount functions.
+- Errors read `Invalid date: <input>`. A non-string non-`Date` argument is a type error, not a
+  `RangeError` (TypeScript reports it; JavaScript throws `TypeError` from the missing getters;
+  Python raises `TypeError`, as `ordinal_to_words("5")` does).
+- Years 1001–1999 keep the library's «одна тысяча» (ADR 0007): «одна тысяча девятьсот девяносто
+  девятого года», the form of notarial texts. `day: 'digits'` and `year: 'digits'` write plain
+  numbers without padding: «1 января 1 года».
+- The day count of a month is checked with a `Date.UTC` round trip (a day past the month's end
+  rolls over to another day number), which is the smallest code; `Date.UTC` maps the years 0–99
+  to 1900–1999, which have the same leap years for 1–99. No time zone is involved.
+- Python accepts `datetime.date` and `str`; a `datetime` is a `date`, so its own date part is
+  used as is, without a time-zone conversion. Python only checks the `str` format; `date` objects
+  cannot hold an impossible date or a year outside 1–9999.
+- The budget `./words dateToWords` is 1.75 kB instead of 1.7 kB (ADR 0002 amendment).
+
 ## Consequences
 
 Old installs never print a stale default VAT rate. A rate such as 22/122 is not accepted as a
@@ -78,3 +99,6 @@ measures 3.17 kB, so its limit is set to the spec's stage-2 ceiling of 3.2 kB, a
 to the sum of the full-subpath limits: 650 B + 3.2 kB + 1.2 kB + 1 kB = 6.05 kB. `dateToWords`
 (#19) does not fit under the ceiling without savings elsewhere in `words`: its PR must either
 compact shared code or revisit the ceiling in an ADR.
+
+With `dateToWords` merged the entry measures 3.44 kB; the ceiling is raised to 3.5 kB and the
+root limit to 6.35 kB (ADR 0002 amendment, `./words` ceiling).

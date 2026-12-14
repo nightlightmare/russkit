@@ -203,6 +203,27 @@ amountWithVat('100', { rate: null }) // 'Сто рублей 00 копеек, б
 - НДС считается точно, в копейках, без плавающей точки, и округляется до копейки: 5 и больше — вверх (от нуля). Отрицательная сумма даёт отрицательный НДС.
 - Обе суммы пишутся с одними и теми же опциями `amountInWords` (`currency`, `minor`, `zeroMinor`); заглавной становится только первая буква всей строки. Ставка пишется с десятичной запятой и без лишних нулей (`'7.50'` → «7,5 %»), между числом и «%» стоит неразрывный пробел.
 
+### Даты прописью
+
+```ts
+import { dateToWords } from 'russkit/words'
+
+dateToWords('2027-01-01') // 'первое января две тысячи двадцать седьмого года'
+dateToWords('2027-01-01', { year: 'digits' }) // 'первое января 2027 года'
+dateToWords('2027-01-01', { day: 'digits', year: 'digits' }) // '1 января 2027 года'
+dateToWords('2027-01-01', { case: 'genitive' }) // 'первого января две тысячи двадцать седьмого года'
+dateToWords('2027-03-08', { case: 'dative', year: 'digits' }) // 'восьмому марта 2027 года' (к восьмому марта)
+dateToWords('2000-02-29') // 'двадцать девятое февраля двухтысячного года'
+dateToWords(new Date(2027, 0, 1)) // 'первое января две тысячи двадцать седьмого года'
+```
+
+`dateToWords(date, { day?, year?, case? })` пишет дату так, как её пишут в договорах и доверенностях. День и год по умолчанию прописью (`'words'`), `'digits'` оставляет цифры («1 января 2027 года»).
+
+- По падежам (`case`, тип `Case`) склоняется только число месяца: «к первому января». Месяц всегда в родительном падеже, год — порядковое числительное в родительном падеже со словом «года» (не «г.»). Первая буква не делается заглавной: дата обычно стоит в середине предложения.
+- Строка — ровно `'YYYY-MM-DD'`, без времени и часового пояса: это календарная дата. `Date` читается в местном времени (`getFullYear`, `getMonth`, `getDate`), то есть как дату видит пользователь.
+- **SSR:** на сервере местное время — часовой пояс сервера, и `new Date('2027-01-01T00:00:00+03:00')` в UTC превратится в 31 декабря. Передавайте на сервере строку `'YYYY-MM-DD'`.
+- Несуществующая дата (`'2027-02-30'`, 29 февраля не високосного года), год вне 1–9999, недействительный `Date`, другой формат строки и неизвестный падеж дают `RangeError`. Високосные годы — по григорианскому календарю, в том числе до 1582 года.
+
 ## Проверка реквизитов
 
 ```ts
@@ -290,4 +311,4 @@ MIT © nightlightmare
 
 ### English
 
-Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings, or as minor units to `amountInWordsFromMinor`, to avoid float errors; a `bigint` given to `amountInWords` counts rubles; numerals in all six grammatical cases with `declineNumber(2345, 'genitive')` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percentToWords('12.5')` → «двенадцать целых пять десятых процента, ordinals with `ordinalToWords(2027, { case: 'genitive' })` → «две тысячи двадцать седьмого»the invoice line with VAT, `amountWithVat('12200', { rate: 22 })` → «…, в том числе НДС 22 % — две тысячи двести рублей 00 копеек», with a required rate, VAT included or added, exact half-up rounding to the kopeck), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts (`russkit/requisites`; validators return error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit/phone`: `parsePhone('8 (912) 345-67-89')?.e164` → `'+79123456789'`, `formatPhone(input, 'e164' | 'national' | 'international' | 'mask')`, `isValidPhone(input, { country, type })`, and `formatAsYouType(partial)` for input masks; country and line type come from a compact prefix table, without operator data). TypeScript, zero dependencies, ESM and CommonJS. A Python port with the same behaviour lives in [`python/`](./python/README.md) (`pip install russkit`).
+Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings, or as minor units to `amountInWordsFromMinor`, to avoid float errors; a `bigint` given to `amountInWords` counts rubles; numerals in all six grammatical cases with `declineNumber(2345, 'genitive')` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percentToWords('12.5')` → «двенадцать целых пять десятых процента»; ordinals with `ordinalToWords(2027, { case: 'genitive' })` → «две тысячи двадцать седьмого»; the invoice line with VAT, `amountWithVat('12200', { rate: 22 })` → «…, в том числе НДС 22 % — две тысячи двести рублей 00 копеек», with a required rate, VAT included or added and exact half-up rounding to the kopeck; dates for contracts with `dateToWords('2027-01-01')` → «первое января две тысячи двадцать седьмого года», pass `'YYYY-MM-DD'` strings on servers since a `Date` is read in local time), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts (`russkit/requisites`; validators return error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit/phone`: `parsePhone('8 (912) 345-67-89')?.e164` → `'+79123456789'`, `formatPhone(input, 'e164' | 'national' | 'international' | 'mask')`, `isValidPhone(input, { country, type })`, and `formatAsYouType(partial)` for input masks; country and line type come from a compact prefix table, without operator data). TypeScript, zero dependencies, ESM and CommonJS. A Python port with the same behaviour lives in [`python/`](./python/README.md) (`pip install russkit`).
