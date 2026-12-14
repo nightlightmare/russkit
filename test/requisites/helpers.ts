@@ -1,6 +1,7 @@
 // Independent reference implementations used by the tests to build valid values.
 // They deliberately do not import anything from src; the weights come from the shared fixture.
 import requisites from '../../fixtures/requisites.json' with { type: 'json' }
+import classifiers from '../../fixtures/requisites-classifiers.json' with { type: 'json' }
 
 export const INN_WEIGHTS: readonly number[] = requisites.weights.inn
 const ACCOUNT_WEIGHTS: readonly number[] = requisites.weights.account
@@ -54,3 +55,22 @@ export function mutations(v: string): string[] {
 export function toFullWidth(s: string): string {
   return s.replace(/\d/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0xfee0))
 }
+
+const OKPO = classifiers.weights
+
+/** First-pass (`start = 1`) or second-pass (`start = 3`) OKPO remainder over `digits`. */
+export function okpoRemainder(digits: string, start: number): number {
+  let s = 0
+  for (let i = 0; i < digits.length; i++) {
+    s += Number(digits[i]) * (((start - 1 + i) % OKPO.cycle) + 1)
+  }
+  return s % OKPO.modulus
+}
+
+/** The OKPO check digit of the digits before it (Rosstat method). */
+export function okpoCheckDigit(digits: string): number {
+  const r = okpoRemainder(digits, OKPO.first)
+  return (r === 10 ? okpoRemainder(digits, OKPO.second) : r) % 10
+}
+
+export const makeOkpo = (base: string): string => base + okpoCheckDigit(base)

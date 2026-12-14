@@ -1,0 +1,306 @@
+{
+  "description": "Reference cases for validateOkpo, validateOkato and validateOktmo (russkit/requisites), shared by the TypeScript and Python test suites. Format: fixtures/README.md (ADR 0014); one file per feature (ADR 0017); rules: ADR 0019.",
+  "references": {
+    "description": "Valid OKPO values with a check digit. Each suite derives from them: every single-digit mutation gives `checksum`, except the typos listed in `collisions`; separators, NBSP and full-width digits normalize to the value. `47296611` is the Rosstat reference (sum 133, remainder 1); `00032537` and `00040778` are checksum-consistent values of the form found on company cards (to be confirmed against open sources by the maintainer).",
+    "values": ["47296611", "00032537", "00040778"]
+  },
+  "weights": {
+    "description": "OKPO check digit (Rosstat method) for the test-side generators: over the digits before the check digit, weights `first` (1, 2, 3…) cycling through 1–10, sum mod 11; on remainder 10, weights `second` (3, 4, 5…) cycling through 1–10, mod 11 again; still 10 → 0.",
+    "first": 1,
+    "second": 3,
+    "cycle": 10,
+    "modulus": 11
+  },
+  "collisions": {
+    "description": "Known OKPO collisions: a single-digit typo the check digit cannot detect, because the original or the typo has first-pass remainder 10 and the second pass (or the 10 → 0 rule) gives the same digit. Both values are valid.",
+    "values": [
+      {
+        "note": "reference: the typo has remainder 10 → second pass 1",
+        "original": "47296611",
+        "typo": "46296611"
+      },
+      {
+        "note": "reference: the typo has remainder 10 → second pass 7",
+        "original": "00032537",
+        "typo": "00032557"
+      },
+      {
+        "note": "8 digits, second pass: remainder 10 → second pass 1; the typo has remainder 1",
+        "original": "52601811",
+        "typo": "72601811"
+      },
+      {
+        "note": "8 digits, remainder 10 → second pass 10 → 0; the typo has remainder 0",
+        "original": "46288970",
+        "typo": "56288970"
+      },
+      {
+        "note": "10 digits, second pass: the typo has remainder 10 → second pass 1; the original has remainder 1",
+        "original": "4126493549",
+        "typo": "4126293549"
+      },
+      {
+        "note": "10 digits, remainder 10 → second pass 10 → 0; the typo has remainder 0",
+        "original": "5123054740",
+        "typo": "6123054740"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "call": "validateOkpo",
+      "args": ["47296611"],
+      "returns": { "valid": true, "normalized": "47296611" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["47296612"],
+      "returns": { "valid": false, "error": "checksum" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["1234567890"],
+      "returns": { "valid": true, "normalized": "1234567890" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["1234567891"],
+      "returns": { "valid": false, "error": "checksum" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["12345678"],
+      "returns": { "valid": true, "normalized": "12345678" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["1984634645"],
+      "returns": { "valid": true, "normalized": "1984634645" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["1984634641"],
+      "returns": { "valid": false, "error": "checksum" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["46288970"],
+      "returns": { "valid": true, "normalized": "46288970" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["46288979"],
+      "returns": { "valid": false, "error": "checksum" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["12345678901234"],
+      "returns": { "valid": true, "normalized": "12345678901234" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["00000000000000"],
+      "returns": { "valid": true, "normalized": "00000000000000" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["4729 6611"],
+      "returns": { "valid": true, "normalized": "47296611" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["47-296-611"],
+      "returns": { "valid": true, "normalized": "47296611" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["4729 6611"],
+      "returns": { "valid": true, "normalized": "47296611" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["4729—6611"],
+      "returns": { "valid": true, "normalized": "47296611" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["４７２９６６１１"],
+      "returns": { "valid": true, "normalized": "47296611" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["\t47296611\n"],
+      "returns": { "valid": true, "normalized": "47296611" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": [""],
+      "returns": { "valid": false, "error": "empty" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": [" - "],
+      "returns": { "valid": false, "error": "empty" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["4729661O"],
+      "returns": { "valid": false, "error": "not_digits" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["4729661"],
+      "returns": { "valid": false, "error": "wrong_length" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["472966111"],
+      "returns": { "valid": false, "error": "wrong_length" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["47296611123"],
+      "returns": { "valid": false, "error": "wrong_length" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["123456789012345"],
+      "returns": { "valid": false, "error": "wrong_length" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["1234567x"],
+      "returns": { "valid": false, "error": "not_digits" }
+    },
+    {
+      "call": "validateOkpo",
+      "args": ["1234567x9"],
+      "returns": { "valid": false, "error": "not_digits" }
+    },
+    {
+      "call": "validateOkato",
+      "args": ["45"],
+      "returns": { "valid": true, "normalized": "45" }
+    },
+    {
+      "call": "validateOkato",
+      "args": ["45286"],
+      "returns": { "valid": true, "normalized": "45286" }
+    },
+    {
+      "call": "validateOkato",
+      "args": ["45286560"],
+      "returns": { "valid": true, "normalized": "45286560" }
+    },
+    {
+      "call": "validateOkato",
+      "args": ["45 286 560 000"],
+      "returns": { "valid": true, "normalized": "45286560000" }
+    },
+    {
+      "call": "validateOkato",
+      "args": ["４５ ２８６"],
+      "returns": { "valid": true, "normalized": "45286" }
+    },
+    {
+      "call": "validateOkato",
+      "args": ["45-286-560"],
+      "returns": { "valid": true, "normalized": "45286560" }
+    },
+    {
+      "call": "validateOkato",
+      "args": [""],
+      "returns": { "valid": false, "error": "empty" }
+    },
+    {
+      "call": "validateOkato",
+      "args": ["4"],
+      "returns": { "valid": false, "error": "wrong_length" }
+    },
+    {
+      "call": "validateOkato",
+      "args": ["452"],
+      "returns": { "valid": false, "error": "wrong_length" }
+    },
+    {
+      "call": "validateOkato",
+      "args": ["4528656"],
+      "returns": { "valid": false, "error": "wrong_length" }
+    },
+    {
+      "call": "validateOkato",
+      "args": ["4528656000"],
+      "returns": { "valid": false, "error": "wrong_length" }
+    },
+    {
+      "call": "validateOkato",
+      "args": ["452865600001"],
+      "returns": { "valid": false, "error": "wrong_length" }
+    },
+    {
+      "call": "validateOkato",
+      "args": ["45a"],
+      "returns": { "valid": false, "error": "not_digits" }
+    },
+    {
+      "call": "validateOktmo",
+      "args": ["45382000"],
+      "returns": { "valid": true, "normalized": "45382000" }
+    },
+    {
+      "call": "validateOktmo",
+      "args": ["45382000001"],
+      "returns": { "valid": true, "normalized": "45382000001" }
+    },
+    {
+      "call": "validateOktmo",
+      "args": ["45 382 000"],
+      "returns": { "valid": true, "normalized": "45382000" }
+    },
+    {
+      "call": "validateOktmo",
+      "args": ["45 382–000‑001"],
+      "returns": { "valid": true, "normalized": "45382000001" }
+    },
+    {
+      "call": "validateOktmo",
+      "args": ["４５３８２０００"],
+      "returns": { "valid": true, "normalized": "45382000" }
+    },
+    {
+      "call": "validateOktmo",
+      "args": ["  "],
+      "returns": { "valid": false, "error": "empty" }
+    },
+    {
+      "call": "validateOktmo",
+      "args": ["45"],
+      "returns": { "valid": false, "error": "wrong_length" }
+    },
+    {
+      "call": "validateOktmo",
+      "args": ["45286"],
+      "returns": { "valid": false, "error": "wrong_length" }
+    },
+    {
+      "call": "validateOktmo",
+      "args": ["453820001"],
+      "returns": { "valid": false, "error": "wrong_length" }
+    },
+    {
+      "call": "validateOktmo",
+      "args": ["453820000012"],
+      "returns": { "valid": false, "error": "wrong_length" }
+    },
+    {
+      "call": "validateOktmo",
+      "args": ["4538200O"],
+      "returns": { "valid": false, "error": "not_digits" }
+    },
+    {
+      "call": "validateOktmo",
+      "args": ["45.382.000"],
+      "returns": { "valid": false, "error": "not_digits" }
+    }
+  ]
+}
