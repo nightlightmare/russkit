@@ -15,7 +15,7 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 ## requisites
 
 - **Requisites** (реквизиты): the identifiers of a company or person used in contracts and
-  payments: INN, KPP, OGRN, OGRNIP, SNILS, BIK, bank accounts.
+  payments: INN, KPP, OGRN, OGRNIP, SNILS, BIK, bank accounts, OKPO, OKATO, OKTMO.
 - **INN** (ИНН): taxpayer number. 10 digits for a legal entity (`kind: 'legal'`), 12 for an
   individual or sole proprietor (`kind: 'individual'`).
 - **KPP** (КПП): tax registration reason code of a legal entity, 9 characters; no control number.
@@ -28,10 +28,21 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
   3 digits of the BIK (`validateAccount`).
 - **Correspondent account** (корреспондентский счёт, корр. счёт): the bank's 20-digit account at
   the Bank of Russia; checked with `0` + digits 5–6 of the BIK (`validateCorrAccount`).
+- **OKPO** (ОКПО): Rosstat's code of an organization: 8 digits for a legal entity, 10 for a sole
+  proprietor, 14 for a separate subdivision. The last digit of 8- and 10-digit codes is a check
+  digit (Rosstat method); 14-digit codes are checked by format only.
+- **Rosstat method** (методика Росстата): the OKPO check digit. Weights 1, 2, 3… cycling through
+  1–10, sum mod 11; on remainder 10 a **second pass** with weights 3, 4, 5…, mod 11 again; still
+  10 → 0.
+- **OKATO** (ОКАТО): classifier code of an administrative-territorial unit, 2, 5, 8 or 11 digits.
+- **OKTMO** (ОКТМО): classifier code of a municipal territory, 8 or 11 digits; used in tax
+  payment orders. OKATO and OKTMO control numbers are published in a separate column and are not
+  written as part of the code, so both are checked by format only.
 - **Control number / checksum** (контрольное число): digits computed from the rest of the value;
   a mismatch is the `checksum` error.
 - **Known collision**: a single-digit typo that the checksum cannot detect because two remainders
-  map to the same control digit (mod 11 → 10 → 0, mod 13 → 10..12 → 0..2, SNILS 100/101 → 00).
+  map to the same control digit (mod 11 → 10 → 0, mod 13 → 10..12 → 0..2, SNILS 100/101 → 00,
+  OKPO remainder 10 → second pass).
 - **Normalized value**: the input with whitespace and dashes removed and full-width digits mapped
   to ASCII; what a validator returns as `normalized` and what should be stored.
 - **Error code**: the machine-readable reason a validator returns (`empty`, `not_digits`,

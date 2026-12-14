@@ -42,6 +42,23 @@ than no check.
   `checksum` or `wrong_format`, so `RequisitesError` and `messages` are unchanged. Normalization
   and error precedence follow ADR 0004; letter-bearing values are also upper-cased.
 
+## Amendment (2026-12-14, OKPO, OKATO and OKTMO implemented)
+
+- "Cycling 1–10" applies to both passes: after weight 10 comes 1. For a 10-digit OKPO the second
+  pass uses 3, 4, …, 10, 1 over the nine leading digits (fixture value `1984634645`); weight 11
+  would give a different digit.
+- The Rosstat method is a private helper `rosstatKey` in `src/requisites/checksum.ts` (Python:
+  `_rosstat_key`), so a confirmed 14-digit rule can reuse it.
+- Collisions: a single-digit typo goes undetected only when the original or the typo has
+  first-pass remainder 10, so that the second pass (or the 10 → 0 rule) yields the same digit.
+  `fixtures/requisites-classifiers.json` lists such pairs, including one for the reference
+  `47296611` (`46296611`), and the suites check this condition for generated values.
+- Python names the error type of the format-only validators `FormatError` (`Literal["empty",
+  "not_digits", "wrong_length"]`), like `KppError` and `BikError`; TypeScript spells the union
+  inline, as the spec does.
+- Real OKPO samples (8, 10 and 14 digits) from open sources are still to be added to the fixture
+  by the maintainer; the 14-digit ones decide whether a check rule can be added.
+
 ## Consequences
 
 A 14-digit OKPO with a typo is accepted; when real samples confirm a rule, adding the check is a

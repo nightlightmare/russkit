@@ -45,3 +45,13 @@ export function validateDigits<E extends string = never>(
   const r = check(d)
   return r === true ? { valid: true, normalized: d } : fail(r || 'checksum')
 }
+
+/**
+ * Rosstat check digit (OKPO method) of the digits `d` before it: weights 1, 2, 3… cycling
+ * through 1–10, sum mod 11; on remainder 10, weights 3, 4, 5… (cycling, `s = 2`) and mod 11
+ * again; still 10 → 0.
+ */
+export function rosstatKey(d: string, s = 0): number {
+  const r = [...d].reduce((a, c, i) => a + +c * (((s + i) % 10) + 1), 0) % 11
+  return r < 10 ? r : s ? 0 : rosstatKey(d, 2)
+}

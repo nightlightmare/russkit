@@ -45,6 +45,13 @@ tried, so the ceiling is raised to **3.5 kB** (spec §5 updated) instead of cutt
 root entry follows the sum rule: 650 B + 3.5 kB + 1.2 kB + 1 kB = 6.35 kB, plus the limits of
 subpaths added later. The typical imports stay frozen; only the full-subpath entry moves.
 
+## Amendment (2026-12-14, `./requisites` entries)
+
+With the classifier validators (#22), `./requisites` gets an explicit `import` list of the ten
+v0.1 exports (still 1.2 kB), `./requisites classifiers` (400 B) and `./requisites, all exports`
+(3 kB, spec §5). The full-subpath limit of `requisites` moves from 1.2 kB to 3 kB, so by the sum
+rule the root limit becomes 650 B + 3.5 kB + 3 kB + 1 kB + 1.6 kB (`./regions`) = 9.75 kB.
+
 ## Consequences
 
 Opt-in data and secondary exports are visible in their own entries and do not hide a regression

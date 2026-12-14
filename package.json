@@ -214,6 +214,13 @@
       "limit": "400 B"
     },
     {
+      "name": "./requisites classifiers",
+      "path": "dist/requisites.js",
+      "import": "{ validateOkpo, validateOkato, validateOktmo }",
+      "gzip": true,
+      "limit": "400 B"
+    },
+    {
       "name": "./requisites, all exports",
       "path": "dist/requisites.js",
       "gzip": true,

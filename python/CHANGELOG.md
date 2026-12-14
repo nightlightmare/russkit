@@ -21,6 +21,9 @@ published to PyPI from `py-v<version>` tags (ADR 0016).
 - `russkit.words`: `date_to_words(value, /, *, day="words", year="words", case="nominative")`
   writes a `datetime.date` or a `"YYYY-MM-DD"` string as in contracts («первое января две тысячи
   двадцать седьмого года», «1 января 2027 года»); only the day follows `case`.
+- `russkit.requisites`: `validate_okpo(v)` (8 or 10 digits with the Rosstat check digit, 14
+  digits by format only), `validate_okato(v)` (2, 5, 8 or 11 digits) and `validate_oktmo(v)` (8
+  or 11 digits, format only). New `FormatError` literal type.
 
 - New module `russkit.regions`: `region_name("77")` → «г. Москва»; `regions` is a read-only
   mapping (`MappingProxyType`) from the two-digit FNS subject codes of the 89 federal subjects to
