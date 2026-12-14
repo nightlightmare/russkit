@@ -8,8 +8,11 @@ published to PyPI from `py-v<version>` tags (ADR 0016).
 - `russkit.words`: `decline_number(n, case, /, *, gender="m", animate=False)` spells an integer
   in any of the six grammatical cases, declining every word («двух тысяч трехсот сорока пяти»),
   with the animate accusative («двух»). New `Case` literal type.
+- `russkit.words`: `decimal_to_words(value, *, unit=None)` and `percent_to_words(value)` write
+  decimal fractions and percents in words with the digits as written («двенадцать целых пять
+  десятых процента»); a `Decimal` keeps the digits of its exponent.
 
-## 0.1.0 (unreleased)
+## 0.1.0
 
 First real release; `0.0.1` only reserved the name on PyPI.
 

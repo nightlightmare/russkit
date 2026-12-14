@@ -65,6 +65,16 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
   студента»), while composites ending in 2–4 keep the nominative («двадцать два студента»).
 - **Simple / composite numeral** (простое / составное числительное): one word (два, сорок) or
   several (двадцать два, сто один).
+- **Decimal in words** (десятичная дробь прописью): a decimal written out digit-exact, as in
+  legal texts: «двенадцать целых пять десятых»; trailing zeros of the written figure are kept,
+  nothing is rounded (`decimalToWords`).
+- **Whole part** (целая часть): the integer part of a decimal in words, feminine and followed by
+  целая/целых: «одна целая», «две целых», «ноль целых».
+- **Denominator** (знаменатель): the word naming the fraction's digit count, feminine:
+  десятая, сотая, тысячная, десятитысячная, стотысячная, миллионная (1–6 digits).
+- **Unit** (единица): the counted noun after a decimal (`{ forms, gender }`): процент, тонна. After
+  a fraction it takes its `few` form, the genitive singular («процента»); after an integer, the
+  plural rule.
 
 ## phone
 
