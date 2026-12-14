@@ -1,9 +1,15 @@
 # 🇷🇺 russkit
 
 [![npm](https://img.shields.io/npm/v/russkit)](https://www.npmjs.com/package/russkit)
-[![bundle size](https://img.shields.io/bundlephobia/minzip/russkit)](https://bundlephobia.com/package/russkit)
+[![PyPI](https://img.shields.io/pypi/v/russkit)](https://pypi.org/project/russkit/)
+[![downloads](https://img.shields.io/npm/dm/russkit)](https://www.npmjs.com/package/russkit)
+[![GitHub stars](https://img.shields.io/github/stars/nightlightmare/russkit)](https://github.com/nightlightmare/russkit/stargazers)
+[![bundle size](https://img.shields.io/bundlejs/size/russkit)](https://bundlejs.com/?q=russkit)
 [![CI](https://github.com/nightlightmare/russkit/actions/workflows/ci.yml/badge.svg)](https://github.com/nightlightmare/russkit/actions/workflows/ci.yml)
-[![license](https://img.shields.io/npm/l/russkit)](./LICENSE)
+[![coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnightlightmare%2Frusskit%2Fbadges%2Fcoverage.json)](https://github.com/nightlightmare/russkit/actions/workflows/ci.yml)
+[![provenance](https://img.shields.io/badge/npm-provenance-blue)](https://www.npmjs.com/package/russkit#provenance)
+[![zero deps](https://img.shields.io/badge/dependencies-0-brightgreen)](https://www.npmjs.com/package/russkit?activeTab=dependencies)
+[![license](https://img.shields.io/npm/l/russkit)](https://github.com/nightlightmare/russkit/blob/main/LICENSE)
 
 **Всё, что каждый российский проект пишет заново.** Склонение после чисел, сумма прописью, проверка реквизитов с контрольными суммами и телефоны +7. TypeScript, без зависимостей, ESM и CommonJS, Node 20+, Bun, Deno и браузеры.
 
