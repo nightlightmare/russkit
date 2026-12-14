@@ -3,22 +3,30 @@ import { fail, type Gender } from './dictionary'
 import { spell } from './spell'
 
 // The six cases in their traditional order; the index is the case number used below.
-const CASES = 'nominative genitive dative accusative instrumental prepositional'.split(' ')
+const CASES: readonly string[] = [
+  'nominative',
+  'genitive',
+  'dative',
+  'accusative',
+  'instrumental',
+  'prepositional',
+]
 
-// Genitive, dative, instrumental and prepositional of the words no rule derives.
-const IRREGULAR: Record<string, string[] | undefined> = {}
-for (const row of [
-  'один одно:одного одному одним одном',
-  'одна:одной одной одной одной',
-  'два две:двух двум двумя двух',
-  'три:трех трем тремя трех',
-  'четыре:четырех четырем четырьмя четырех',
-  'восемь:восьми восьми восемью восьми',
-  'ноль:ноля нолю нолем ноле',
-  'тысяча:тысячи тысяче тысячей тысяче',
-]) {
-  const [words = '', forms = ''] = row.split(':')
-  for (const word of words.split(' ')) IRREGULAR[word] = forms.split(' ')
+// Genitive, dative, instrumental and prepositional of the words no rule derives. A literal, so
+// that bundlers drop it from imports without declineNumber.
+const ONE = 'одного одному одним одном'
+const TWO = 'двух двум двумя двух'
+const IRREGULAR: Record<string, string | undefined> = {
+  один: ONE,
+  одно: ONE,
+  одна: 'одной одной одной одной',
+  два: TWO,
+  две: TWO,
+  три: 'трех трем тремя трех',
+  четыре: 'четырех четырем четырьмя четырех',
+  восемь: 'восьми восьми восемью восьми',
+  ноль: 'ноля нолю нолем ноле',
+  тысяча: 'тысячи тысяче тысячей тысяче',
 }
 
 /**
@@ -27,7 +35,7 @@ for (const row of [
  */
 function oblique(word: string, slot: number): string {
   const irregular = IRREGULAR[word]
-  if (irregular) return irregular[slot] as string
+  if (irregular) return irregular.split(' ')[slot] as string
   // сорок, девяносто, сто: one form -а for every oblique case.
   if (/^(сорок|девяносто|сто)$/.test(word)) return word.replace(/о?$/, 'а')
   // 50–80 and 200–900: both parts decline (пятидесяти, пятьюдесятью; двухсот, двумстам).

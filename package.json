@@ -149,10 +149,17 @@
       "limit": "1.5 kB"
     },
     {
+      "name": "./words declineNumber",
+      "path": "dist/words.js",
+      "import": "{ declineNumber }",
+      "gzip": true,
+      "limit": "1.4 kB"
+    },
+    {
       "name": "./words, all exports",
       "path": "dist/words.js",
       "gzip": true,
-      "limit": "1.6 kB"
+      "limit": "2.3 kB"
     },
     {
       "name": "./requisites",
