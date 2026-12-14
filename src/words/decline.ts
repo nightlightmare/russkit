@@ -3,7 +3,7 @@ import { fail, type Gender } from './dictionary'
 import { spell } from './spell'
 
 // The six cases in their traditional order; the index is the case number used below.
-const CASES: readonly string[] = [
+export const CASES: readonly string[] = [
   'nominative',
   'genitive',
   'dative',
