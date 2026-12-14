@@ -1,0 +1,152 @@
+{
+  "description": "Reference cases for validatePlate (russkit/requisites), shared by the TypeScript and Python test suites. GOST R 50577 type 1 plates only (ADR 0019). Format: fixtures/README.md.",
+  "letters": {
+    "description": "The plate alphabet: the 12 Cyrillic letters with Latin look-alikes, and their Latin twins at the same positions. Both suites build valid and invalid plates from these strings.",
+    "cyrillic": "АВЕКМНОРСТУХ",
+    "latin": "ABEKMHOPCTYX"
+  },
+  "cases": [
+    {
+      "call": "validatePlate",
+      "args": ["А123ВС77"],
+      "returns": { "valid": true, "normalized": "А123ВС77", "region": "77" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["А123ВС777"],
+      "returns": { "valid": true, "normalized": "А123ВС777", "region": "777" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["a123bc 777"],
+      "returns": { "valid": true, "normalized": "А123ВС777", "region": "777" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["A123BC77"],
+      "returns": { "valid": true, "normalized": "А123ВС77", "region": "77" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["х001ук 199"],
+      "returns": { "valid": true, "normalized": "Х001УК199", "region": "199" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["М 999 Нo 01"],
+      "returns": { "valid": true, "normalized": "М999НО01", "region": "01" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["Е777КХ|102"],
+      "returns": { "valid": true, "normalized": "Е777КХ102", "region": "102" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["  т 100 ор | 50  "],
+      "returns": { "valid": true, "normalized": "Т100ОР50", "region": "50" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["P010TY 900"],
+      "returns": { "valid": true, "normalized": "Р010ТУ900", "region": "900" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["С-555-ММ-78"],
+      "returns": { "valid": true, "normalized": "С555ММ78", "region": "78" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["К１２３ОО２３"],
+      "returns": { "valid": true, "normalized": "К123ОО23", "region": "23" }
+    },
+    { "call": "validatePlate", "args": [""], "returns": { "valid": false, "error": "empty" } },
+    { "call": "validatePlate", "args": [" | "], "returns": { "valid": false, "error": "empty" } },
+    {
+      "call": "validatePlate",
+      "args": ["А000ВС77"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["Б123ВС77"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["А123ВД77"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["Ё123ВС77"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["D123BC77"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["А123ВС7"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["А123ВС"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["А123ВС1777"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["А123ВС077"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["1234АВ77"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["АА12377"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["АА123477"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["А12ВС77"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["А1234ВС77"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["123ВСА77"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["А123ВС77RUS"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validatePlate",
+      "args": ["А123ВС.77"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    }
+  ]
+}

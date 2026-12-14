@@ -136,7 +136,7 @@
       "name": ".",
       "path": "dist/index.js",
       "gzip": true,
-      "limit": "7.95 kB"
+      "limit": "9.75 kB"
     },
     {
       "name": "./plural",
@@ -202,8 +202,22 @@
     {
       "name": "./requisites",
       "path": "dist/requisites.js",
+      "import": "{ validateInn, validateKpp, validateOgrn, validateOgrnip, validateSnils, validateBik, validateAccount, validateCorrAccount, formatSnils, messages }",
       "gzip": true,
       "limit": "1.2 kB"
+    },
+    {
+      "name": "./requisites plate",
+      "path": "dist/requisites.js",
+      "import": "{ validatePlate }",
+      "gzip": true,
+      "limit": "400 B"
+    },
+    {
+      "name": "./requisites, all exports",
+      "path": "dist/requisites.js",
+      "gzip": true,
+      "limit": "3 kB"
     },
     {
       "name": "./phone",

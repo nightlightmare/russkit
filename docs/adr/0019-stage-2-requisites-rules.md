@@ -47,3 +47,22 @@ than no check.
 A 14-digit OKPO with a typo is accepted; when real samples confirm a rule, adding the check is a
 minor change. The KPP change can turn a previously valid `XXXX00XXX` into `wrong_format`; no
 such KPP is issued, so the changeset notes it as a fix.
+
+## Amendment: licence plate details (issue #25)
+
+Date: 2026-12-14.
+
+- **Normalization.** ADR 0004's `normalize` runs first, so dashes, NBSP and full-width digits are
+  handled as in every other validator (`С-555-ММ-78` → `С555ММ78`); then `|` is removed, the value
+  is upper-cased and the Latin twins are mapped to Cyrillic. Spec §4.3 named only spaces and
+  `|`; removing dashes too follows Q54 ("one behaviour across validators").
+- **Errors.** `empty` when nothing is left after normalization; any other mismatch, including
+  `000`, a letter outside the alphabet, a 1- or 4-digit region, a 3-digit region starting with
+  `0`, other plate layouts and a trailing `RUS`, is `wrong_format`. The 2-digit region is not
+  range-checked (`00` passes): the list of plate codes changes with new regions.
+- **Digits.** Only ASCII digits (after the full-width mapping) are accepted; the Python pattern
+  uses `[0-9]`, not `\d`, which would match other Unicode digits.
+- **Shared alphabet.** The alphabet and the Latin → Cyrillic mapping live in
+  `src/requisites/plate-letters.ts` (`PLATE_LETTERS`, `toPlateLetters`), private to the module,
+  for reuse by the driver's licence, STS and PTS validators.
+- **Size.** `{ validatePlate }` measures 353 B of its 400 B budget; the limit stays at 400 B.

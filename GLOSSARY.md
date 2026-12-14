@@ -37,6 +37,15 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 - **Error code**: the machine-readable reason a validator returns (`empty`, `not_digits`,
   `wrong_length`, `checksum`, `wrong_format`, `wrong_prefix`, `invalid_bik`); `messages` maps
   each code to a default Russian text.
+- **Licence plate** (государственный регистрационный знак, госномер): the vehicle registration
+  plate. `validatePlate` checks type 1 of GOST R 50577 (private cars): letter, 3 digits, 2
+  letters, region code: `А123ВС77`, `А123ВС777`.
+- **Plate alphabet**: the 12 Cyrillic letters with Latin look-alikes, А В Е К М Н О Р С Т У Х,
+  used on plates and in the series of driver's licences, STS and PTS. Their **Latin twins** A B E
+  K M H O P C T Y X are accepted as input and mapped to Cyrillic.
+- **Plate region code** (код региона на номере): the 2- or 3-digit code on the right of a plate
+  (`77`, `177`, `777`). Not a subject code: one subject has several plate codes (77, 97, 99, 177…
+  are all Moscow); `validatePlate` returns it as written in `region`.
 
 ## words
 
