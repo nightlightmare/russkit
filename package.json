@@ -126,7 +126,7 @@
       "name": ".",
       "path": "dist/index.js",
       "gzip": true,
-      "limit": "4.45 kB"
+      "limit": "5.75 kB"
     },
     {
       "name": "./plural",
@@ -163,10 +163,17 @@
       "limit": "1.6 kB"
     },
     {
+      "name": "./words ordinalToWords",
+      "path": "dist/words.js",
+      "import": "{ ordinalToWords }",
+      "gzip": true,
+      "limit": "1.5 kB"
+    },
+    {
       "name": "./words, all exports",
       "path": "dist/words.js",
       "gzip": true,
-      "limit": "2.55 kB"
+      "limit": "2.9 kB"
     },
     {
       "name": "./requisites",

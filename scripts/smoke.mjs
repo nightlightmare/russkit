@@ -45,6 +45,9 @@ const words = (m) => {
     m.decimalToWords('5,50', { unit: { forms: ['тонна', 'тонны', 'тонн'], gender: 'f' } }),
     'пять целых пятьдесят сотых тонны',
   )
+  assert.equal(m.ordinalToWords(2027, { case: 'genitive' }), 'две тысячи двадцать седьмого')
+  assert.equal(m.ordinalToWords(21_000n), 'двадцатиоднотысячный')
+  assert.equal(m.ordinalToWords(3, { gender: 'f', case: 'dative' }), 'третьей')
 }
 const phone = (m) => {
   assert.equal(m.parsePhone('8 (912) 345-67-89')?.e164, '+79123456789')
