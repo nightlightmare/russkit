@@ -20,7 +20,7 @@ npm i russkit
 | Модуль               | Что внутри                                                             | Размер (min+gzip) |
 | -------------------- | ---------------------------------------------------------------------- | ----------------- |
 | `russkit/plural`     | склонение после чисел                                                  | ≤ 0,4 КБ          |
-| `russkit/words`      | число и сумма прописью                                                 | ≤ 1,5 КБ          |
+| `russkit/words`      | число и сумма прописью, числительные в падежах                         | ≤ 1,5 КБ          |
 | `russkit/requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт | ≤ 1,2 КБ          |
 | `russkit/phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе        | ≤ 1 КБ            |
 
@@ -113,6 +113,27 @@ const pound: CurrencyDef = {
 amountInWords('2.01', { currency: pound, minor: 'words' }) // 'Два фунта одно пенни'
 ```
 
+### Числительные в падежах
+
+```ts
+import { declineNumber } from 'russkit/words'
+
+declineNumber(30, 'genitive') // 'тридцати' (в течение тридцати дней)
+declineNumber(2345, 'instrumental', { gender: 'f' }) // 'двумя тысячами тремястами сорока пятью'
+declineNumber(5000, 'dative') // 'пяти тысячам'
+declineNumber(21n, 'prepositional', { gender: 'f' }) // 'двадцати одной'
+declineNumber(2, 'accusative', { animate: true }) // 'двух' (вижу двух студентов)
+declineNumber(22, 'accusative', { animate: true }) // 'двадцать два' (вижу двадцать два студента)
+declineNumber(-3, 'genitive') // 'минус трех'
+```
+
+`declineNumber(n, grammaticalCase, { gender?, animate? })` пишет целое число прописью в нужном падеже: `'nominative'`, `'genitive'`, `'dative'`, `'accusative'`, `'instrumental'`, `'prepositional'` (тип `Case`). Склоняется каждое слово, как требует литературная норма: «двух тысяч трехсот сорока пяти», а не «две тысячи триста сорок пяти». В именительном падеже результат совпадает с `numberToWords`.
+
+- `gender` — род существительного, как у `numberToWords`.
+- `animate: true` — для одушевлённых существительных в винительном падеже: «один», «два», «три», «четыре» становятся «одного», «двух», «трех», «четырех», если число состоит только из них. В составных числительных на 2–4 остаётся именительный падеж («вижу двадцать два студента»), а «один» в конце меняется на «одного» («двадцать одного студента»). В других падежах опция ни на что не влияет.
+- «Минус» не склоняется, ограничения и ошибки те же, что у `numberToWords`; неизвестный падеж даёт `RangeError`.
+- Пишется «е», а не «ё» («трех», «четырехсот»), как в бухгалтерских и юридических документах. Если нужна «ё», замените `/трех|четырех/` сами.
+
 ## Проверка реквизитов
 
 ```ts
@@ -200,4 +221,4 @@ MIT © nightlightmare
 
 ### English
 
-Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings, or as minor units to `amountInWordsFromMinor`, to avoid float errors; a `bigint` given to `amountInWords` counts rubles), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts (`russkit/requisites`; validators return error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit/phone`: `parsePhone('8 (912) 345-67-89')?.e164` → `'+79123456789'`, `formatPhone(input, 'e164' | 'national' | 'international' | 'mask')`, `isValidPhone(input, { country, type })`, and `formatAsYouType(partial)` for input masks; country and line type come from a compact prefix table, without operator data). TypeScript, zero dependencies, ESM and CommonJS. A Python port with the same behaviour lives in [`python/`](./python/README.md) (`pip install russkit`).
+Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings, or as minor units to `amountInWordsFromMinor`, to avoid float errors; a `bigint` given to `amountInWords` counts rubles; numerals in all six grammatical cases with `declineNumber(2345, 'genitive')` → «двух тысяч трехсот сорока пяти»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts (`russkit/requisites`; validators return error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit/phone`: `parsePhone('8 (912) 345-67-89')?.e164` → `'+79123456789'`, `formatPhone(input, 'e164' | 'national' | 'international' | 'mask')`, `isValidPhone(input, { country, type })`, and `formatAsYouType(partial)` for input masks; country and line type come from a compact prefix table, without operator data). TypeScript, zero dependencies, ESM and CommonJS. A Python port with the same behaviour lives in [`python/`](./python/README.md) (`pip install russkit`).

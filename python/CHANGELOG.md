@@ -3,6 +3,12 @@
 The Python package `russkit` is versioned independently of the npm package. Releases are
 published to PyPI from `py-v<version>` tags (ADR 0016).
 
+## Unreleased
+
+- `russkit.words`: `decline_number(n, case, /, *, gender="m", animate=False)` spells an integer
+  in any of the six grammatical cases, declining every word («двух тысяч трехсот сорока пяти»),
+  with the animate accusative («двух»). New `Case` literal type.
+
 ## 0.1.0 (unreleased)
 
 First real release; `0.0.1` only reserved the name on PyPI.
