@@ -91,6 +91,13 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
   with the **calculated rate** (расчетная ставка) rate / (100 + rate), such as 22/122. **VAT
   added** (НДС сверху): the VAT is charged on a net amount, net × rate / 100, and the invoice
   shows net + VAT.
+- **Date in words** (дата прописью): a date as written in contracts and powers of attorney: the day
+  as a neuter ordinal (первое), the month in the genitive (января), the year as a genitive ordinal
+  with «года»: «первое января две тысячи двадцать седьмого года» (`dateToWords`). Only the day
+  declines: «к первому января».
+- **Calendar date** (календарная дата): a day of the proleptic Gregorian calendar without a time or a
+  time zone; the `YYYY-MM-DD` string `dateToWords` accepts. A `Date` is turned into one through its
+  local getters.
 
 ## phone
 

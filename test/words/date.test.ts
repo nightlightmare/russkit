@@ -88,6 +88,7 @@ describe('dateToWords', () => {
   it('rejects invalid Dates and years outside 1–9999', () => {
     expect(() => dateToWords(new Date(Number.NaN))).toThrow(RangeError)
     expect(() => dateToWords(new Date('not a date'))).toThrow(RangeError)
+    expect(() => dateToWords(20270101 as unknown as string)).toThrow(TypeError)
     expect(() => dateToWords(local(10_000, 1, 1))).toThrow(RangeError)
     expect(() => dateToWords(local(0, 12, 31))).toThrow(RangeError)
     expect(() => dateToWords(local(-1, 1, 1))).toThrow(RangeError)
