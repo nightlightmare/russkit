@@ -57,6 +57,11 @@ const words = (m) => {
     'десять евро 75 центов, в том числе НДС 7,5\u00a0% — ноль евро 75 центов',
   )
   assert.equal(m.amountWithVat('100', { rate: null }), 'Сто рублей 00 копеек, без НДС')
+  assert.equal(m.dateToWords('2027-01-01'), 'первое января две тысячи двадцать седьмого года')
+  assert.equal(
+    m.dateToWords(new Date(2027, 0, 1), { day: 'digits', year: 'digits', case: 'genitive' }),
+    '1 января 2027 года',
+  )
 }
 const phone = (m) => {
   assert.equal(m.parsePhone('8 (912) 345-67-89')?.e164, '+79123456789')

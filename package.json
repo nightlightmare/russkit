@@ -177,6 +177,13 @@
       "limit": "1.8 kB"
     },
     {
+      "name": "./words dateToWords",
+      "path": "dist/words.js",
+      "import": "{ dateToWords }",
+      "gzip": true,
+      "limit": "1.75 kB"
+    },
+    {
       "name": "./words, all exports",
       "path": "dist/words.js",
       "gzip": true,

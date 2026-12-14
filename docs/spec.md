@@ -366,7 +366,7 @@ For OGRN and OGRNIP, division of large numbers is done with `BigInt` or a digit-
   |---|---|---|
   | `./words declineNumber` | `{ declineNumber }` | 1.4 kB |
   | `./words ordinalToWords` | `{ ordinalToWords }` | 1.5 kB |
-  | `./words dateToWords` | `{ dateToWords }` | 1.7 kB |
+  | `./words dateToWords` | `{ dateToWords }` | 1.75 kB (raised from 1.7 kB, ADR 0002) |
   | `./words decimalToWords` | `{ decimalToWords, percentToWords }` | 1.6 kB |
   | `./words amountWithVat` | `{ amountWithVat }` | 1.8 kB |
   | `./words, all exports` | everything | 3.2 kB |

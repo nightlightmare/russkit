@@ -26,6 +26,18 @@ encoding was tried and came out larger, because gzip already exploits the repeat
 - The root `.` entry has no spec budget; it is limited to the sum of the full-subpath limits it
   re-exports (650 B + 1.6 kB + 1.2 kB + 1 kB = 4.45 kB).
 
+## Amendment (2026-12-14, `dateToWords`)
+
+`./words dateToWords` is raised from 1.7 kB (the stage 2 design bound, ADR 0017) to 1.75 kB. It
+measures 1.74 kB: `ordinalToWords` alone already takes 1.46 kB, the twelve genitive month names
+about 0.1 kB and the parsing and validation of `YYYY-MM-DD` strings and `Date`s about 0.18 kB.
+Tried and rejected: a `split(' ')` month string with a `@__PURE__` annotation (17 B larger than
+the array literal), month stems without the final «я» (no gain), and hand-written month lengths
+(13 B larger than the `Date.UTC` round trip that is kept). `./words, all exports` goes to 3.2 kB
+(measured 3.17 kB, the spec's upper bound) and the root entry to 6.05 kB (650 B + 3.2 kB + 1.2 kB
+
+- 1 kB).
+
 ## Consequences
 
 Opt-in data and secondary exports are visible in their own entries and do not hide a regression
