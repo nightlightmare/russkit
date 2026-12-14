@@ -10,8 +10,8 @@ const { cyrillic: CYRILLIC, latin: LATIN } = fixture.letters
 
 const digit = fc.constantFrom(...'0123456789')
 const digits = (n: number) => fc.string({ unit: digit, minLength: n, maxLength: n })
-const number = digits(3).filter((d) => d !== '000')
-const region = fc.oneof(
+const plateNumber = digits(3).filter((d) => d !== '000')
+const regionCode = fc.oneof(
   digits(2),
   fc.tuple(fc.constantFrom(...'123456789'), digits(2)).map((p) => p.join('')),
 )
@@ -28,8 +28,8 @@ const typed1 = (i: number, s: { latin: boolean; lower: boolean }): string => {
 const plate = fc.record({
   letters: fc.tuple(letter, letter, letter),
   spellings: fc.tuple(spelling, spelling, spelling),
-  number,
-  region,
+  number: plateNumber,
+  region: regionCode,
 })
 
 describe('validatePlate', () => {
