@@ -44,8 +44,37 @@ Details the design left open, decided while implementing:
 - The parsing regex is shared with `amountInWords` (`parseDecimal` in `src/words/decimal.ts`);
   the frozen typical import grew by 5 B (1448 → 1453 B of 1.5 kB) from the extra function.
 
+## Amendment (2026-12-14, `amountWithVat` implementation)
+
+Details the decision above leaves open:
+
+- **Rate input.** The rate is read from its decimal text, like an amount: `String(rate)` in
+  TypeScript, the shortest text of a `float` or the plain text of a `Decimal` in Python. It must
+  be digits with an optional dot or comma and one or two fraction digits (`22`, `7.5`, `'7,5'`,
+  `'7.50'`). No sign, whitespace, `%` or exponent; `-0` as a number reads as `'0'`.
+- **Rate output.** The printed rate is normalized: leading zeros of the integer part and
+  trailing zeros of the fraction are dropped (`'7.50'` → «7,5», `'22.00'` → «22»).
+- **Negative amounts** (credit notes) are allowed, as in `amountInWords`: the VAT is computed
+  on the absolute value and gets the amount's sign, so rounding is symmetric. A zero VAT is
+  printed without «минус».
+- **`vat`** other than `'included'` or `'added'` throws `RangeError` (`ValueError` in Python),
+  even with `rate: null`.
+- **Currencies.** The calculation uses the currency's `minorUnits`, so a custom currency
+  without minor units rounds the VAT to whole units.
+- **Code layout.** The amount writer of `amountInWords` moves unchanged to `src/words/amount.ts`;
+  `amountWithVat` calls it on minor units (`fromMinor`) for both amounts and lower-cases the
+  VAT through `capitalize: false`. The frozen typical import stays at its pre-VAT size (1447 B).
+
 ## Consequences
 
 Old installs never print a stale default VAT rate. A rate such as 22/122 is not accepted as a
 fraction; callers pass the percentage rate and choose `included`. Callers who need «г.» or
 «01» January formats build them from `ordinalToWords` or plain digits.
+
+## Size note (merging `amountWithVat` after ordinals)
+
+With `declineNumber`, decimals, ordinals and `amountWithVat` together, `./words, all exports`
+measures 3.17 kB, so its limit is set to the spec's stage-2 ceiling of 3.2 kB, and the root limit
+to the sum of the full-subpath limits: 650 B + 3.2 kB + 1.2 kB + 1 kB = 6.05 kB. `dateToWords`
+(#19) does not fit under the ceiling without savings elsewhere in `words`: its PR must either
+compact shared code or revisit the ceiling in an ADR.

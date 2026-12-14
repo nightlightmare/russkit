@@ -21,8 +21,10 @@ __all__ = [
     "CurrencyUnit",
     "Gender",
     "MinorStyle",
+    "VatMode",
     "amount_in_words",
     "amount_in_words_from_minor",
+    "amount_with_vat",
     "currencies",
     "decimal_to_words",
     "decline_number",
@@ -37,6 +39,8 @@ CurrencyCode = Literal["RUB", "USD", "EUR", "CNY", "KZT", "BYN"]
 """Codes of the built-in currencies (ISO 4217)."""
 MinorStyle = Literal["digits", "words", "none"]
 """How the minor units are written: «56 копеек», «пятьдесят шесть копеек» or not at all."""
+VatMode = Literal["included", "added"]
+"""Whether the amount already contains the VAT or the VAT is added on top of it."""
 
 _ONES = ["_", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять"]
 _TEENS = [
@@ -431,19 +435,19 @@ _AMOUNT = re.compile(r"(?:\+|([-−]))?([0-9]+)(?:[.,]([0-9]+))?")
 _WHITESPACE = re.compile(f"[{re.escape(JS_WHITESPACE)}]")
 
 
-def _text(amount: object) -> str:
-    """Return the decimal text of an amount, as TypeScript reads `String(amount)`."""
+def _text(amount: object, what: str = "amount") -> str:
+    """Return the decimal text of an amount (or a rate), as TypeScript reads `String(amount)`."""
     if isinstance(amount, str):
         return amount
     if isinstance(amount, bool):
-        raise TypeError("Expected an amount, got bool")
+        raise TypeError(f"Expected a number for the {what}, got bool")
     if isinstance(amount, int):
         return str(amount)
     if isinstance(amount, float):
         return js_string(amount)
     if isinstance(amount, Decimal):
         return format(amount, "f") if amount.is_finite() else str(amount)
-    raise TypeError(f"Expected a Decimal, int, str or float amount, got {type(amount).__name__}")
+    raise TypeError(f"Expected a Decimal, int, str or float {what}, got {type(amount).__name__}")
 
 
 def _parse_decimal(value: object, what: str) -> tuple[bool, str, str]:
@@ -474,6 +478,25 @@ def _say(value: int, unit: CurrencyUnit, digits: str = "") -> str:
     return f"{digits or _spell(value, unit.gender)} {unit.forms[_form_index(value)]}"
 
 
+def _definition(currency: CurrencyCode | CurrencyDef) -> CurrencyDef:
+    """Return the definition of a currency code, or a custom definition as is."""
+    if isinstance(currency, CurrencyDef):
+        return currency
+    if isinstance(currency, str) and currency in currencies:
+        return currencies[currency]
+    raise ValueError(f"Invalid currency: {currency}")
+
+
+def _words(total: int, definition: CurrencyDef, minor: MinorStyle, zero_minor: bool) -> str:
+    """`total` minor units of `definition` in words, not capitalized."""
+    major, rest = divmod(abs(total), 10**definition.minor_units)
+    text = ("минус " if total < 0 else "") + _say(major, definition.major)
+    if definition.minor_units and minor != "none" and (rest or zero_minor):
+        digits = "" if minor == "words" else str(rest).zfill(definition.minor_units)
+        text += " " + _say(rest, definition.minor, digits)
+    return text
+
+
 def _write(
     amount: object,
     currency: CurrencyCode | CurrencyDef,
@@ -482,18 +505,9 @@ def _write(
     zero_minor: bool,
     from_minor: bool,
 ) -> str:
-    if isinstance(currency, CurrencyDef):
-        definition = currency
-    elif isinstance(currency, str) and currency in currencies:
-        definition = currencies[currency]
-    else:
-        raise ValueError(f"Invalid currency: {currency}")
+    definition = _definition(currency)
     total = _to_minor_units(amount, 0 if from_minor else definition.minor_units, from_minor)
-    major, rest = divmod(abs(total), 10**definition.minor_units)
-    text = ("минус " if total < 0 else "") + _say(major, definition.major)
-    if definition.minor_units and minor != "none" and (rest or zero_minor):
-        digits = "" if minor == "words" else str(rest).zfill(definition.minor_units)
-        text += " " + _say(rest, definition.minor, digits)
+    text = _words(total, definition, minor, zero_minor)
     return text[0].upper() + text[1:] if capitalize else text
 
 
@@ -608,3 +622,62 @@ def percent_to_words(value: Decimal | int | str | float, /) -> str:
 
     """
     return decimal_to_words(value, unit=_PERCENT)
+
+
+# Integer digits and at most two fraction digits after a dot or a comma.
+_RATE = re.compile(r"([0-9]+)(?:[.,]([0-9]{1,2}))?")
+
+
+def amount_with_vat(
+    amount: Decimal | int | str | float,
+    /,
+    *,
+    rate: Decimal | int | str | float | None,
+    vat: VatMode = "included",
+    currency: CurrencyCode | CurrencyDef = "RUB",
+    minor: MinorStyle = "digits",
+    capitalize: bool = True,
+    zero_minor: bool = True,
+) -> str:
+    r"""Write a money amount in words followed by its VAT, as on invoices.
+
+    `rate` is required: the VAT rate in percent, a non-negative decimal with at most 2 fraction
+    digits (`22`, `"7.5"`, `Decimal("7.5")`), or `None` for «без НДС». With `vat="included"`
+    (default) the amount contains the VAT, `round(amount · rate / (100 + rate))`; with
+    `"added"` the VAT is `round(amount · rate / 100)` and the text shows `amount + VAT`. Exact,
+    in minor units, rounded half up. Both amounts follow the same options; only the first letter
+    of the text is capitalized. The rate is printed with a decimal comma and a no-break space
+    before «%».
+
+    >>> amount_with_vat("1100", rate=10, minor="none")
+    'Одна тысяча сто рублей, в том числе НДС 10\xa0% — сто рублей'
+    >>> amount_with_vat("100", rate=None)
+    'Сто рублей 00 копеек, без НДС'
+
+    Raises:
+        ValueError: for an invalid rate or `vat`, and as `amount_in_words` does.
+
+    """
+    if vat not in ("included", "added"):
+        raise ValueError(f"Invalid vat: {vat}")
+    definition = _definition(currency)
+    total = _to_minor_units(amount, definition.minor_units, integer=False)
+    tail = ", без НДС"
+    if rate is not None:
+        match = _RATE.fullmatch(_text(rate, "rate"))
+        if not match:
+            raise ValueError(f"Invalid rate: {rate}")
+        whole, fraction = match[1], match[2] or ""
+        # The rate in hundredths of a percent: 7.5 % → 750; the VAT rounded half up.
+        hundredths = int(whole + fraction.ljust(2, "0"))
+        divisor = 10_000 if vat == "added" else 10_000 + hundredths
+        tax = (2 * abs(total) * hundredths + divisor) // (2 * divisor)
+        if total < 0:
+            tax = -tax
+        if vat == "added":
+            total += tax
+        fraction = fraction.rstrip("0")
+        percent = str(int(whole)) + ("," + fraction if fraction else "")
+        tail = f", в том числе НДС {percent}\u00a0% — {_words(tax, definition, minor, zero_minor)}"
+    text = _words(total, definition, minor, zero_minor) + tail
+    return text[0].upper() + text[1:] if capitalize else text

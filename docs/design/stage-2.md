@@ -340,6 +340,8 @@ letter of the whole text is capitalized. Example: `amountWithVat('12200', { rate
 (`'7.5'` → «7,5 %»).
 **Why:** the most common invoice wording; a non-breaking space keeps «22 %» on one line (GOST
 8.417 writes a space before %). ADR 0022.
+_Amended during implementation (ADR 0022, amendment): the printed rate is normalized (`'7.50'`
+→ «7,5»); negative amounts get a VAT of the same sign; an unknown `vat` throws._
 
 **34. Q:** Calculation and rounding.
 **A:** Exact, in minor units with `bigint`: `included` (default): `vat = round(total · rate / (100

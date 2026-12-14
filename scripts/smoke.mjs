@@ -48,6 +48,15 @@ const words = (m) => {
   assert.equal(m.ordinalToWords(2027, { case: 'genitive' }), 'две тысячи двадцать седьмого')
   assert.equal(m.ordinalToWords(21_000n), 'двадцатиоднотысячный')
   assert.equal(m.ordinalToWords(3, { gender: 'f', case: 'dative' }), 'третьей')
+  assert.equal(
+    m.amountWithVat('12200', { rate: 22 }),
+    'Двенадцать тысяч двести рублей 00 копеек, в том числе НДС 22\u00a0% — две тысячи двести рублей 00 копеек',
+  )
+  assert.equal(
+    m.amountWithVat(10n, { rate: '7.5', vat: 'added', currency: 'EUR', capitalize: false }),
+    'десять евро 75 центов, в том числе НДС 7,5\u00a0% — ноль евро 75 центов',
+  )
+  assert.equal(m.amountWithVat('100', { rate: null }), 'Сто рублей 00 копеек, без НДС')
 }
 const phone = (m) => {
   assert.equal(m.parsePhone('8 (912) 345-67-89')?.e164, '+79123456789')

@@ -23,6 +23,12 @@ npm i russkit
 | `russkit/words`      | число, сумма, дроби и проценты прописью, числительные в падежах, число и сумма прописью, порядковые | ≤ 1,5 КБ          |
 | `russkit/requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт                              | ≤ 1,2 КБ          |
 | `russkit/phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе                                     | ≤ 1 КБ            |
+| Модуль               | Что внутри                                                                                          | Размер (min+gzip) |
+| -------------------- | ----------------------------------------------------------------------                              | ----------------- |
+| `russkit/plural`     | склонение после чисел                                                                               | ≤ 0,4 КБ          |
+| `russkit/words`      | число и сумма прописью, числительные в падежах, НДС прописью                                        | ≤ 1,5 КБ          |
+| `russkit/requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт                              | ≤ 1,2 КБ          |
+| `russkit/phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе                                     | ≤ 1 КБ            |
 
 Размер указан для типичного импорта (например, `plural` без `units`); полный модуль со всеми экспортами немного больше.
 
@@ -173,6 +179,30 @@ ordinalToWords(0) // 'нулевой'
 - `gender` — род, `plural: true` — множественное число (род тогда не важен), `case` — падеж (тип `Case`, как у `declineNumber`). `animate: true` меняет только винительный падеж мужского рода и множественного числа: «вижу первого», «вижу первых».
 - Целые от 0 до 10^21 − 1 (`number` или `bigint`); отрицательные, дробные, `NaN` и неизвестный падеж дают `RangeError`. Пишется «е», а не «ё» («четвертый», «трехсотый»).
 
+### Сумма прописью с НДС
+
+```ts
+import { amountWithVat } from 'russkit/words'
+
+amountWithVat('12200', { rate: 22 })
+// 'Двенадцать тысяч двести рублей 00 копеек, в том числе НДС 22 % — две тысячи двести рублей 00 копеек'
+
+amountWithVat(10_000, { rate: 22, vat: 'added' }) // НДС начисляется сверху
+// 'Двенадцать тысяч двести рублей 00 копеек, в том числе НДС 22 % — две тысячи двести рублей 00 копеек'
+
+amountWithVat('1000', { rate: '7.5', minor: 'words' })
+// 'Одна тысяча рублей ноль копеек, в том числе НДС 7,5 % — шестьдесят девять рублей семьдесят семь копеек'
+
+amountWithVat('100', { rate: null }) // 'Сто рублей 00 копеек, без НДС'
+```
+
+`amountWithVat(amount, { rate, vat?, ...AmountOptions })` пишет сумму прописью и выделенный из неё НДС одной строкой, как в счёте: «{сумма}, в том числе НДС {ставка} % — {НДС}».
+
+- `rate` обязателен и не имеет значения по умолчанию: ставка зависит от товара и меняется (22 % с 1 января 2026 года, 10 %, 0 %, 5 % и 7 % на УСН). Это неотрицательное число процентов с не более чем двумя знаками после запятой: `22`, `7.5`, `'7.5'`, `'7,5'`. `null` — «без НДС». Остальное даёт `RangeError`.
+- `vat: 'included'` (по умолчанию) — НДС уже в сумме: `сумма × ставка / (100 + ставка)`. `vat: 'added'` — НДС начисляется сверху: `сумма × ставка / 100`, в тексте стоит сумма вместе с НДС.
+- НДС считается точно, в копейках, без плавающей точки, и округляется до копейки: 5 и больше — вверх (от нуля). Отрицательная сумма даёт отрицательный НДС.
+- Обе суммы пишутся с одними и теми же опциями `amountInWords` (`currency`, `minor`, `zeroMinor`); заглавной становится только первая буква всей строки. Ставка пишется с десятичной запятой и без лишних нулей (`'7.50'` → «7,5 %»), между числом и «%» стоит неразрывный пробел.
+
 ## Проверка реквизитов
 
 ```ts
@@ -260,4 +290,4 @@ MIT © nightlightmare
 
 ### English
 
-Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings, or as minor units to `amountInWordsFromMinor`, to avoid float errors; a `bigint` given to `amountInWords` counts rubles; numerals in all six grammatical cases with `declineNumber(2345, 'genitive')` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percentToWords('12.5')` → «двенадцать целых пять десятых процента, ordinals with `ordinalToWords(2027, { case: 'genitive' })` → «две тысячи двадцать седьмого»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts (`russkit/requisites`; validators return error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit/phone`: `parsePhone('8 (912) 345-67-89')?.e164` → `'+79123456789'`, `formatPhone(input, 'e164' | 'national' | 'international' | 'mask')`, `isValidPhone(input, { country, type })`, and `formatAsYouType(partial)` for input masks; country and line type come from a compact prefix table, without operator data). TypeScript, zero dependencies, ESM and CommonJS. A Python port with the same behaviour lives in [`python/`](./python/README.md) (`pip install russkit`).
+Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings, or as minor units to `amountInWordsFromMinor`, to avoid float errors; a `bigint` given to `amountInWords` counts rubles; numerals in all six grammatical cases with `declineNumber(2345, 'genitive')` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percentToWords('12.5')` → «двенадцать целых пять десятых процента, ordinals with `ordinalToWords(2027, { case: 'genitive' })` → «две тысячи двадцать седьмого»the invoice line with VAT, `amountWithVat('12200', { rate: 22 })` → «…, в том числе НДС 22 % — две тысячи двести рублей 00 копеек», with a required rate, VAT included or added, exact half-up rounding to the kopeck), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts (`russkit/requisites`; validators return error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit/phone`: `parsePhone('8 (912) 345-67-89')?.e164` → `'+79123456789'`, `formatPhone(input, 'e164' | 'national' | 'international' | 'mask')`, `isValidPhone(input, { country, type })`, and `formatAsYouType(partial)` for input masks; country and line type come from a compact prefix table, without operator data). TypeScript, zero dependencies, ESM and CommonJS. A Python port with the same behaviour lives in [`python/`](./python/README.md) (`pip install russkit`).
