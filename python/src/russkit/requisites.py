@@ -1,4 +1,4 @@
-"""Validation of Russian requisites: INN, KPP, OGRN, OGRNIP, SNILS, BIK, bank accounts, plates.
+"""Validation of Russian requisites: INN, KPP, OGRN, SNILS, BIK, accounts, OKPO, OKATO, OKTMO, plates.
 
 Validators never raise: they return a `ValidationResult` with the normalized value or an error
 code. `messages` maps every code to a default Russian text.
@@ -18,6 +18,7 @@ __all__ = [
     "AccountError",
     "BikError",
     "CommonError",
+    "FormatError",
     "InnKind",
     "InnResult",
     "KppError",
@@ -34,6 +35,9 @@ __all__ = [
     "validate_kpp",
     "validate_ogrn",
     "validate_ogrnip",
+    "validate_okato",
+    "validate_okpo",
+    "validate_oktmo",
     "validate_plate",
     "validate_snils",
 ]
@@ -46,6 +50,8 @@ BikError = Literal["empty", "not_digits", "wrong_length", "wrong_prefix"]
 """Error codes of `validate_bik`."""
 PlateError = Literal["empty", "wrong_format"]
 """Error codes of `validate_plate`."""
+FormatError = Literal["empty", "not_digits", "wrong_length"]
+"""Error codes of the format-only digit validators: `validate_okato`, `validate_oktmo`."""
 AccountError = Literal["empty", "not_digits", "wrong_length", "checksum", "invalid_bik"]
 """Error codes of `validate_account` and `validate_corr_account`."""
 RequisitesError = Literal[
@@ -283,6 +289,50 @@ def validate_plate(v: str) -> PlateResult:
     if m:
         return PlateResult(True, normalized=d, region=m[1])
     return PlateResult(False, error="wrong_format")
+
+
+def _rosstat_key(d: str, s: int = 0) -> int:
+    """Rosstat check digit (OKPO method) of the digits `d` before it.
+
+    Weights 1, 2, 3… cycling through 1–10, sum mod 11; on remainder 10, weights 3, 4, 5…
+    (cycling, `s = 2`) and mod 11 again; still 10 → 0.
+    """
+    r = sum(int(c) * ((s + i) % 10 + 1) for i, c in enumerate(d)) % 11
+    if r < 10:
+        return r
+    return 0 if s else _rosstat_key(d, 2)
+
+
+def validate_okpo(v: str) -> ValidationResult[CommonError]:
+    """Validate an OKPO: 8 digits (legal entity) or 10 (sole proprietor) with a check digit.
+
+    The check digit follows the Rosstat method. 14-digit codes (separate subdivisions) are
+    checked by format only, as no check rule is documented.
+
+    >>> validate_okpo("47296611")
+    ValidationResult(valid=True, normalized='47296611', error=None)
+    """
+    return _validate_digits(
+        v, (8, 10, 14), lambda d: len(d) > 13 or _rosstat_key(d[:-1]) == int(d[-1])
+    )
+
+
+def validate_okato(v: str) -> ValidationResult[FormatError]:
+    """Validate an OKATO code: 2, 5, 8 or 11 digits.
+
+    Format only: the classifier's control number is published separately and is not part of
+    the code.
+    """
+    return _validate_digits(v, (2, 5, 8, 11), lambda _: True)
+
+
+def validate_oktmo(v: str) -> ValidationResult[FormatError]:
+    """Validate an OKTMO code: 8 or 11 digits.
+
+    Format only: the classifier's control number is published separately and is not part of
+    the code.
+    """
+    return _validate_digits(v, (8, 11), lambda _: True)
 
 
 messages: Mapping[RequisitesError, str] = MappingProxyType(
