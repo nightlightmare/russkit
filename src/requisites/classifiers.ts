@@ -3,15 +3,18 @@ import type { CommonError, ValidationResult } from './types'
 
 type FormatError = 'empty' | 'not_digits' | 'wrong_length'
 
+const anyDigits = (): boolean => true
+
 /**
  * Validates an OKPO: 8 digits (legal entity) or 10 (sole proprietor) with a Rosstat check
  * digit; 14 digits (separate subdivision) by format only, as no check rule is documented.
  */
 export function validateOkpo(v: string): ValidationResult<CommonError> {
-  return validateDigits(v, [8, 10, 14], (d) => {
-    const n = d.length - 1
-    return n > 12 || rosstatKey(d.slice(0, n)) === +d[n]!
-  })
+  return validateDigits(
+    v,
+    [8, 10, 14],
+    (d) => d.length > 13 || rosstatKey(d.slice(0, -1)) === +d.slice(-1),
+  )
 }
 
 /**
@@ -19,7 +22,7 @@ export function validateOkpo(v: string): ValidationResult<CommonError> {
  * is published separately and is not part of the code.
  */
 export function validateOkato(v: string): ValidationResult<FormatError> {
-  return validateDigits(v, [2, 5, 8, 11], () => true) as ValidationResult<FormatError>
+  return validateDigits(v, [2, 5, 8, 11], anyDigits) as ValidationResult<FormatError>
 }
 
 /**
@@ -27,5 +30,5 @@ export function validateOkato(v: string): ValidationResult<FormatError> {
  * published separately and is not part of the code.
  */
 export function validateOktmo(v: string): ValidationResult<FormatError> {
-  return validateDigits(v, [8, 11], () => true) as ValidationResult<FormatError>
+  return validateDigits(v, [8, 11], anyDigits) as ValidationResult<FormatError>
 }

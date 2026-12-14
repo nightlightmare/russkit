@@ -31,6 +31,11 @@ const requisites = (m) => {
     region: '777',
   })
   assert.equal(m.validatePlate('А000ВС77').error, 'wrong_format')
+  assert.deepEqual(m.validateOkpo('4729 6611'), { valid: true, normalized: '47296611' })
+  assert.equal(m.validateOkpo('47296612').error, 'checksum')
+  assert.equal(m.validateOkpo('12345678901234').valid, true)
+  assert.equal(m.validateOkato('45 286 560 000').normalized, '45286560000')
+  assert.equal(m.validateOktmo('453820').error, 'wrong_length')
 }
 const words = (m) => {
   assert.equal(m.numberToWords(21_000n), 'двадцать одна тысяча')
