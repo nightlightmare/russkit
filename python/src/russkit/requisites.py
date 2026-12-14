@@ -1,4 +1,4 @@
-"""Validation of Russian requisites: INN, KPP, OGRN, OGRNIP, SNILS, BIK and bank accounts.
+"""Validation of Russian requisites: INN, KPP, OGRN, OGRNIP, SNILS, BIK, bank accounts, plates.
 
 Validators never raise: they return a `ValidationResult` with the normalized value or an error
 code. `messages` maps every code to a default Russian text.
@@ -21,6 +21,8 @@ __all__ = [
     "InnKind",
     "InnResult",
     "KppError",
+    "PlateError",
+    "PlateResult",
     "RequisitesError",
     "ValidationResult",
     "format_snils",
@@ -32,6 +34,7 @@ __all__ = [
     "validate_kpp",
     "validate_ogrn",
     "validate_ogrnip",
+    "validate_plate",
     "validate_snils",
 ]
 
@@ -41,6 +44,8 @@ KppError = Literal["empty", "wrong_format"]
 """Error codes of `validate_kpp`."""
 BikError = Literal["empty", "not_digits", "wrong_length", "wrong_prefix"]
 """Error codes of `validate_bik`."""
+PlateError = Literal["empty", "wrong_format"]
+"""Error codes of `validate_plate`."""
 AccountError = Literal["empty", "not_digits", "wrong_length", "checksum", "invalid_bik"]
 """Error codes of `validate_account` and `validate_corr_account`."""
 RequisitesError = Literal[
@@ -75,6 +80,13 @@ class InnResult(ValidationResult[CommonError]):
     """Result of `validate_inn`; a valid result also carries the `kind`."""
 
     kind: InnKind | None = None
+
+
+@dataclass(frozen=True)
+class PlateResult(ValidationResult[PlateError]):
+    """Result of `validate_plate`; a valid result also carries the plate `region` code."""
+
+    region: str | None = None
 
 
 # Whitespace (as JavaScript's `\s`) and the hyphen/dash family: -, U+2010–U+2015, U+2212, U+FF0D.
@@ -237,6 +249,40 @@ def validate_account(account: str, bik: str) -> ValidationResult[AccountError]:
 def validate_corr_account(account: str, bik: str) -> ValidationResult[AccountError]:
     """Validate a correspondent account: the key is `0` + digits 5–6 of the BIK + the account."""
     return _check_account(account, bik, lambda b: "0" + b[4:6])
+
+
+_PLATE_LETTERS = "АВЕКМНОРСТУХ"
+"""The plate alphabet: the 12 Cyrillic letters with Latin look-alikes (GOST R 50577)."""
+_LATIN_TWINS = str.maketrans("ABEKMHOPCTYX", _PLATE_LETTERS)
+
+
+def _to_plate_letters(v: str) -> str:
+    """Upper-case and map the Latin twins A B E K M H O P C T Y X to Cyrillic."""
+    return v.upper().translate(_LATIN_TWINS)
+
+
+_L = f"[{_PLATE_LETTERS}]"
+# Letter, 3 digits other than 000, 2 letters; region: 2 digits, or 3 digits starting with 1–9.
+_PLATE = re.compile(f"{_L}(?!000)[0-9]{{3}}{_L}{{2}}([0-9]{{2}}|[1-9][0-9]{{2}})")
+
+
+def validate_plate(v: str) -> PlateResult:
+    """Validate a type 1 licence plate of GOST R 50577 (private cars): `А123ВС77`, `А123ВС777`.
+
+    Latin twins of the plate letters are mapped to Cyrillic, lower case is upper-cased, and
+    spaces, dashes and the `|` separator are removed. A valid result carries the plate `region`
+    code as written (`'77'`, `'777'`), not a subject code.
+
+    >>> validate_plate("a123bc 777")
+    PlateResult(valid=True, normalized='А123ВС777', error=None, region='777')
+    """
+    d = _to_plate_letters(_normalize(v).replace("|", ""))
+    if not d:
+        return PlateResult(False, error="empty")
+    m = _PLATE.fullmatch(d)
+    if m:
+        return PlateResult(True, normalized=d, region=m[1])
+    return PlateResult(False, error="wrong_format")
 
 
 messages: Mapping[RequisitesError, str] = MappingProxyType(

@@ -25,6 +25,10 @@ published to PyPI from `py-v<version>` tags (ADR 0016).
 - New module `russkit.regions`: `region_name("77")` → «г. Москва»; `regions` is a read-only
   mapping (`MappingProxyType`) from the two-digit FNS subject codes of the 89 federal subjects to
   their official names. Re-exported from `russkit`.
+- `russkit.requisites`: `validate_plate(v)` checks a GOST R 50577 type 1 licence plate
+  (`А123ВС77`, `А123ВС777`): Latin twins map to Cyrillic, lower case is upper-cased, spaces,
+  dashes and `|` are removed. Returns `PlateResult` with the plate `region` code as written.
+  New `PlateError` literal type.
 
 ## 0.1.0
 
