@@ -1,0 +1,49 @@
+# 19. Requisites: rules for the stage 2 identifiers
+
+Date: 2026-12-14. Status: accepted.
+
+## Context
+
+`docs/spec.md` §10 lists OKPO, OKTMO, OKATO ("formats, and check digits for those that have
+them"), the OMS policy and card numbers (Luhn), KIO, passport, driver's licence, STS and PTS
+formats, licence plates, VIN (optional check digit) and "KPP validation that takes the
+registration reason code into account". A wrong check rule rejects real values, which is worse
+than no check.
+
+## Decision
+
+- **OKPO**: 8 digits (legal entities) or 10 (sole proprietors) with a check digit by the Rosstat
+  method: weights 1, 2, 3… (cycling 1–10) over the preceding digits, sum mod 11; on remainder 10,
+  weights 3, 4, 5… (cycling) and mod 11 again; still 10 → 0. Reference `47296611`. 14-digit codes
+  of separate subdivisions are accepted by format only: no authoritative check rule was found.
+- **OKATO** (2, 5, 8 or 11 digits) and **OKTMO** (8 or 11 digits): format only. Their control
+  numbers are published in a separate column and are not written as part of the code.
+- **OMS policy**: 16 digits, Luhn. The FFOMS rule for the unified policy number (double the number
+  formed by the odd-position digits from the right, add the remaining digits, sum the digits,
+  complement to 10) is arithmetically the same as Luhn.
+- **Bank card**: 13–19 digits, Luhn; no payment-system detection.
+- **KIO**: 5 digits, no check digit. Foreign organizations with an INN starting `9909` are
+  covered by `validateInn` and `innInfo`.
+- **Passport**: 10 digits (series 4 + number 6), no series semantics; `formatPassport` prints
+  `45 09 123456` like `formatSnils`. **Driver's licence** and **STS**: 2 digits, 2 digits or 2
+  letters of the plate alphabet, 6 digits. **PTS**: paper (2 digits, 2 letters, 6 digits) or
+  electronic (15 digits), reported as `kind`.
+- **Licence plate**: type 1 of GOST R 50577 only (letter, 3 digits, 2 letters, region of 2 digits
+  or 3 digits starting with 1–9; `000` is invalid). The plate alphabet is А В Е К М Н О Р С Т У Х;
+  Latin twins are mapped to Cyrillic in `normalized`. `region` is the plate region code as
+  written, not a subject code.
+- **VIN**: 17 characters of `0-9A-Z` without I, O, Q; Cyrillic look-alikes are mapped to Latin
+  first. The ISO 3779 / 49 CFR 565 check digit (position 9) is checked only with `{ checkDigit:
+  true }`, because only North American VINs must have one.
+- **KPP**: the reason code `00` is now `wrong_format`; digits and Latin letters stay allowed (ADR
+  0005). `kppInfo` reports `foreign: true` for numeric reasons 51–99 (01–50 and letters are
+  Russian organizations).
+- **No new error codes**: every new validator uses `empty`, `not_digits`, `wrong_length`,
+  `checksum` or `wrong_format`, so `RequisitesError` and `messages` are unchanged. Normalization
+  and error precedence follow ADR 0004; letter-bearing values are also upper-cased.
+
+## Consequences
+
+A 14-digit OKPO with a typo is accepted; when real samples confirm a rule, adding the check is a
+minor change. The KPP change can turn a previously valid `XXXX00XXX` into `wrong_format`; no
+such KPP is issued, so the changeset notes it as a fix.

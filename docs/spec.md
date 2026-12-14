@@ -95,6 +95,57 @@ An input string (`'1234.56'`, `'1 234,56'`) is parsed without loss to avoid floa
 
 Note (maintainer decision, PR #9): `amount` in `amountInWords` is always in major units (rubles), `bigint` included. A whole number of minor units (kopecks) is passed to `amountInWordsFromMinor`, and the number of digits comes from the currency's `minorUnits`; a non-integer value gives a `RangeError`. `minor: 'none'` drops the kopecks without rounding. A number is read through `String(n)` with round half up; exponential notation gives a `RangeError`. Range: up to quintillions (less than 10^21).
 
+**Stage 2 additions** (design: `docs/design/stage-2.md` §B–F; ADR 0018, ADR 0022). They are separate
+exports, so the typical import `{ amountInWords, numberToWords }` is unchanged.
+
+```ts
+type Case = 'nominative' | 'genitive' | 'dative' | 'accusative' | 'instrumental' | 'prepositional';
+
+// Cardinal numerals in a case; every word declines. `animate` affects the accusative of 1–4 only.
+function declineNumber(n: number | bigint, grammaticalCase: Case, opts?: { gender?: Gender; animate?: boolean }): string;
+// declineNumber(30, 'genitive') → 'тридцати'
+// declineNumber(2345, 'instrumental', { gender: 'f' }) → 'двумя тысячами тремястами сорока пятью'
+// declineNumber(2, 'accusative', { animate: true }) → 'двух'
+
+// Ordinal numerals; only the last word is ordinal; round scales fuse: 2000 → 'двухтысячный'.
+function ordinalToWords(n: number | bigint, opts?: {
+  gender?: Gender; plural?: boolean; case?: Case; animate?: boolean;
+}): string;
+// ordinalToWords(21, { gender: 'n' }) → 'двадцать первое'
+// ordinalToWords(2027, { case: 'genitive' }) → 'две тысячи двадцать седьмого'
+
+// Dates for contracts. A string must be 'YYYY-MM-DD'; a Date is read with local getters.
+function dateToWords(date: Date | string, opts?: {
+  day?: 'words' | 'digits'; year?: 'words' | 'digits'; case?: Case;
+}): string;
+// dateToWords('2027-01-01') → 'первое января две тысячи двадцать седьмого года'
+// dateToWords('2027-01-01', { case: 'genitive', year: 'digits' }) → 'первого января 2027 года'
+
+// Decimal fractions as written (no rounding, at most 6 fraction digits).
+function decimalToWords(value: number | string | bigint, opts?: { unit?: { forms: Forms; gender: Gender } }): string;
+function percentToWords(value: number | string | bigint): string;
+// percentToWords('12.5') → 'двенадцать целых пять десятых процента'
+// percentToWords(22) → 'двадцать два процента'
+// decimalToWords('0.25') → 'ноль целых двадцать пять сотых'
+
+// Amount in words with VAT. `rate` is required (no default); null means «без НДС».
+function amountWithVat(amount: number | string | bigint, opts: AmountOptions & {
+  rate: number | string | null;
+  vat?: 'included' | 'added';   // default 'included'
+}): string;
+// amountWithVat('12200', { rate: 22 })
+//   → 'Двенадцать тысяч двести рублей 00 копеек, в том числе НДС 22 % — две тысячи двести рублей 00 копеек'
+//   (U+00A0 between 22 and %)
+// amountWithVat('100', { rate: null }) → 'Сто рублей 00 копеек, без НДС'
+```
+
+Rules (details in the ADRs): oblique cases decline every word, scale nouns take the singular after 1 and
+the plural after 2+ («двух тысяч»); `е` is written, not `ё` (трех, четырех); «минус» is not declined.
+Dates decline only the day; the month is genitive and the year is «… года». Decimals: целая/целых,
+десятая…миллионная, feminine numerals; after a fraction the unit takes `forms[1]`. VAT is computed exactly
+in minor units: included `round(total · rate / (100 + rate))`, added `round(net · rate / 100)`, round half
+up. Invalid input throws `RangeError`, as for `numberToWords` and `amountInWords`.
+
 ### 4.3 `russkit/requisites`
 
 ```ts
@@ -122,6 +173,60 @@ const messages: Record<string, string>;    // { checksum: 'Неверное ко
 
 `normalized` holds the value without spaces or hyphens, ready to be stored in the database.
 
+**Stage 2 additions** (design: `docs/design/stage-2.md` §G–K; ADR 0019, ADR 0020). All use the existing
+error codes, so `RequisitesError` and `messages` do not change; the typical import (the functions above)
+is unchanged.
+
+```ts
+// Classifier codes
+function validateOkpo(v: string): ValidationResult<CommonError>;   // 8 or 10 digits with check digit; 14 by format
+function validateOkato(v: string): ValidationResult<'empty' | 'not_digits' | 'wrong_length'>;  // 2, 5, 8, 11 digits
+function validateOktmo(v: string): ValidationResult<'empty' | 'not_digits' | 'wrong_length'>;  // 8, 11 digits
+
+// Luhn identifiers and KIO
+function validateOmsPolicy(v: string): ValidationResult<CommonError>;  // 16 digits, Luhn
+function validateCard(v: string): ValidationResult<CommonError>;       // 13–19 digits, Luhn
+function validateKio(v: string): ValidationResult<'empty' | 'not_digits' | 'wrong_length'>;  // 5 digits
+
+// Documents (formats only, no database lookups)
+function validatePassport(v: string): ValidationResult<'empty' | 'not_digits' | 'wrong_length'>;  // 10 digits
+function formatPassport(v: string): string;          // '4509123456' → '45 09 123456'; other input unchanged
+function validateDriverLicense(v: string): ValidationResult<'empty' | 'wrong_format'>;  // '9999123456', '77АВ123456'
+function validateSts(v: string): ValidationResult<'empty' | 'wrong_format'>;            // same layout
+function validatePts(v: string): ValidationResult<'empty' | 'wrong_format'> & { kind?: 'paper' | 'electronic' };
+
+// Vehicles
+function validatePlate(v: string): ValidationResult<'empty' | 'wrong_format'> & { region?: string };
+// validatePlate('a123bc 777') → { valid: true, normalized: 'А123ВС777', region: '777' }
+function validateVin(v: string, opts?: { checkDigit?: boolean }): ValidationResult<'empty' | 'wrong_format' | 'checksum'>;
+
+// Derived information (null when the matching validator rejects the input)
+function innInfo(v: string): { kind: 'legal' | 'individual'; region: string; taxOffice: string; foreign: boolean } | null;
+function ogrnInfo(v: string): { kind: 'legal' | 'individual'; region: string; year: number } | null;
+function kppInfo(v: string): { region: string; taxOffice: string; reason: string; foreign: boolean } | null;
+// innInfo('7707083893') → { kind: 'legal', region: '77', taxOffice: '7707', foreign: false }
+// ogrnInfo('1027700132195') → { kind: 'legal', region: '77', year: 2002 }
+```
+
+| Identifier | Rule |
+|---|---|
+| OKPO | 8 or 10 digits; weights 1, 2, 3… (cycling 1–10), sum mod 11; remainder 10 → weights 3, 4, 5… (cycling), mod 11; still 10 → 0. 14 digits: format only. Reference `47296611` |
+| OKATO, OKTMO | format only; their control numbers are not written as part of the code |
+| OMS policy | 16 digits, Luhn (the FFOMS rule is arithmetically identical) |
+| Bank card | 13–19 digits, Luhn |
+| KIO | 5 digits, no check digit |
+| Passport | 10 digits (series 4 + number 6) |
+| Driver's licence, STS | 2 digits + 2 digits or 2 plate letters + 6 digits |
+| PTS | paper: 2 digits + 2 plate letters + 6 digits; electronic: 15 digits |
+| Licence plate | GOST R 50577 type 1: letter, 3 digits (not `000`), 2 letters, region (2 digits, or 3 starting 1–9). Letters А В Е К М Н О Р С Т У Х; Latin twins are mapped to Cyrillic |
+| VIN | 17 of `0-9A-Z` without I, O, Q; Cyrillic look-alikes mapped to Latin; check digit (position 9, ISO 3779 / 49 CFR 565) only with `checkDigit: true` |
+| KPP | reason code `00` is `wrong_format` (in addition to ADR 0005) |
+| `innInfo` | region = digits 1–2, taxOffice = digits 1–4, `foreign` for a 10-digit INN starting `9909` |
+| `ogrnInfo` | 13 digits starting 1 or 5 → legal, 15 digits starting 3 → individual, else `null`; year = 2000 + digits 2–3; region = digits 4–5 |
+| `kppInfo` | region = digits 1–2, taxOffice = digits 1–4, reason = characters 5–6; `foreign` for numeric 51–99 |
+
+A **region** is the two-digit subject code used by the FNS; names come from `russkit/regions` (§4.6).
+
 ### 4.4 `russkit/phone`
 
 ```ts
@@ -142,6 +247,53 @@ function formatAsYouType(partial: string): { value: string; digits: string; comp
 ```
 
 Accepted formats are `8 912 345 67 89`, `+7(912)3456789`, `79123456789`, `9123456789`, `+7 8 912…` (extra eight), as well as letters and other junk characters, which are dropped.
+
+**Stage 2 addition** (ADR 0021):
+
+```ts
+// Subject code of a Russian landline number whose ABC code belongs to one subject; null otherwise
+// (mobile, 8xx, Kazakhstan, shared codes, unparsable input).
+function phoneRegion(input: string): string | null;
+// phoneRegion('+7 (495) 123-45-67') → '77'
+```
+
+### 4.5 `russkit/names`
+
+```ts
+interface FullName { last?: string; first?: string; middle?: string }
+
+function declineName(name: FullName, grammaticalCase: Case, opts?: { gender?: 'm' | 'f' }): FullName;
+// declineName({ last: 'Иванов', first: 'Иван', middle: 'Иванович' }, 'dative')
+//   → { last: 'Иванову', first: 'Ивану', middle: 'Ивановичу' }
+// declineName({ last: 'Шмидт', first: 'Анна' }, 'dative') → { last: 'Шмидт', first: 'Анне' }
+function detectGender(name: FullName): 'm' | 'f' | null;
+```
+
+The result has the same keys as the input. Gender comes from `opts.gender`, else the patronymic, else the
+last name, else the first name; if still unknown, gender-neutral rules apply (consonant-final last names
+stay unchanged). Rules are derived from the MIT-licensed `petrovich-rules`. Indeclinable names, double last
+names, Turkic patronymic particles, the capitalization of each part and `ё` are handled as in ADR 0023.
+Never throws for strings; an unknown case or gender throws `RangeError`.
+
+### 4.6 `russkit/regions`
+
+```ts
+const regions: Readonly<Record<string, string>>;   // { '77': 'г. Москва', '02': 'Республика Башкортостан', … }
+function regionName(code: string): string | undefined;
+```
+
+FNS subject codes 01–89 and 91–95 with official names; service codes such as `99` have no name (ADR 0020).
+
+### 4.7 `russkit/phone-operators`
+
+```ts
+function phoneOperator(input: string): { operator: string; region: string; inn?: string } | null;
+const dataVersion: string;   // registry date, 'YYYY-MM-DD'
+```
+
+For RU mobile (DEF 9xx) numbers: the operator the range was allocated to and the registry's region text.
+Ported numbers are not detected. The data comes from the numbering-plan registry of the Ministry of Digital
+Development, is refreshed by a monthly pull request, and is not re-exported from the root entry (ADR 0021).
 
 ## 5. Architecture
 
@@ -167,10 +319,21 @@ russkit/
 │  │  ├─ normalize.ts      # cleanup, handling of 8/7/+7
 │  │  ├─ ranges.ts         # codes: 9xx — RU mobile, 3xx/4xx/8xx — landline, 6xx/7xx — KZ
 │  │  ├─ format.ts
+│  │  ├─ regions.ts        # stage 2: ABC code → subject code (generated)
 │  │  └─ index.ts
+│  ├─ phone-operators/     # stage 2: generated registry data + lookup; not in the root entry
+│  ├─ names/               # stage 2: rules, gender detection, declension
+│  ├─ regions/             # stage 2: subject code → name
+│  ├─ shared/case.ts       # stage 2: the `Case` type
 │  └─ index.ts
-└─ package.json            # exports: ".", "./plural", "./words", "./requisites", "./phone"
+├─ scripts/phone-data.mjs  # stage 2: registry → src/phone/regions.ts, src/phone-operators/data.ts, Python data
+├─ site/                   # demo site (Vite), deployed to GitHub Pages
+└─ package.json            # exports: ".", "./plural", "./words", "./requisites", "./phone",
+                           #          "./names", "./regions", "./phone-operators"
 ```
+
+Stage 2 words files: `cases.ts` (oblique forms), `ordinal.ts`, `date.ts`, `fraction.ts`, `vat.ts`. Stage 2
+requisites files: `classifiers.ts`, `luhn.ts`, `documents.ts`, `plate.ts`, `vin.ts`, `info.ts`.
 
 **Checksum algorithms** (implemented and verified against reference values):
 
@@ -190,10 +353,37 @@ For OGRN and OGRNIP, division of large numbers is done with `BigInt` or a digit-
 
 **Other decisions:**
 
-- The `words` module depends on `plural`; the other modules are independent.
+- The `words` module depends on `plural`; the other modules are independent. `words` and `names` share the private `Case` type. `russkit/regions` is a data table that callers combine with `requisites` and `phone`; neither imports it.
 - Error texts are separate from codes: validators return codes, and `messages` gives default Russian texts. This helps with i18n and with forms that have their own wording.
 - Phone code ranges are stored as a compact prefix table; data about specific operators is not part of the core (it changes because of number porting and inflates the size).
 - **Size budget:** plural ≤ 0.4 KB, words ≤ 1.5 KB, requisites ≤ 1.2 KB, phone ≤ 1 KB min+gzip. A module's budget applies to its typical import (for example, `plural` without `units`, `words` as `{ amountInWords, numberToWords }`); the full subpath with all exports has its own limit in `size-limit`.
+- **Stage 2 budgets** (min+gzip, upper bounds; ADR 0017). The typical imports above are frozen. Each new
+  feature has its own size-limit entry:
+
+  | size-limit entry | `import` | Limit |
+  |---|---|---|
+  | `./words declineNumber` | `{ declineNumber }` | 1.4 kB |
+  | `./words ordinalToWords` | `{ ordinalToWords }` | 1.5 kB |
+  | `./words dateToWords` | `{ dateToWords }` | 1.7 kB |
+  | `./words decimalToWords` | `{ decimalToWords, percentToWords }` | 1.6 kB |
+  | `./words amountWithVat` | `{ amountWithVat }` | 1.8 kB |
+  | `./words, all exports` | everything | 3.2 kB |
+  | `./requisites` | the v0.1 exports (explicit list) | 1.2 kB |
+  | `./requisites classifiers` | `{ validateOkpo, validateOkato, validateOktmo }` | 400 B |
+  | `./requisites luhn` | `{ validateOmsPolicy, validateCard, validateKio }` | 350 B |
+  | `./requisites documents` | `{ validatePassport, formatPassport, validateDriverLicense, validateSts, validatePts }` | 500 B |
+  | `./requisites plate` | `{ validatePlate }` | 400 B |
+  | `./requisites vin` | `{ validateVin }` | 450 B |
+  | `./requisites info` | `{ innInfo, ogrnInfo, kppInfo }` | 800 B |
+  | `./requisites, all exports` | everything | 3 kB |
+  | `./phone` | the v0.3 exports (explicit list) | 1 kB |
+  | `./phone region` | `{ phoneRegion }` | 1 kB |
+  | `./phone, all exports` | everything | 1.5 kB |
+  | `./names` | `{ declineName }` | 3 kB |
+  | `./names, all exports` | everything | 3.2 kB |
+  | `./regions` | everything | 1.6 kB |
+  | `./phone-operators` | everything | measured + 15 %, at most 60 kB |
+  | `.` | everything | sum of the full-subpath limits it re-exports (not phone-operators) |
 
 ## 6. Test plan
 
@@ -227,8 +417,39 @@ For OGRN and OGRNIP, division of large numbers is done with `BigInt` or a digit-
 ### 6.5 General
 
 - Matrix: Vitest on Node 22/24, a `dist` smoke test on Node 20, Bun and Deno, browsers.
-- 100 % line coverage for `requisites` and `plural`, ≥ 95 % for the rest.
+- 100 % line coverage for `requisites` and `plural`, ≥ 95 % for the rest (including `names`, `regions`, `phone-operators`).
 - `publint`, `attw`, `size-limit`.
+
+### 6.6 Stage 2
+
+Shared fixtures go into one file per feature, `fixtures/<module>-<feature>.json` (ADR 0017).
+
+- **Numerals in cases**: hand-written tables for 0–30, round tens and hundreds, 1000/2000/5000/21 000 and
+  a few composite numbers in all six cases and three genders; animate accusative of 1–4 and of composites
+  (22 keeps the nominative). Property: `declineNumber(n, 'nominative', o)` equals `numberToWords(n, o)`;
+  every word comes from the case dictionary; no double spaces.
+- **Ordinals**: 0–120, round numbers up to 10^18 (тысячный, двухтысячный, двадцатиоднотысячный,
+  стотысячный, миллионный), третий in all cases, every gender and the plural, animacy. Property: the
+  output differs from `numberToWords(n)` only in its last word.
+- **Dates**: every day of a leap and a non-leap year in nominative; all cases for a few dates; `Date`
+  input versus string; invalid dates and formats throw.
+- **Decimals and percents**: 1–6 fraction digits, trailing zeros kept, zero integer part, negative values,
+  units of each gender, more than 6 digits and exponent forms throw. Property: integer inputs give the
+  same words as `numberToWords` followed by the plural form of the unit.
+- **VAT**: 22 %, 10 %, 0 %, 5 %, 7 %, `'7.5'`, `null`; included and added; rounding half up at the kopeck
+  boundary; other currencies. Property: for random amounts and rates, the included VAT is never more than
+  the amount and `added` total minus VAT equals the input.
+- **Requisites**: reference values per identifier; mutation tests for every checked code (OKPO, OMS,
+  card, VIN with `checkDigit`), documented collisions excepted; generators of valid OKPO, OMS, card numbers
+  and VINs → always valid; look-alike and case tables for plates, VIN and document series; the KPP `00`
+  reason; info functions for valid and invalid input.
+- **Regions**: the code list matches the FNS reference; every code has a non-empty name.
+- **Phone region and operators**: known landline codes (495, 499, 812, 343…), mobile and 8xx → `null`;
+  operator lookups at the start, end and middle of several ranges and in gaps; the encoder round trip in
+  the script's own test; no network access in tests.
+- **Names**: 500+ cases (all six cases of 80+ full names covering every rule group and exception class),
+  gender detection, gender-neutral fallback, capitalization and `ё` preserved. Property: the nominative is
+  the identity.
 
 ## 7. README for GitHub
 
@@ -342,7 +563,10 @@ Russian-specific utilities: plural forms, amount in words for invoices, checksum
     "./plural":      { "types": "./dist/plural.d.ts",     "import": "./dist/plural.js",     "require": "./dist/plural.cjs" },
     "./words":       { "types": "./dist/words.d.ts",      "import": "./dist/words.js",      "require": "./dist/words.cjs" },
     "./requisites":  { "types": "./dist/requisites.d.ts", "import": "./dist/requisites.js", "require": "./dist/requisites.cjs" },
-    "./phone":       { "types": "./dist/phone.d.ts",      "import": "./dist/phone.js",      "require": "./dist/phone.cjs" }
+    "./phone":       { "types": "./dist/phone.d.ts",      "import": "./dist/phone.js",      "require": "./dist/phone.cjs" },
+    "./names":       { "types": "./dist/names.d.ts",      "import": "./dist/names.js",      "require": "./dist/names.cjs" },
+    "./regions":     { "types": "./dist/regions.d.ts",    "import": "./dist/regions.js",    "require": "./dist/regions.cjs" },
+    "./phone-operators": { "types": "./dist/phone-operators.d.ts", "import": "./dist/phone-operators.js", "require": "./dist/phone-operators.cjs" }
   }
 }
 ```
@@ -416,6 +640,11 @@ Shared test fixtures (JSON with reference values for all modules) live in one re
 
 ### Stage 2: deepening the modules
 
+Designed in `docs/design/stage-2.md` (ADR 0017–0023); the API is in §4.2–§4.7, the budgets in §5 and the
+tests in §6.6. Where the design differs from the sketches below, the design wins: numerals in cases are a
+separate `declineNumber` (the `numberToWords` typical import is frozen), and the region is a subject code
+with names in `russkit/regions`.
+
 - **`russkit/words`:**
   - declension of numerals by case (`numberToWords(5, { case: 'genitive' })` → «пяти»), needed for legal texts («в течение тридцати дней»);
   - ordinal numerals («двадцать первое мая»);
@@ -455,7 +684,7 @@ Shared test fixtures (JSON with reference values for all modules) live in one re
 ### Stage 5: promotion
 
 - An article on Habr: «Как правильно проверять реквизиты в формах: контрольные суммы, о которых вы не знали» ("How to validate requisites in forms properly: checksums you did not know about").
-- An online demo on GitHub Pages: requisites validation and amounts in words (an SEO page in its own right, with traffic from search).
+- An online demo on GitHub Pages: requisites validation, amounts in words and phone formatting (an SEO page in its own right, with traffic from search). Russian UI, three pages at https://nightlightmare.github.io/russkit/ (`/`, `/summa-propisyu/`, `/telefon/`), built from `site/` with Vite and deployed by `pages.yml`; ADR 0024.
 - Posts in Russian-language Telegram channels for frontend and backend developers.
 
 ### Metrics
