@@ -293,6 +293,44 @@
     },
     {
       "call": "amountWithVat",
+      "args": ["122"],
+      "opts": {
+        "rate": 22,
+        "currency": {
+          "major": {
+            "forms": ["балл", "балла", "баллов"],
+            "gender": "m"
+          },
+          "minor": {
+            "forms": ["сотая", "сотые", "сотых"],
+            "gender": "f"
+          },
+          "minorUnits": 0
+        }
+      },
+      "returns": "Сто двадцать два балла, в том числе НДС 22 % — двадцать два балла"
+    },
+    {
+      "call": "amountWithVat",
+      "args": ["100.4"],
+      "opts": {
+        "rate": 22,
+        "currency": {
+          "major": {
+            "forms": ["балл", "балла", "баллов"],
+            "gender": "m"
+          },
+          "minor": {
+            "forms": ["сотая", "сотые", "сотых"],
+            "gender": "f"
+          },
+          "minorUnits": 0
+        }
+      },
+      "returns": "Сто баллов, в том числе НДС 22 % — восемнадцать баллов"
+    },
+    {
+      "call": "amountWithVat",
       "args": ["100.01"],
       "opts": {
         "rate": 20,
