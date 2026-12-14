@@ -1,6 +1,7 @@
 import { groups, INTERNATIONAL, MASK } from './format'
 import { digitsOf, hasPlus, nationalNumber } from './normalize'
 import { classify, type PhoneCountry, type PhoneType } from './ranges'
+import { ABC_REGIONS } from './regions'
 
 export type { PhoneCountry, PhoneType } from './ranges'
 
@@ -86,4 +87,20 @@ export function formatAsYouType(partial: string): {
     digits: d,
     complete: d.length > 9 && !!classify(d),
   }
+}
+
+/**
+ * The FNS subject code (`russkit/regions`) of a Russian landline number whose ABC code belongs to
+ * one subject in the numbering-plan registry: `'+7 (495) 123-45-67'` → `'77'`, `812` → `'78'`.
+ * `null` for mobile and non-geographic (8xx) numbers, Kazakhstan, codes shared by several
+ * subjects and input `parsePhone` rejects. A code belongs to the subject that holds at least two
+ * thirds of its numbers (ADR 0021), so a minority of numbers of a code may be in a neighbouring
+ * subject (Moscow-oblast numbers in 495).
+ */
+export function phoneRegion(input: string): string | null {
+  const abc = nationalNumber(input)?.slice(0, 3)
+  if (abc)
+    for (let i = 0; i < ABC_REGIONS.length; i += 5)
+      if (ABC_REGIONS.startsWith(abc, i)) return ABC_REGIONS.slice(i + 3, i + 5)
+  return null
 }

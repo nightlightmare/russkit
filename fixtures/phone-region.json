@@ -1,0 +1,44 @@
+{
+  "description": "Reference cases for phoneRegion / phone_region (russkit/phone), shared by the TypeScript and Python test suites. Format: fixtures/README.md (ADR 0014); one file per stage 2 feature (ADR 0017). The region is the FNS subject code of the subject that holds at least two thirds of the ABC code's numbering capacity in the registry (ADR 0021, amendment).",
+  "sameNumber": {
+    "description": "Formats of one Moscow landline number: every input gives `region`.",
+    "region": "77",
+    "inputs": [
+      "+7 (495) 123-45-67",
+      "8 495 123 45 67",
+      "84951234567",
+      "74951234567",
+      "4951234567",
+      "+7 8 495 123-45-67",
+      "тел.: +7 495 123-45-67 (офис)",
+      "＋７ ４９５ １２３ ４５ ６７"
+    ]
+  },
+  "cases": [
+    { "call": "phoneRegion", "args": ["+7 (495) 123-45-67"], "returns": "77" },
+    { "call": "phoneRegion", "args": ["8 (499) 123-45-67"], "returns": "77" },
+    { "call": "phoneRegion", "args": ["+7 812 123-45-67"], "returns": "78" },
+    { "call": "phoneRegion", "args": ["8 343 123-45-67"], "returns": "66" },
+    { "call": "phoneRegion", "args": ["+7 (843) 123-45-67"], "returns": "16" },
+    { "call": "phoneRegion", "args": ["+7 (383) 123-45-67"], "returns": "54" },
+    { "call": "phoneRegion", "args": ["+7 (365) 212-34-56"], "returns": "91" },
+    { "call": "phoneRegion", "args": ["+7 (869) 212-34-56"], "returns": "92" },
+    { "call": "phoneRegion", "args": ["+7 (498) 123-45-67"], "returns": "50" },
+    { "call": "phoneRegion", "args": ["+7 (813) 123-45-67"], "returns": "47" },
+    { "call": "phoneRegion", "args": ["+7 (818) 123-45-67"], "returns": "29" },
+    { "call": "phoneRegion", "args": ["+7 (349) 123-45-67"], "returns": "89" },
+    { "call": "phoneRegion", "args": ["+7 (877) 212-34-56"], "returns": "01" },
+    { "call": "phoneRegion", "args": ["+7 912 345-67-89"], "returns": null },
+    { "call": "phoneRegion", "args": ["8 800 555-35-35"], "returns": null },
+    { "call": "phoneRegion", "args": ["+7 (809) 123-45-67"], "returns": null },
+    { "call": "phoneRegion", "args": ["+7 (336) 221-23-45"], "returns": null },
+    { "call": "phoneRegion", "args": ["+7 727 123-45-67"], "returns": null },
+    { "call": "phoneRegion", "args": ["+7 701 123 45 67"], "returns": null },
+    { "call": "phoneRegion", "args": ["+7 (495) 123-45-6"], "returns": null },
+    { "call": "phoneRegion", "args": ["+7 (495) 123-45-678"], "returns": null },
+    { "call": "phoneRegion", "args": ["+1 495 123 45 67"], "returns": null },
+    { "call": "phoneRegion", "args": ["+7 (100) 123-45-67"], "returns": null },
+    { "call": "phoneRegion", "args": ["абв"], "returns": null },
+    { "call": "phoneRegion", "args": [""], "returns": null }
+  ]
+}
