@@ -1,7 +1,6 @@
 {
   "name": "russkit",
   "version": "0.0.0",
-  "private": true,
   "description": "Russian dev toolkit: plural forms, amount in words (сумма прописью), INN/OGRN/SNILS/BIK/account validation, +7 phones. Zero deps.",
   "keywords": [
     "bik",
