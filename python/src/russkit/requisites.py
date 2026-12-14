@@ -1,4 +1,4 @@
-"""Validation of Russian requisites: INN, KPP, OGRN, SNILS, BIK, accounts, OKPO, OKATO, OKTMO, plates.
+"""Validation of Russian requisites: INN, KPP, OGRN, SNILS, BIK, accounts, OKPO, OKATO, plates.
 
 Validators never raise: they return a `ValidationResult` with the normalized value or an error
 code. `messages` maps every code to a default Russian text.

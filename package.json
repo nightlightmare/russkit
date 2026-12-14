@@ -210,10 +210,10 @@
       "name": "./requisites plate",
       "path": "dist/requisites.js",
       "import": "{ validatePlate }",
-        "gzip": true,
-        "limit": "400 B"
-      },
-      {
+      "gzip": true,
+      "limit": "400 B"
+    },
+    {
       "name": "./requisites classifiers",
       "path": "dist/requisites.js",
       "import": "{ validateOkpo, validateOkato, validateOktmo }",

@@ -4,7 +4,7 @@ import type { ValidationResult } from './types'
 
 const L = `[${PLATE_LETTERS}]`
 // Letter, 3 digits other than 000, 2 letters; region: 2 digits, or 3 digits starting with 1–9.
-const PLATE = new RegExp(`^${L}(?!000)\\d{3}${L}{2}(\\d\\d|[1-9]\\d\\d)$`)
+const PLATE = /* @__PURE__ */ new RegExp(`^${L}(?!000)\\d{3}${L}{2}(\\d\\d|[1-9]\\d\\d)$`)
 
 /**
  * Validates a type 1 licence plate of GOST R 50577 (private cars): `А123ВС77`, `А123ВС777`.
