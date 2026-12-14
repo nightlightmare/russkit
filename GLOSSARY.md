@@ -55,6 +55,16 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 - **Indeclinable** (несклоняемое): a noun with one form for every number: евро, тенге.
 - **Round half up**: extra fraction digits are rounded away from zero when the first dropped
   digit is 5 or more (`1.005` → 1.01).
+- **Case** (падеж): `'nominative'` (именительный), `'genitive'` (родительный), `'dative'`
+  (дательный), `'accusative'` (винительный), `'instrumental'` (творительный), `'prepositional'`
+  (предложный). The `Case` type of `declineNumber`, shared with `russkit/names`.
+- **Oblique case** (косвенный падеж): any case but the nominative and the accusative that equals it;
+  in an oblique case every word of a numeral declines: «двух тысяч трехсот сорока пяти».
+- **Animate** (одушевлённое): a noun naming a living being (студент); in the accusative it takes
+  the genitive form of simple 1–4 and of a final один («вижу двух студентов», «двадцать одного
+  студента»), while composites ending in 2–4 keep the nominative («двадцать два студента»).
+- **Simple / composite numeral** (простое / составное числительное): one word (два, сорок) or
+  several (двадцать два, сто один).
 
 ## phone
 

@@ -101,7 +101,7 @@ exports, so the typical import `{ amountInWords, numberToWords }` is unchanged.
 ```ts
 type Case = 'nominative' | 'genitive' | 'dative' | 'accusative' | 'instrumental' | 'prepositional';
 
-// Cardinal numerals in a case; every word declines. `animate` affects the accusative of 1–4 only.
+// Cardinal numerals in a case; every word declines. `animate` affects the accusative of 1–4 and of a final один only (ADR 0018).
 function declineNumber(n: number | bigint, grammaticalCase: Case, opts?: { gender?: Gender; animate?: boolean }): string;
 // declineNumber(30, 'genitive') → 'тридцати'
 // declineNumber(2345, 'instrumental', { gender: 'f' }) → 'двумя тысячами тремястами сорока пятью'
@@ -426,7 +426,7 @@ Shared fixtures go into one file per feature, `fixtures/<module>-<feature>.json`
 
 - **Numerals in cases**: hand-written tables for 0–30, round tens and hundreds, 1000/2000/5000/21 000 and
   a few composite numbers in all six cases and three genders; animate accusative of 1–4 and of composites
-  (22 keeps the nominative). Property: `declineNumber(n, 'nominative', o)` equals `numberToWords(n, o)`;
+  (22 keeps the nominative, 21 → «двадцать одного»). Property: `declineNumber(n, 'nominative', o)` equals `numberToWords(n, o)`;
   every word comes from the case dictionary; no double spaces.
 - **Ordinals**: 0–120, round numbers up to 10^18 (тысячный, двухтысячный, двадцатиоднотысячный,
   стотысячный, миллионный), третий in all cases, every gender and the plural, animacy. Property: the

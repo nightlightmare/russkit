@@ -152,6 +152,8 @@ Animate accusative changes only the _simple_ numerals 1–4: `одного`/`о�
 unaffected. `animate` is ignored for other cases.
 **Why:** correct for both kinds of noun; the composite rule is the one that implementations most
 often get wrong. Recorded in ADR 0018.
+_Amended during implementation (ADR 0018, amendment): a final masculine один of a composite
+numeral also follows animacy («двадцать одного студента»); 2–4 keep the nominative as above._
 
 **9. Q:** How do the words of a composite numeral decline?
 **A:** Every word declines (the literary norm): «двух тысяч трехсот сорока пяти» (gen),

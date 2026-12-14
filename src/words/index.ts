@@ -4,7 +4,9 @@ import { toMinorUnits } from './decimal'
 import { fail, type Gender } from './dictionary'
 import { spell } from './spell'
 
+export type { Case } from '../shared/case'
 export type { Gender } from './dictionary'
+export { declineNumber } from './decline'
 export { type CurrencyCode, type CurrencyDef, currencies } from './currencies'
 
 /** Options of {@link amountInWords}. */
