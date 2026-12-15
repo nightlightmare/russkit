@@ -108,3 +108,34 @@ Date: 2026-12-15.
   To get there the three validators are arrow-function constants, and `normalize` maps
   full-width digits with `String(code - 0xff10)` instead of `String.fromCharCode(code - 0xfee0)`
   (same result, about 7 B less in every `./requisites` entry).
+
+## Amendment: passport, driver's licence, STS and PTS details (issue #24)
+
+Date: 2026-12-15.
+
+- **Normalization.** ADR 0004's `normalize` runs first (whitespace, NBSP, dashes, full-width
+  digits). The driver's licence, STS and PTS are then upper-cased and the Latin twins mapped to
+  Cyrillic, as for plates. Nothing else is removed: `№` or a dot in the input makes the value
+  invalid (`not_digits` for the passport, `wrong_format` for the others).
+- **Errors.** The passport keeps the digit-validator precedence: `empty` → `not_digits` →
+  `wrong_length`. For the other three every mismatch (wrong length, a letter outside the plate
+  alphabet, a mixed digit-letter series, a Latin letter without a Cyrillic twin) is
+  `wrong_format`. A paper PTS with a digit series (`9999123456`) is `wrong_format`: paper PTS
+  series are letters; any 15 digits are an electronic PTS.
+- **One function for two documents.** `validateSts` is the same function as
+  `validateDriverLicense` (`validateSts === validateDriverLicense`); both documents share the
+  layout and a separate function costs bytes in the 500 B budget. Python has two functions.
+- **Shared helper.** The five functions share one private `check(v, pattern, mismatch?)` instead
+  of `validateDigits`, which keeps the `./requisites documents` import at 496 B of its 500 B
+  budget; the passport passes its own mismatch rule (`not_digits` or `wrong_length`).
+- **Tree-shaking of the patterns.** `new RegExp(`…${PLATE_LETTERS}…`)` was kept by the bundler in
+  every import of `russkit/requisites`, even marked `@__PURE__`, because the template literal
+  interpolation might have side effects; the plate pattern was part of the classifiers import.
+  `plate-letters.ts` now exports `plateRegExp(src)`, where `L` stands for one plate letter; called
+  with a string literal and `@__PURE__`, it is dropped from imports that do not use the pattern.
+  `validatePlate` uses it too (its import grows from 353 B to 366 B of 400 B).
+- **Python types.** `validate_passport` returns `ValidationResult[FormatError]` (the same codes as
+  OKATO and OKTMO); `validate_driver_license` and `validate_sts` return
+  `ValidationResult[DocumentError]` with `DocumentError = Literal["empty", "wrong_format"]`;
+  `validate_pts` returns `PtsResult` with `kind: PtsKind | None`, `PtsKind = Literal["paper",
+  "electronic"]`. Patterns use `[0-9]`, not `\d`.

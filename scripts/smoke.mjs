@@ -44,6 +44,17 @@ const requisites = (m) => {
   assert.equal(m.validateOmsPolicy('7700 0000 0000 0008').valid, true)
   assert.equal(m.validateOmsPolicy('770000000000008').error, 'wrong_length')
   assert.equal(m.validateKio('12345').normalized, '12345')
+  assert.deepEqual(m.validatePassport('45 09 123456'), { valid: true, normalized: '4509123456' })
+  assert.equal(m.formatPassport('4509123456'), '45 09 123456')
+  assert.equal(m.formatPassport('45 09 12'), '45 09 12')
+  assert.equal(m.validateDriverLicense('77 ab 123456').normalized, '77АВ123456')
+  assert.equal(m.validateSts('77 БЯ 123456').error, 'wrong_format')
+  assert.deepEqual(m.validatePts('164301000123456'), {
+    valid: true,
+    normalized: '164301000123456',
+    kind: 'electronic',
+  })
+  assert.equal(m.validatePts('77 ав 123456').kind, 'paper')
 }
 const words = (m) => {
   assert.equal(m.numberToWords(21_000n), 'двадцать одна тысяча')

@@ -1,0 +1,685 @@
+{
+  "description": "Reference cases for validatePassport, formatPassport, validateDriverLicense, validateSts and validatePts (russkit/requisites), shared by the TypeScript and Python test suites. Formats only, no database lookups (ADR 0019). Format: fixtures/README.md.",
+  "letters": {
+    "description": "The plate alphabet used in document series and the Latin twins at the same positions; the property tests build series from these strings.",
+    "cyrillic": "АВЕКМНОРСТУХ",
+    "latin": "ABEKMHOPCTYX"
+  },
+  "cases": [
+    {
+      "call": "validatePassport",
+      "args": ["4509123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "4509123456"
+      }
+    },
+    {
+      "call": "validatePassport",
+      "args": ["45 09 123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "4509123456"
+      }
+    },
+    {
+      "call": "validatePassport",
+      "args": ["45-09 123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "4509123456"
+      }
+    },
+    {
+      "call": "validatePassport",
+      "args": [" 45 09 123456 "],
+      "returns": {
+        "valid": true,
+        "normalized": "4509123456"
+      }
+    },
+    {
+      "call": "validatePassport",
+      "args": ["４５０９１２３４５６"],
+      "returns": {
+        "valid": true,
+        "normalized": "4509123456"
+      }
+    },
+    {
+      "call": "validatePassport",
+      "args": [""],
+      "returns": {
+        "valid": false,
+        "error": "empty"
+      }
+    },
+    {
+      "call": "validatePassport",
+      "args": ["  "],
+      "returns": {
+        "valid": false,
+        "error": "empty"
+      }
+    },
+    {
+      "call": "validatePassport",
+      "args": ["45 09 №123456"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validatePassport",
+      "args": ["45АВ123456"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validatePassport",
+      "args": ["450912345"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_length"
+      }
+    },
+    {
+      "call": "validatePassport",
+      "args": ["45091234567"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_length"
+      }
+    },
+    {
+      "call": "formatPassport",
+      "args": ["4509123456"],
+      "returns": "45 09 123456"
+    },
+    {
+      "call": "formatPassport",
+      "args": ["45-09-123456"],
+      "returns": "45 09 123456"
+    },
+    {
+      "call": "formatPassport",
+      "args": ["45 09 123456"],
+      "returns": "45 09 123456"
+    },
+    {
+      "call": "formatPassport",
+      "args": ["４５０９１２３４５６"],
+      "returns": "45 09 123456"
+    },
+    {
+      "call": "formatPassport",
+      "args": ["45 09 12345"],
+      "returns": "45 09 12345"
+    },
+    {
+      "call": "formatPassport",
+      "args": ["450912345678"],
+      "returns": "450912345678"
+    },
+    {
+      "call": "formatPassport",
+      "args": ["45 0"],
+      "returns": "45 0"
+    },
+    {
+      "call": "formatPassport",
+      "args": ["45 09 №123456"],
+      "returns": "45 09 №123456"
+    },
+    {
+      "call": "formatPassport",
+      "args": [""],
+      "returns": ""
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["9999123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "9999123456"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["99 99 123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "9999123456"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["77 АВ 123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "77АВ123456"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["77ав123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "77АВ123456"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["77 AB 123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "77АВ123456"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["77 ab 123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "77АВ123456"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["78 Ох 000001"],
+      "returns": {
+        "valid": true,
+        "normalized": "78ОХ000001"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["50-ТУ-654321"],
+      "returns": {
+        "valid": true,
+        "normalized": "50ТУ654321"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["７７АВ１２３４５６"],
+      "returns": {
+        "valid": true,
+        "normalized": "77АВ123456"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": [""],
+      "returns": {
+        "valid": false,
+        "error": "empty"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": [" - "],
+      "returns": {
+        "valid": false,
+        "error": "empty"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["77БВ123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["77АЯ123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["77ЁЁ123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["77DF123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["777А123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["77А1123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["999912345"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["99991234567"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["77АВ12345"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["77АВ1234567"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["7АВ123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["АВ77123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["77АВС23456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateDriverLicense",
+      "args": ["77 АВ №123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["9999123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "9999123456"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["99 99 123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "9999123456"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["77 АВ 123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "77АВ123456"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["77ав123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "77АВ123456"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["77 AB 123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "77АВ123456"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["77 ab 123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "77АВ123456"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["78 Ох 000001"],
+      "returns": {
+        "valid": true,
+        "normalized": "78ОХ000001"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["50-ТУ-654321"],
+      "returns": {
+        "valid": true,
+        "normalized": "50ТУ654321"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["７７АВ１２３４５６"],
+      "returns": {
+        "valid": true,
+        "normalized": "77АВ123456"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": [""],
+      "returns": {
+        "valid": false,
+        "error": "empty"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": [" - "],
+      "returns": {
+        "valid": false,
+        "error": "empty"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["77БВ123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["77АЯ123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["77ЁЁ123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["77DF123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["777А123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["77А1123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["999912345"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["99991234567"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["77АВ12345"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["77АВ1234567"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["7АВ123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["АВ77123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["77АВС23456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateSts",
+      "args": ["77 АВ №123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": ["77АВ123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "77АВ123456",
+        "kind": "paper"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": ["77 ab 123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "77АВ123456",
+        "kind": "paper"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": ["78 ох 000001"],
+      "returns": {
+        "valid": true,
+        "normalized": "78ОХ000001",
+        "kind": "paper"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": ["164301000123456"],
+      "returns": {
+        "valid": true,
+        "normalized": "164301000123456",
+        "kind": "electronic"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": ["1643 0100 0123 456"],
+      "returns": {
+        "valid": true,
+        "normalized": "164301000123456",
+        "kind": "electronic"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": ["１６４３０１０００１２３４５６"],
+      "returns": {
+        "valid": true,
+        "normalized": "164301000123456",
+        "kind": "electronic"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": [""],
+      "returns": {
+        "valid": false,
+        "error": "empty"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": [" "],
+      "returns": {
+        "valid": false,
+        "error": "empty"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": ["9999123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": ["77БВ123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": ["77АЯ123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": ["77DF123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": ["77АВ12345"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": ["77АВ1234567"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": ["16430100012345"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": ["1643010001234567"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validatePts",
+      "args": ["16430100012345А"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    }
+  ]
+}
