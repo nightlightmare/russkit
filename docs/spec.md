@@ -208,6 +208,7 @@ function ogrnInfo(v: string): { kind: 'legal' | 'individual'; region: string; ye
 function kppInfo(v: string): { region: string; taxOffice: string; reason: string; foreign: boolean } | null;
 // innInfo('7707083893') → { kind: 'legal', region: '77', taxOffice: '7707', foreign: false }
 // ogrnInfo('1027700132195') → { kind: 'legal', region: '77', year: 2002 }
+// The result objects are also exported as the types InnInfo, OgrnInfo, KppInfo (ADR 0020).
 ```
 
 | Identifier | Rule |

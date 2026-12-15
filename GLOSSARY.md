@@ -19,8 +19,23 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 - **INN** (ИНН): taxpayer number. 10 digits for a legal entity (`kind: 'legal'`), 12 for an
   individual or sole proprietor (`kind: 'individual'`).
 - **KPP** (КПП): tax registration reason code of a legal entity, 9 characters; no control number.
+  Tax office code (4 digits), reason code (2 characters), serial number (3 digits).
+- **Tax office code** (код налогового органа, СОУН): the first 4 digits of an INN or KPP; its
+  first 2 are the subject code. `taxOffice` in `innInfo` and `kppInfo`.
+- **Reason code** (код причины постановки на учёт): characters 5–6 of a KPP, 2 digits or Latin
+  capitals. `00` does not exist (`wrong_format`); numeric 51–99 belong to foreign organizations,
+  01–50 and letter codes to Russian ones. `reason` in `kppInfo`.
+- **Foreign organization** (иностранная организация): `foreign: true` in `innInfo` (a 10-digit
+  INN starting `9909`) and in `kppInfo` (a numeric reason code 51–99).
+- **Info function**: `innInfo`, `ogrnInfo`, `kppInfo`; reads what is written in a valid number
+  (region, tax office, kind, year, reason) without registry lookups, `null` when the matching
+  validator rejects the input.
 - **OGRN** (ОГРН): primary state registration number of a legal entity, 13 digits.
 - **OGRNIP** (ОГРНИП): the same for a sole proprietor (ИП), 15 digits.
+- **GRN** (ГРН, государственный регистрационный номер записи): the number of a later record in
+  the register; same length and check digit as an OGRN or OGRNIP but another first digit (2, 4,
+  6–9). `validateOgrn` accepts it, `ogrnInfo` returns `null`. In an OGRN digits 2–3 are the year
+  of the record and digits 4–5 the subject code.
 - **SNILS** (СНИЛС): individual insurance account number, 11 digits, displayed as
   `XXX-XXX-XXX YY`.
 - **BIK** (БИК): bank identification code, 9 digits; the source of the key for account checks.

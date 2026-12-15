@@ -52,6 +52,31 @@ autonomous okrugs that merged with neighbouring subjects in 2005–2008 and are 
 
 `Needs: maintainer` — confirm the list and names against the current FNS reference before release.
 
+## Amendment (2026-12-15, `innInfo`, `ogrnInfo`, `kppInfo` implementation, issue #27)
+
+- **Named result types.** The spec spells the result objects inline; the module also exports them
+  as `InnInfo`, `OgrnInfo` and `KppInfo` (types only, structurally identical), matching the Python
+  dataclasses of the same names. Python fields are snake_case (`tax_office`).
+- **Input.** Each function normalizes the input exactly as its validator does (it calls it), so
+  `' 7707-083-893 '`, full-width digits and a lower-case KPP reason (`ab` → `'AB'`) work.
+  `ogrnInfo` takes either length: it runs `validateOgrn` and, if that rejects the input,
+  `validateOgrnip`; `null` when both reject it. A 13-digit number is `legal` only when it starts
+  with 1 or 5 and a 15-digit one is `individual` only when it starts with 3; any other first digit
+  (GRN record numbers, which pass the validators) gives `null`.
+- **Fields are read as written.** `region` is never checked against the subject list (`'99'`,
+  `'00'` are returned as they are); `year` is always 2000 + digits 2–3, with no century logic
+  (OGRN numbers exist since 2002). `foreign` in `innInfo` is set only for a 10-digit INN starting
+  `9909`; a 12-digit INN starting `9909` is not foreign. In `kppInfo` it is set only for the
+  numeric reasons 51–99: letter codes (`AB`, `5A`) and 01–50 are Russian organizations.
+- **Fixture key names.** `fixtures/requisites-info.json` writes the expected objects with the
+  TypeScript keys (`taxOffice`); the Python loader reads camelCase keys of an expected object as
+  snake_case field names (an extension of ADR 0014, documented in `fixtures/README.md`).
+- **Size.** `{ innInfo, ogrnInfo, kppInfo }` measures 761 B of its 800 B budget (it includes the
+  four validators it calls); the typical import is 1 kB of 1.2 kB after the KPP change.
+
+`Needs: maintainer` — the fixture's `9909…` INNs are synthetic values with computed check digits;
+add a real INN of a foreign organization from the FNS register.
+
 ## Consequences
 
 Callers who only need the code pay nothing for names. Changes to the list of subjects need a
