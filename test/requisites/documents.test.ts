@@ -170,6 +170,10 @@ describe.each([
     )
   })
 
+  it('is one function for both documents (ADR 0019)', () => {
+    expect(validateSts).toBe(validateDriverLicense)
+  })
+
   it('has the declared type', () => {
     expectTypeOf(validate).returns.toEqualTypeOf<ValidationResult<'empty' | 'wrong_format'>>()
   })

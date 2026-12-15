@@ -3,6 +3,15 @@
 The Python package `russkit` is versioned independently of the npm package. Releases are
 published to PyPI from `py-v<version>` tags (ADR 0016).
 
+## Unreleased
+
+- `russkit.requisites`: `validate_passport(v)` (10 digits: 4-digit series, 6-digit number) and
+  `format_passport(v)` (`"4509123456"` → `"45 09 123456"`, other input unchanged);
+  `validate_driver_license(v)` and `validate_sts(v)` (2 digits, 2 digits or 2 plate letters, 6
+  digits: `77 АВ 123456`); `validate_pts(v)` (paper with a letter series, or a 15-digit
+  electronic PTS) returning `PtsResult` with `kind`. Latin twins map to Cyrillic and lower case is
+  upper-cased. Formats only, no database lookups. New `DocumentError` and `PtsKind` literal types.
+
 ## 0.2.0
 
 - `russkit.words`: `decline_number(n, case, /, *, gender="m", animate=False)` spells an integer
