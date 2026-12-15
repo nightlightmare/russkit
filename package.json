@@ -222,6 +222,13 @@
       "limit": "400 B"
     },
     {
+      "name": "./requisites vin",
+      "path": "dist/requisites.js",
+      "import": "{ validateVin }",
+      "gzip": true,
+      "limit": "450 B"
+    },
+    {
       "name": "./requisites, all exports",
       "path": "dist/requisites.js",
       "gzip": true,

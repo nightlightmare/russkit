@@ -1,0 +1,203 @@
+{
+  "description": "Reference cases for validateVin (russkit/requisites), shared by the TypeScript and Python test suites. ISO 3779 VINs; the 49 CFR 565 check digit is checked only with checkDigit: true (ADR 0019). Format: fixtures/README.md.",
+  "check": {
+    "description": "The check digit rule. The value of a character is its index in `transliteration` mod 10 (digits are themselves, A=1…H=8, J=1…N=5, P=7, R=9, S=2…Z=9; `_` and I, O, Q are never used); the weighted sum of the values mod 11 is the check digit, 10 written as X. Both suites build valid VINs from these tables.",
+    "transliteration": "0123456789_ABCDEFGHI_JKLMNOPQR__STUVWXYZ",
+    "weights": [8, 7, 6, 5, 4, 3, 2, 10, 0, 9, 8, 7, 6, 5, 4, 3, 2],
+    "alphabet": "0123456789ABCDEFGHJKLMNPRSTUVWXYZ"
+  },
+  "collisions": {
+    "description": "Single-character changes outside position 9 that keep the check digit: the characters of one group have the same transliteration value (and so the same weighted contribution). Any other single-character change breaks the check.",
+    "groups": ["0", "1AJ", "2BKS", "3CLT", "4DMU", "5ENV", "6FW", "7GPX", "8HY", "9RZ"],
+    "cases": [
+      ["1M8GDM9AXKP042788", "JM8GDM9AXKP042788"],
+      ["1M8GDM9AXKP042788", "1M8GDM9JXKP042788"],
+      ["1M8GDM9AXKP042788", "1M8GDM9AXKP042G88"],
+      ["1HGCM82633A004352", "1HGCM82633A0043E2"],
+      ["1HGCM82633A004352", "1HGCM8S633A004352"]
+    ]
+  },
+  "cases": [
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9AXKP042788"],
+      "opts": { "checkDigit": true },
+      "returns": { "valid": true, "normalized": "1M8GDM9AXKP042788" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1HGCM82633A004352"],
+      "opts": { "checkDigit": true },
+      "returns": { "valid": true, "normalized": "1HGCM82633A004352" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["JHMCM56557C404453"],
+      "opts": { "checkDigit": true },
+      "returns": { "valid": true, "normalized": "JHMCM56557C404453" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["11111111111111111"],
+      "opts": { "checkDigit": true },
+      "returns": { "valid": true, "normalized": "11111111111111111" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1m8gdm9axkp042788"],
+      "opts": { "checkDigit": true },
+      "returns": { "valid": true, "normalized": "1M8GDM9AXKP042788" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9AXKP042788"],
+      "returns": { "valid": true, "normalized": "1M8GDM9AXKP042788" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9AXKP042788"],
+      "opts": { "checkDigit": false },
+      "returns": { "valid": true, "normalized": "1M8GDM9AXKP042788" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9A1KP042788"],
+      "opts": { "checkDigit": true },
+      "returns": { "valid": false, "error": "checksum" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9A1KP042788"],
+      "returns": { "valid": true, "normalized": "1M8GDM9A1KP042788" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1HGCM82633A004353"],
+      "opts": { "checkDigit": true },
+      "returns": { "valid": false, "error": "checksum" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["WVWZZZ1JZXW000001"],
+      "returns": { "valid": true, "normalized": "WVWZZZ1JZXW000001" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["WVWZZZ1JZXW000001"],
+      "opts": { "checkDigit": true },
+      "returns": { "valid": false, "error": "checksum" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["WBA3A5C51CF256985"],
+      "returns": { "valid": true, "normalized": "WBA3A5C51CF256985" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["WBA3A5C51CF256985"],
+      "opts": { "checkDigit": true },
+      "returns": { "valid": false, "error": "checksum" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["XTA21099043583142"],
+      "returns": { "valid": true, "normalized": "XTA21099043583142" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["XTA21099043583142"],
+      "opts": { "checkDigit": true },
+      "returns": { "valid": false, "error": "checksum" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["ХТА21099043583142"],
+      "returns": { "valid": true, "normalized": "XTA21099043583142" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["хта21099043583142"],
+      "returns": { "valid": true, "normalized": "XTA21099043583142" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["АВЕКМНРСТУХ123456"],
+      "returns": { "valid": true, "normalized": "ABEKMHPCTYX123456" }
+    },
+    {
+      "call": "validateVin",
+      "args": [" 1M8 GDM9AX-KP042788 "],
+      "opts": { "checkDigit": true },
+      "returns": { "valid": true, "normalized": "1M8GDM9AXKP042788" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9AX KP–042788"],
+      "returns": { "valid": true, "normalized": "1M8GDM9AXKP042788" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9AXKP０４２788"],
+      "returns": { "valid": true, "normalized": "1M8GDM9AXKP042788" }
+    },
+    { "call": "validateVin", "args": [""], "returns": { "valid": false, "error": "empty" } },
+    { "call": "validateVin", "args": [" - "], "returns": { "valid": false, "error": "empty" } },
+    {
+      "call": "validateVin",
+      "args": [""],
+      "opts": { "checkDigit": true },
+      "returns": { "valid": false, "error": "empty" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9AXKP04278"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9AXKP0427880"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9AXKP04278"],
+      "opts": { "checkDigit": true },
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9AXKI042788"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9AXKO042788"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9AXKQ042788"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9AXKО042788"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9AXKД042788"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9AXK_042788"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    },
+    {
+      "call": "validateVin",
+      "args": ["1M8GDM9AXK١042788"],
+      "returns": { "valid": false, "error": "wrong_format" }
+    }
+  ]
+}
