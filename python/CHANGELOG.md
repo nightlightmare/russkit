@@ -5,6 +5,15 @@ published to PyPI from `py-v<version>` tags (ADR 0016).
 
 ## Unreleased
 
+- `russkit.requisites`: `validate_oms_policy(v)` (16-digit unified OMS policy number, Luhn),
+  `validate_card(v)` (13–19 digits, Luhn, no payment-system detection) and `validate_kio(v)`
+  (5 digits, format only; error type `FormatError`).
+- `russkit.requisites`: `validate_passport(v)` (10 digits: 4-digit series, 6-digit number) and
+  `format_passport(v)` (`"4509123456"` → `"45 09 123456"`, other input unchanged);
+  `validate_driver_license(v)` and `validate_sts(v)` (2 digits, 2 digits or 2 plate letters, 6
+  digits: `77 АВ 123456`); `validate_pts(v)` (paper with a letter series, or a 15-digit
+  electronic PTS) returning `PtsResult` with `kind`. Latin twins map to Cyrillic and lower case is
+  upper-cased. Formats only, no database lookups. New `DocumentError` and `PtsKind` literal types.
 - `russkit.requisites`: `validate_vin(v, *, check_digit=False)` checks a VIN: 17 characters of
   `0-9A-Z` without `I`, `O`, `Q`; lower case is upper-cased, whitespace and dashes are removed,
   Cyrillic look-alikes (А В Е К М Н О Р С Т У Х) are mapped to Latin. `check_digit=True` also

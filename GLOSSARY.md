@@ -15,7 +15,7 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 ## requisites
 
 - **Requisites** (реквизиты): the identifiers of a company or person used in contracts and
-  payments: INN, KPP, OGRN, OGRNIP, SNILS, BIK, bank accounts, OKPO, OKATO, OKTMO.
+  payments: INN, KPP, OGRN, OGRNIP, SNILS, BIK, bank accounts, OKPO, OKATO, OKTMO, KIO.
 - **INN** (ИНН): taxpayer number. 10 digits for a legal entity (`kind: 'legal'`), 12 for an
   individual or sole proprietor (`kind: 'individual'`).
 - **KPP** (КПП): tax registration reason code of a legal entity, 9 characters; no control number.
@@ -38,6 +38,17 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 - **OKTMO** (ОКТМО): classifier code of a municipal territory, 8 or 11 digits; used in tax
   payment orders. OKATO and OKTMO control numbers are published in a separate column and are not
   written as part of the code, so both are checked by format only.
+- **OMS policy** (полис ОМС): compulsory medical insurance policy. Since 2011 it is identified by
+  the 16-digit **unified policy number** (единый номер полиса, ЕНП) with a Luhn check digit;
+  older series-and-number policies are `wrong_length`.
+- **Luhn algorithm** (алгоритм Луна): check digit of card numbers (ISO/IEC 7812-1) and the ЕНП.
+  Every second digit from the right is doubled, 9 is subtracted from results above 9, and the
+  sum of all digits must be divisible by 10. It catches every single-digit typo and every swap of
+  adjacent digits except `09` ↔ `90`.
+- **Bank card number** (номер банковской карты, PAN): 13–19 digits with a Luhn check digit; the
+  payment system (Mir, Visa…) is not detected.
+- **KIO** (КИО, код иностранной организации): 5-digit code of a foreign organization, no check
+  digit. Foreign organizations registered since 2011 have an INN starting with `9909` instead.
 - **Control number / checksum** (контрольное число): digits computed from the rest of the value;
   a mismatch is the `checksum` error.
 - **Known collision**: a single-digit typo that the checksum cannot detect because two remainders
@@ -54,6 +65,15 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 - **Plate alphabet**: the 12 Cyrillic letters with Latin look-alikes, А В Е К М Н О Р С Т У Х,
   used on plates and in the series of driver's licences, STS and PTS. Their **Latin twins** A B E
   K M H O P C T Y X are accepted as input and mapped to Cyrillic.
+- **Passport** (паспорт гражданина РФ): the internal passport; its **series** (серия, 4 digits)
+  and **number** (номер, 6 digits) are written `45 09 123456`. `validatePassport` checks the
+  format only; the series digits (region, year of the form) are not interpreted.
+- **Driver's licence** (водительское удостоверение, ВУ) and **STS** (свидетельство о регистрации
+  транспортного средства, СТС): 10 characters: 2 digits, a series of 2 digits or 2 plate letters,
+  and a 6-digit number (`99 99 123456`, `77 АВ 123456`).
+- **PTS** (паспорт транспортного средства, ПТС): the vehicle passport. **Paper** PTS (`kind:
+  'paper'`): 2 digits, 2 plate letters, 6 digits; no longer issued since 2022 but still valid.
+  **Electronic** PTS (ЭПТС, `kind: 'electronic'`): a 15-digit number.
 - **Plate region code** (код региона на номере): the 2- or 3-digit code on the right of a plate
   (`77`, `177`, `777`). Not a subject code: one subject has several plate codes (77, 97, 99, 177…
   are all Moscow); `validatePlate` returns it as written in `region`.
