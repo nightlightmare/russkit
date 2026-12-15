@@ -4,7 +4,7 @@ Reference cases shared by the TypeScript suite (`test/`, Vitest) and the Python 
 (`python/tests/`, pytest). One file per module: `plural.json`, `requisites.json`, `words.json`,
 `phone.json`; stage 2 features get their own file, `fixtures/<module>-<feature>.json`
 (`words-cases.json`, `words-decimals.json`, `words-ordinals.json`, `words-dates.json`,
-`words-vat.json`, `requisites-plates.json`, `requisites-classifiers.json`, `requisites-info.json`, `phone-region.json`, ADR 0017), and new modules get
+`words-vat.json`, `requisites-plates.json`, `requisites-classifiers.json`, `requisites-info.json`, `requisites-vin.json`, `requisites-documents.json`, `requisites-luhn.json`, `phone-region.json`, ADR 0017), and new modules get
 `fixtures/<module>.json` (`regions.json`). Both implementations must pass every case; a
 behaviour change updates the fixture and both implementations in the same pull request. See ADR
 0014 for the design.

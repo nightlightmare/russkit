@@ -219,10 +219,10 @@ function kppInfo(v: string): { region: string; taxOffice: string; reason: string
 | Bank card | 13–19 digits, Luhn |
 | KIO | 5 digits, no check digit |
 | Passport | 10 digits (series 4 + number 6) |
-| Driver's licence, STS | 2 digits + 2 digits or 2 plate letters + 6 digits |
+| Driver's licence, STS | 2 digits + 2 digits or 2 plate letters + 6 digits; Latin twins mapped to Cyrillic; every mismatch is `wrong_format` (ADR 0019 amendment) |
 | PTS | paper: 2 digits + 2 plate letters + 6 digits; electronic: 15 digits |
 | Licence plate | GOST R 50577 type 1: letter, 3 digits (not `000`), 2 letters, region (2 digits, or 3 starting 1–9). Letters А В Е К М Н О Р С Т У Х; Latin twins are mapped to Cyrillic; `\|` is removed as well as whitespace and dashes (ADR 0019 amendment) |
-| VIN | 17 of `0-9A-Z` without I, O, Q; Cyrillic look-alikes mapped to Latin; check digit (position 9, ISO 3779 / 49 CFR 565) only with `checkDigit: true` |
+| VIN | 17 of `0-9A-Z` without I, O, Q; Cyrillic look-alikes mapped to Latin; check digit (position 9, ISO 3779 / 49 CFR 565) only with `checkDigit: true`; wrong length or character is `wrong_format` (ADR 0019 amendment) |
 | KPP | reason code `00` is `wrong_format` (in addition to ADR 0005) |
 | `innInfo` | region = digits 1–2, taxOffice = digits 1–4, `foreign` for a 10-digit INN starting `9909` |
 | `ogrnInfo` | 13 digits starting 1 or 5 → legal, 15 digits starting 3 → individual, else `null`; year = 2000 + digits 2–3; region = digits 4–5 |

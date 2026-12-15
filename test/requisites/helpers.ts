@@ -74,3 +74,27 @@ export function okpoCheckDigit(digits: string): number {
 }
 
 export const makeOkpo = (base: string): string => base + okpoCheckDigit(base)
+
+/** Luhn sum of `digits` mod 10: doubles every second digit from the right (0 for a valid value). */
+export function luhnRemainder(digits: string): number {
+  let s = 0
+  for (let i = 0; i < digits.length; i++) {
+    const d = Number(digits[digits.length - 1 - i])
+    s += i % 2 ? (d * 2 > 9 ? d * 2 - 9 : d * 2) : d
+  }
+  return s % 10
+}
+
+/** Appends the Luhn check digit to `base`. */
+export const makeLuhn = (base: string): string => base + ((10 - luhnRemainder(`${base}0`)) % 10)
+
+/** Every value obtained by swapping two different adjacent digits of `v`. */
+export function transpositions(v: string): { value: string; pair: string }[] {
+  const out: { value: string; pair: string }[] = []
+  for (let i = 0; i + 1 < v.length; i++) {
+    const a = v[i]!
+    const b = v[i + 1]!
+    if (a !== b) out.push({ value: v.slice(0, i) + b + a + v.slice(i + 2), pair: a + b })
+  }
+  return out
+}
