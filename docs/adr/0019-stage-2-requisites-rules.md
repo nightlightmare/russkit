@@ -83,3 +83,28 @@ Date: 2026-12-14.
   `src/requisites/plate-letters.ts` (`PLATE_LETTERS`, `toPlateLetters`), private to the module,
   for reuse by the driver's licence, STS and PTS validators.
 - **Size.** `{ validatePlate }` measures 353 B of its 400 B budget; the limit stays at 400 B.
+
+## Amendment: OMS policy, bank card and KIO details (issue #23)
+
+Date: 2026-12-15.
+
+- **Luhn only.** `validateOmsPolicy` and `validateCard` check the length and the Luhn sum and
+  nothing else: all-zero values such as `0000000000000000` pass, and the first digits (region of
+  the ЕНП, issuer of the card) are not checked. A rule beyond the published one could reject real
+  values.
+- **What Luhn misses.** Every single-digit change is detected. Every swap of two different
+  adjacent digits is detected except `09` ↔ `90`: the doubled digit contributes 0 for 0 and
+  9 (18 → 9) for 9, the same as undoubled. `fixtures/requisites-luhn.json` lists such pairs and
+  both suites check this for every reference and for generated values.
+- **Helper.** `luhn` is a private helper in `src/requisites/checksum.ts` (Python: `_luhn`).
+  The TypeScript version uses `⌊2.2·c⌋` for the doubled digit: it equals `2c` for `c < 5` and
+  `2c + 1 ≡ 2c − 9 (mod 10)` for `c ≥ 5`, and only the sum mod 10 matters.
+- **Types.** Python's `validate_kio` returns `ValidationResult[FormatError]`, like
+  `validate_okato`; TypeScript spells the union inline.
+- **Test data.** The fixture has no personal data: ЕНП values are synthetic (computed by the rule)
+  and card numbers are public test numbers of payment systems or synthetic. Whether to add real
+  ЕНП numbers (published samples or with consent) is left to the maintainer.
+- **Size.** `{ validateOmsPolicy, validateCard, validateKio }` measures 343 B of its 350 B budget.
+  To get there the three validators are arrow-function constants, and `normalize` maps
+  full-width digits with `String(code - 0xff10)` instead of `String.fromCharCode(code - 0xfee0)`
+  (same result, about 7 B less in every `./requisites` entry).
