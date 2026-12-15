@@ -75,11 +75,9 @@ type Classify = (word: string) => 'm' | 'f' | null
 
 /** The gender the words of a part tell, from its last word to its first. */
 function scan(value: unknown, classify: Classify): 'm' | 'f' | null {
-  if (typeof value !== 'string') return null
-  for (const word of key(value)
-    .split(/[\s-]+/)
-    .reverse()) {
-    const gender = word && classify(word)
+  const words = typeof value === 'string' ? key(value).split(/[\s-]+/) : []
+  for (let i = words.length; i--;) {
+    const gender = words[i] && classify(words[i] as string)
     if (gender) return gender
   }
   return null

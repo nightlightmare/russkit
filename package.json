@@ -1,9 +1,10 @@
 {
   "name": "russkit",
   "version": "0.2.0",
-  "description": "Russian dev toolkit: plural forms, amount in words (сумма прописью), INN/OGRN/SNILS/BIK/account validation, +7 phones. Zero deps.",
+  "description": "Russian dev toolkit: plural forms, amount in words (сумма прописью), INN/OGRN/SNILS/BIK/account validation, +7 phones, full-name declension (склонение ФИО). Zero deps.",
   "keywords": [
     "bik",
+    "declension",
     "inn",
     "kpp",
     "number-to-words",
@@ -18,6 +19,7 @@
     "validation",
     "реквизиты",
     "склонение",
+    "склонение-фио",
     "сумма-прописью"
   ],
   "homepage": "https://github.com/nightlightmare/russkit#readme",

@@ -11,7 +11,7 @@
 [![zero deps](https://img.shields.io/badge/dependencies-0-brightgreen)](https://www.npmjs.com/package/russkit?activeTab=dependencies)
 [![license](https://img.shields.io/npm/l/russkit)](https://github.com/nightlightmare/russkit/blob/main/LICENSE)
 
-**Всё, что каждый российский проект пишет заново.** Склонение после чисел, сумма прописью, проверка реквизитов с контрольными суммами и телефоны +7. TypeScript, без зависимостей, ESM и CommonJS, Node 20+, Bun, Deno и браузеры.
+**Всё, что каждый российский проект пишет заново.** Склонение после чисел, сумма прописью, проверка реквизитов с контрольными суммами, телефоны +7 и склонение ФИО. TypeScript, без зависимостей, ESM и CommonJS, Node 20+, Bun, Deno и браузеры.
 
 ```bash
 npm i russkit
@@ -24,6 +24,7 @@ npm i russkit
 | `russkit/requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт, ОКПО, ОКАТО, ОКТМО, номера автомобилей | ≤ 1,2 КБ          |
 | `russkit/phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе, регион стационарного номера                   | ≤ 1 КБ            |
 | `russkit/regions`    | названия субъектов РФ по коду                                                                                  | ≤ 1,6 КБ          |
+| `russkit/names`      | склонение ФИО по падежам, определение рода                                                                     | ≤ 3 КБ            |
 
 Размер указан для типичного импорта (например, `plural` без `units`); полный модуль со всеми экспортами немного больше.
 
@@ -356,6 +357,32 @@ Object.keys(regions).length // 89
 
 Модуль не зависит от остальных: валидаторы реквизитов и телефонов возвращают код, а названия подключаются только там, где они нужны.
 
+## Склонение ФИО
+
+```ts
+import { declineName, detectGender } from 'russkit/names'
+
+declineName({ last: 'Иванов', first: 'Иван', middle: 'Иванович' }, 'dative') // { last: 'Иванову', first: 'Ивану', middle: 'Ивановичу' }
+declineName({ last: 'Иванова', first: 'Мария', middle: 'Ивановна' }, 'instrumental') // { last: 'Ивановой', first: 'Марией', middle: 'Ивановной' }
+declineName({ last: 'Шмидт', first: 'Анна' }, 'dative') // { last: 'Шмидт', first: 'Анне' }
+declineName({ last: 'Шмидт' }, 'genitive') // { last: 'Шмидт' }
+declineName({ last: 'Шмидт' }, 'genitive', { gender: 'm' }) // { last: 'Шмидта' }
+declineName({ last: 'Мамедов', first: 'Ахмед', middle: 'Гусейн оглы' }, 'dative') // { last: 'Мамедову', first: 'Ахмеду', middle: 'Гусейн оглы' }
+declineName({ last: 'Римский-Корсаков', first: 'Николай' }, 'genitive') // { last: 'Римского-Корсакова', first: 'Николая' }
+declineName({ last: 'ПЕТРОВ', first: 'Пётр' }, 'prepositional') // { last: 'ПЕТРОВЕ', first: 'Петре' }
+declineName({ last: 'Шевченко', first: 'Никита' }, 'instrumental') // { last: 'Шевченко', first: 'Никитой' }
+detectGender({ last: 'Иванова' }) // 'f'
+detectGender({ first: 'Женя' }) // null
+```
+
+`declineName(name, case, { gender })` склоняет фамилию, имя и отчество в один из шести падежей (`'nominative'`, `'genitive'`, `'dative'`, `'accusative'`, `'instrumental'`, `'prepositional'`) и возвращает новый объект с теми же ключами `last`, `first`, `middle`. Строка «Фамилия Имя Отчество» не принимается: порядок слов бывает разным. Если он известен, разбейте строку сами: `const [last, first, middle] = fio.split(' ')`, а результат соберите обратно: `[r.last, r.first, r.middle].join(' ')`.
+
+Род берётся из `gender`, иначе его определяет `detectGender`: по отчеству (`-ич`, `оглы`, `улы` — мужской; `-на`, `кызы`, `гызы` — женский), затем по фамилии (`-ов`, `-ин`, `-ский`, `-ой` и женские `-ова`, `-ина`, `-ская`, `-ая`), затем по имени (словарь и окончание; мужские имена на `-а/-я` вроде Никита, Илья, Кузьма, Саша — исключения). Если род не определился, применяются только правила, не зависящие от рода: фамилии на согласный, которые склоняются лишь у мужчин (Шмидт, Гусь), остаются как есть. Для таких записей передавайте `gender`, если он известен.
+
+Не склоняются фамилии на `-ых/-их`, `-ко`, `-ово`, `-аго` и на гласные (Гёте, Шоу, Ге); двойные фамилии склоняются по частям, частицы `ван`, `фон`, `де`, `тер` и подобные не меняются; тюркские отчества с `оглы`/`кызы` остаются как есть, как в официальных документах. Регистр каждой части (`ИВАНОВ` → `ИВАНОВУ`) и буква `ё` сохраняются, пустые части возвращаются как были. Для строк функция никогда не бросает исключений; неизвестный падеж или род — это ошибка программиста, `RangeError`.
+
+Правила склонения — сокращённый набор суффиксных правил из открытой базы [petrovich-rules](https://github.com/petrovich/petrovich-rules) (MIT). Это эвристика: редкие и иностранные имена могут склоняться неточно, проверяйте важные документы.
+
 ## Интеграция с формами
 
 ```ts
@@ -383,3 +410,5 @@ MIT © nightlightmare
 Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings, or as minor units to `amountInWordsFromMinor`, to avoid float errors; a `bigint` given to `amountInWords` counts rubles; numerals in all six grammatical cases with `declineNumber(2345, 'genitive')` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percentToWords('12.5')` → «двенадцать целых пять десятых процента»; ordinals with `ordinalToWords(2027, { case: 'genitive' })` → «две тысячи двадцать седьмого»; the invoice line with VAT, `amountWithVat('12200', { rate: 22 })` → «…, в том числе НДС 22 % — две тысячи двести рублей 00 копеек», with a required rate, VAT included or added and exact half-up rounding to the kopeck; dates for contracts with `dateToWords('2027-01-01')` → «первое января две тысячи двадцать седьмого года», pass `'YYYY-MM-DD'` strings on servers since a `Date` is read in local time), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts, statistics classifier codes (OKPO with its Rosstat check digit, OKATO and OKTMO by format) and GOST R 50577 type 1 licence plates with `validatePlate('a123bc 777')` → `{ valid: true, normalized: 'А123ВС777', region: '777' }` (`russkit/requisites`; validators return error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit/phone`: `parsePhone('8 (912) 345-67-89')?.e164` → `'+79123456789'`, `formatPhone(input, 'e164' | 'national' | 'international' | 'mask')`, `isValidPhone(input, { country, type })`, `formatAsYouType(partial)` for input masks, and `phoneRegion(input)` for the subject code of a landline number; country and line type come from a compact prefix table, without operator data). TypeScript, zero dependencies, ESM and CommonJS. A Python port with the same behaviour lives in [`python/`](./python/README.md) (`pip install russkit`).
 
 Subject names (`russkit/regions`): `regionName('77')` → «г. Москва», `regions` maps the two-digit FNS subject codes of the 89 federal subjects (Article 65 of the Constitution) to their official names; service codes such as `99` have none.
+
+Full-name declension (`russkit/names`): `declineName({ last: 'Иванов', first: 'Иван', middle: 'Иванович' }, 'dative')` → `{ last: 'Иванову', first: 'Ивану', middle: 'Ивановичу' }`, with the gender from `opts.gender` or `detectGender(name)` (patronymic, then last name, then first name) and gender-neutral rules when it is unknown; rules derived from the MIT-licensed petrovich-rules.

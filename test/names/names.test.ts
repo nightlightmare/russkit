@@ -22,6 +22,14 @@ const CASES: Case[] = [
 ]
 const join = (n: FullName): string => [n.last, n.first, n.middle].filter((p) => p != null).join(' ')
 const rows = fixture.declensions.values
+// Letter-case pattern of a part: a run of capitals is A, of lower-case letters a.
+const shape = (s: string): string =>
+  s
+    .replace(/[А-ЯЁ]+/g, 'A')
+    .replace(/[а-яё]+/g, 'a')
+    .replace(/(\s|-)+/g, '$1')
+const upper = (n: FullName): FullName =>
+  Object.fromEntries(Object.entries(n).map(([k, v]) => [k, (v as string).toUpperCase()]))
 
 describe('declineName', () => {
   it('has 500+ fixture cases of 80+ names', () => {
@@ -87,13 +95,6 @@ describe('declineName', () => {
   })
 
   it('preserves capitalization patterns and separators', () => {
-    const shape = (s: string): string =>
-      s
-        .replace(/[А-ЯЁ]+/g, 'A')
-        .replace(/[а-яё]+/g, 'a')
-        .replace(/(\s|-)+/g, '$1')
-    const upper = (n: FullName): FullName =>
-      Object.fromEntries(Object.entries(n).map(([k, v]) => [k, (v as string).toUpperCase()]))
     fc.assert(
       fc.property(name, fc.constantFrom(...CASES), gender, (n, c, g) => {
         const opts = g ? { gender: g } : {}
@@ -158,7 +159,7 @@ describe('rules', () => {
       const literal = new RegExp(`^_${name}\\s*=\\s*\\(?([\\s\\S]*?)\\)?\\n(?=\\S|$)`, 'm')
       const body = literal.exec(python)?.[1] ?? ''
       const strings = [...body.matchAll(/"([^"]*)"/g)].map((m) => m[1]).join('')
-      expect(strings, name).toBe(value)
+      expect({ [name]: strings }).toStrictEqual({ [name]: value })
     }
   })
 })

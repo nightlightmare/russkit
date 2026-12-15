@@ -3,6 +3,15 @@
 The Python package `russkit` is versioned independently of the npm package. Releases are
 published to PyPI from `py-v<version>` tags (ADR 0016).
 
+## Unreleased
+
+- New module `russkit.names`: `decline_name(name, case, /, *, gender=None)` declines a full name
+  given as a mapping with the keys `"last"`, `"first"`, `"middle"` and returns a new `dict` with
+  the same keys («Иванову Ивану Ивановичу»); `detect_gender(name)` returns `"m"`, `"f"` or
+  `None` from the patronymic, the last name or the first name. Unknown gender uses
+  gender-neutral rules; rules derived from the MIT-licensed petrovich-rules (third-party notice
+  in `LICENSE`). Re-exported from `russkit`.
+
 ## 0.2.0
 
 - `russkit.words`: `decline_number(n, case, /, *, gender="m", animate=False)` spells an integer

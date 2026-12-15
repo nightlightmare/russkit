@@ -266,18 +266,18 @@ An ABC code belongs to the subject that holds at least two thirds of its numberi
 ```ts
 interface FullName { last?: string; first?: string; middle?: string }
 
-function declineName(name: FullName, grammaticalCase: Case, opts?: { gender?: 'm' | 'f' }): FullName;
+function declineName(name: FullName, grammaticalCase: Case, opts?: { gender?: 'm' | 'f' | null }): FullName;
 // declineName({ last: 'Иванов', first: 'Иван', middle: 'Иванович' }, 'dative')
 //   → { last: 'Иванову', first: 'Ивану', middle: 'Ивановичу' }
 // declineName({ last: 'Шмидт', first: 'Анна' }, 'dative') → { last: 'Шмидт', first: 'Анне' }
 function detectGender(name: FullName): 'm' | 'f' | null;
 ```
 
-The result has the same keys as the input. Gender comes from `opts.gender`, else the patronymic, else the
+The result is a copy of the input with `last`, `first` and `middle` declined (other keys and non-string parts unchanged). Gender comes from `opts.gender` (`null` or missing: detect), else the patronymic, else the
 last name, else the first name; if still unknown, gender-neutral rules apply (consonant-final last names
 stay unchanged). Rules are derived from the MIT-licensed `petrovich-rules`. Indeclinable names, double last
 names, Turkic patronymic particles, the capitalization of each part and `ё` are handled as in ADR 0023.
-Never throws for strings; an unknown case or gender throws `RangeError`.
+Never throws for strings; an unknown case or gender throws `RangeError`. Implementation decisions: ADR 0023, amendment.
 
 ### 4.6 `russkit/regions`
 

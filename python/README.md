@@ -20,6 +20,7 @@ pip install russkit
 | `russkit.requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт, ОКПО, ОКАТО, ОКТМО, номера автомобилей |
 | `russkit.phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе, регион стационарного номера                   |
 | `russkit.regions`    | названия субъектов РФ по коду                                                                                  |
+| `russkit.names`      | склонение ФИО по падежам, определение рода                                                                     |
 
 Все функции доступны и из корня (`from russkit import pluralize`), но рекомендуется импорт из модуля: `from russkit.plural import pluralize`. Обратите внимание: `russkit.plural` как атрибут корневого пакета — это функция `plural`, а не модуль, поэтому пишите `from russkit.plural import …`, а не `import russkit.plural`.
 
@@ -384,6 +385,37 @@ True
 
 `regions` — неизменяемый словарь (`MappingProxyType`) «код субъекта → официальное название», `region_name(code)` возвращает название или `None`. Код субъекта — две цифры, которыми начинаются ИНН и КПП. В таблице 89 субъектов из статьи 65 Конституции под их кодами ФНС: 01–79, 83, 86, 87, 89, 90 (Запорожская область) и 91–95. Нет названий у служебных кодов (`99`) и у кодов бывших автономных округов (80–82, 84, 85, 88). Код передаётся строкой ровно из двух цифр: `"7"` и `"077"` дают `None`.
 
+## Склонение ФИО
+
+```pycon
+>>> from russkit.names import decline_name, detect_gender
+>>> decline_name({"last": "Иванов", "first": "Иван", "middle": "Иванович"}, "dative")
+{'last': 'Иванову', 'first': 'Ивану', 'middle': 'Ивановичу'}
+>>> decline_name({"last": "Иванова", "first": "Мария", "middle": "Ивановна"}, "instrumental")
+{'last': 'Ивановой', 'first': 'Марией', 'middle': 'Ивановной'}
+>>> decline_name({"last": "Шмидт", "first": "Анна"}, "dative")
+{'last': 'Шмидт', 'first': 'Анне'}
+>>> decline_name({"last": "Шмидт"}, "genitive")
+{'last': 'Шмидт'}
+>>> decline_name({"last": "Шмидт"}, "genitive", gender="m")
+{'last': 'Шмидта'}
+>>> decline_name({"last": "Мамедов", "first": "Ахмед", "middle": "Гусейн оглы"}, "dative")
+{'last': 'Мамедову', 'first': 'Ахмеду', 'middle': 'Гусейн оглы'}
+>>> decline_name({"last": "Римский-Корсаков", "first": "Николай"}, "genitive")
+{'last': 'Римского-Корсакова', 'first': 'Николая'}
+>>> decline_name({"last": "ПЕТРОВ", "first": "Пётр"}, "prepositional")
+{'last': 'ПЕТРОВЕ', 'first': 'Петре'}
+>>> detect_gender({"last": "Иванова"})
+'f'
+>>> detect_gender({"first": "Женя"}) is None
+True
+
+```
+
+`decline_name(name, case, /, *, gender=None)` склоняет фамилию, имя и отчество (ключи `"last"`, `"first"`, `"middle"` любого `Mapping`) в один из шести падежей (`Case`: `"nominative"`, `"genitive"`, `"dative"`, `"accusative"`, `"instrumental"`, `"prepositional"`) и возвращает новый `dict` с теми же ключами. Строку «Фамилия Имя Отчество» разбейте сами, если порядок слов известен.
+
+Род берётся из `gender`, иначе его определяет `detect_gender` (`"m"`, `"f"` или `None`): по отчеству, затем по фамилии, затем по имени. Если род не определился, применяются только правила, не зависящие от рода: фамилии на согласный (Шмидт, Гусь) остаются как есть. Несклоняемые фамилии (`-ых`, `-ко`, гласные на конце), частицы двойных фамилий и тюркские отчества с `оглы`/`кызы` не меняются; регистр каждой части и `ё` сохраняются. Неизвестный падеж или род — `ValueError`. Правила — сокращённый набор из [petrovich-rules](https://github.com/petrovich/petrovich-rules) (MIT), те же, что в npm-пакете.
+
 ## Для мейнтейнеров
 
 Пакет версионируется отдельно от npm (`python/CHANGELOG.md`). Публикация на PyPI запускается тегом `py-v<версия>` (например, `py-v0.1.0`) через workflow `release-python.yml` с PyPI Trusted Publishing (OIDC, без токенов) и аттестациями. Перед первым релизом мейнтейнер один раз настраивает trusted publisher на pypi.org: проект `russkit`, владелец `nightlightmare`, репозиторий `russkit`, workflow `release-python.yml`, окружение `pypi` (подробнее в `docs/adr/0016-python-release-flow.md`).
@@ -399,3 +431,5 @@ MIT © nightlightmare
 Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; numerals in all six grammatical cases with `decline_number(2345, "genitive")` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percent_to_words("12.5")` → «двенадцать целых пять десятых процента»; ordinals with `ordinal_to_words(2027, case="genitive")` → «две тысячи двадцать седьмого»; the invoice line with VAT, `amount_with_vat("12200", rate=22)`, with a required rate, VAT included or added and exact half-up rounding to the kopeck; dates for contracts with `date_to_words("2027-01-01")` → «первое января две тысячи двадцать седьмого года»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts, statistics classifier codes (OKPO with its Rosstat check digit, OKATO and OKTMO by format) and GOST R 50577 type 1 licence plates with `validate_plate` (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`, and `phone_region` for the subject code of a landline number). Pure Python 3.11+, zero dependencies, typed.
 
 Subject names (`russkit.regions`): `region_name("77")` → «г. Москва»; `regions` is a read-only mapping from the two-digit FNS subject codes of the 89 federal subjects to their official names.
+
+Full-name declension (`russkit.names`): `decline_name({"last": "Иванов", "first": "Иван"}, "dative")` → `{'last': 'Иванову', 'first': 'Ивану'}`, with the gender from `gender=` or `detect_gender(name)` and gender-neutral rules when it is unknown; rules derived from the MIT-licensed petrovich-rules.
