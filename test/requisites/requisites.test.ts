@@ -192,6 +192,21 @@ describe('properties', () => {
     )
   })
 
+  it('KPP: any reason code but 00 is accepted, 00 is wrong_format', () => {
+    const reason = fc.string({
+      unit: fc.constantFrom(...'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'),
+      minLength: 2,
+      maxLength: 2,
+    })
+    fc.assert(
+      fc.property(digitString(4), reason, digitString(3), (office, r, n) => {
+        const kpp = office + r + n
+        expect(validateKpp(kpp)).toEqual(r === '00' ? err('wrong_format') : ok(kpp))
+        expect(validateKpp(`${office}00${n}`)).toEqual(err('wrong_format'))
+      }),
+    )
+  })
+
   it('validators never throw and always return a known code', () => {
     const codes = Object.keys(messages)
     fc.assert(

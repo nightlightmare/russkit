@@ -4,7 +4,7 @@ Reference cases shared by the TypeScript suite (`test/`, Vitest) and the Python 
 (`python/tests/`, pytest). One file per module: `plural.json`, `requisites.json`, `words.json`,
 `phone.json`; stage 2 features get their own file, `fixtures/<module>-<feature>.json`
 (`words-cases.json`, `words-decimals.json`, `words-ordinals.json`, `words-dates.json`,
-`words-vat.json`, `requisites-plates.json`, `requisites-classifiers.json`, `requisites-vin.json`, `requisites-documents.json`, `requisites-luhn.json`, `phone-region.json`, ADR 0017), and new modules get
+`words-vat.json`, `requisites-plates.json`, `requisites-classifiers.json`, `requisites-info.json`, `requisites-vin.json`, `requisites-documents.json`, `requisites-luhn.json`, `phone-region.json`, ADR 0017), and new modules get
 `fixtures/<module>.json` (`regions.json`). Both implementations must pass every case; a
 behaviour change updates the fixture and both implementations in the same pull request. See ADR
 0014 for the design.
@@ -30,7 +30,8 @@ Each file is a JSON object. `cases` is a list of calls of the public API:
 - Exactly one outcome:
   - `returns`: the result, compared for deep equality. Python compares a dataclass result with
     its fields, leaving out fields that are `None` (an invalid `ValidationResult` has no
-    `normalized`, a non-INN result has no `kind`).
+    `normalized`, a non-INN result has no `kind`), and with the camelCase keys of an expected
+    object read as snake_case field names (`taxOffice` → `tax_office`). `null` is `None`.
   - `matches`: for an object result, the listed properties; for a string result, a regular
     expression the string must match.
   - `throws`: `"RangeError"`. Python raises `ValueError` instead.

@@ -1,0 +1,299 @@
+{
+  "description": "Reference cases for innInfo, ogrnInfo and kppInfo (russkit/requisites), shared by the TypeScript and Python test suites. Each function returns null when the matching validator rejects the input; region is the two-digit FNS subject code as written (ADR 0020). Format: fixtures/README.md (ADR 0014): Python converts camelCase keys of an expected object to its snake_case dataclass fields (taxOffice → tax_office) and null to None; one file per feature (ADR 0017). `9909123454`, `9909001230`, `5107700123450`, `1175000123451`, `319770000000014` and the null cases with a valid checksum (`2107700123452`, `3027700123459`, `410500116000152`, `123456789012343`) are synthetic values with computed check digits; a real 9909 INN of a foreign organization is to be added by the maintainer.",
+  "cases": [
+    {
+      "call": "innInfo",
+      "args": ["7707083893"],
+      "returns": {
+        "kind": "legal",
+        "region": "77",
+        "taxOffice": "7707",
+        "foreign": false
+      }
+    },
+    {
+      "call": "innInfo",
+      "args": ["500100732259"],
+      "returns": {
+        "kind": "individual",
+        "region": "50",
+        "taxOffice": "5001",
+        "foreign": false
+      }
+    },
+    {
+      "call": "innInfo",
+      "args": [" 7707-083-893 "],
+      "returns": {
+        "kind": "legal",
+        "region": "77",
+        "taxOffice": "7707",
+        "foreign": false
+      }
+    },
+    {
+      "call": "innInfo",
+      "args": ["７７０７０８３８９３"],
+      "returns": {
+        "kind": "legal",
+        "region": "77",
+        "taxOffice": "7707",
+        "foreign": false
+      }
+    },
+    {
+      "call": "innInfo",
+      "args": ["9909123454"],
+      "returns": {
+        "kind": "legal",
+        "region": "99",
+        "taxOffice": "9909",
+        "foreign": true
+      }
+    },
+    {
+      "call": "innInfo",
+      "args": ["9909001230"],
+      "returns": {
+        "kind": "legal",
+        "region": "99",
+        "taxOffice": "9909",
+        "foreign": true
+      }
+    },
+    {
+      "call": "innInfo",
+      "args": ["7707083894"],
+      "returns": null
+    },
+    {
+      "call": "innInfo",
+      "args": ["770708389"],
+      "returns": null
+    },
+    {
+      "call": "innInfo",
+      "args": [""],
+      "returns": null
+    },
+    {
+      "call": "innInfo",
+      "args": ["77070838AB"],
+      "returns": null
+    },
+    {
+      "call": "ogrnInfo",
+      "args": ["1027700132195"],
+      "returns": {
+        "kind": "legal",
+        "region": "77",
+        "year": 2002
+      }
+    },
+    {
+      "call": "ogrnInfo",
+      "args": ["304500116000157"],
+      "returns": {
+        "kind": "individual",
+        "region": "50",
+        "year": 2004
+      }
+    },
+    {
+      "call": "ogrnInfo",
+      "args": ["1 02 77 00132195"],
+      "returns": {
+        "kind": "legal",
+        "region": "77",
+        "year": 2002
+      }
+    },
+    {
+      "call": "ogrnInfo",
+      "args": ["5107700123450"],
+      "returns": {
+        "kind": "legal",
+        "region": "77",
+        "year": 2010
+      }
+    },
+    {
+      "call": "ogrnInfo",
+      "args": ["1175000123451"],
+      "returns": {
+        "kind": "legal",
+        "region": "50",
+        "year": 2017
+      }
+    },
+    {
+      "call": "ogrnInfo",
+      "args": ["319770000000014"],
+      "returns": {
+        "kind": "individual",
+        "region": "77",
+        "year": 2019
+      }
+    },
+    {
+      "call": "ogrnInfo",
+      "args": ["2107700123452"],
+      "returns": null
+    },
+    {
+      "call": "ogrnInfo",
+      "args": ["3027700123459"],
+      "returns": null
+    },
+    {
+      "call": "ogrnInfo",
+      "args": ["410500116000152"],
+      "returns": null
+    },
+    {
+      "call": "ogrnInfo",
+      "args": ["123456789012343"],
+      "returns": null
+    },
+    {
+      "call": "ogrnInfo",
+      "args": ["1027700132196"],
+      "returns": null
+    },
+    {
+      "call": "ogrnInfo",
+      "args": ["304500116000158"],
+      "returns": null
+    },
+    {
+      "call": "ogrnInfo",
+      "args": ["10277001321"],
+      "returns": null
+    },
+    {
+      "call": "ogrnInfo",
+      "args": [""],
+      "returns": null
+    },
+    {
+      "call": "kppInfo",
+      "args": ["773601001"],
+      "returns": {
+        "region": "77",
+        "taxOffice": "7736",
+        "reason": "01",
+        "foreign": false
+      }
+    },
+    {
+      "call": "kppInfo",
+      "args": ["773643001"],
+      "returns": {
+        "region": "77",
+        "taxOffice": "7736",
+        "reason": "43",
+        "foreign": false
+      }
+    },
+    {
+      "call": "kppInfo",
+      "args": ["773650001"],
+      "returns": {
+        "region": "77",
+        "taxOffice": "7736",
+        "reason": "50",
+        "foreign": false
+      }
+    },
+    {
+      "call": "kppInfo",
+      "args": ["773651001"],
+      "returns": {
+        "region": "77",
+        "taxOffice": "7736",
+        "reason": "51",
+        "foreign": true
+      }
+    },
+    {
+      "call": "kppInfo",
+      "args": ["773699001"],
+      "returns": {
+        "region": "77",
+        "taxOffice": "7736",
+        "reason": "99",
+        "foreign": true
+      }
+    },
+    {
+      "call": "kppInfo",
+      "args": ["7736AB001"],
+      "returns": {
+        "region": "77",
+        "taxOffice": "7736",
+        "reason": "AB",
+        "foreign": false
+      }
+    },
+    {
+      "call": "kppInfo",
+      "args": ["7736ab001"],
+      "returns": {
+        "region": "77",
+        "taxOffice": "7736",
+        "reason": "AB",
+        "foreign": false
+      }
+    },
+    {
+      "call": "kppInfo",
+      "args": ["77365A001"],
+      "returns": {
+        "region": "77",
+        "taxOffice": "7736",
+        "reason": "5A",
+        "foreign": false
+      }
+    },
+    {
+      "call": "kppInfo",
+      "args": ["997750001"],
+      "returns": {
+        "region": "99",
+        "taxOffice": "9977",
+        "reason": "50",
+        "foreign": false
+      }
+    },
+    {
+      "call": "kppInfo",
+      "args": [" 7736-01-001 "],
+      "returns": {
+        "region": "77",
+        "taxOffice": "7736",
+        "reason": "01",
+        "foreign": false
+      }
+    },
+    {
+      "call": "kppInfo",
+      "args": ["773600001"],
+      "returns": null
+    },
+    {
+      "call": "kppInfo",
+      "args": ["77360100"],
+      "returns": null
+    },
+    {
+      "call": "kppInfo",
+      "args": ["7736АБ001"],
+      "returns": null
+    },
+    {
+      "call": "kppInfo",
+      "args": [""],
+      "returns": null
+    }
+  ]
+}

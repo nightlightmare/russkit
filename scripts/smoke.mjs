@@ -61,6 +61,17 @@ const requisites = (m) => {
     kind: 'electronic',
   })
   assert.equal(m.validatePts('77 ав 123456').kind, 'paper')
+  assert.equal(m.validateKpp('773600001').error, 'wrong_format')
+  assert.deepEqual(m.innInfo('7707083893'), {
+    kind: 'legal',
+    region: '77',
+    taxOffice: '7707',
+    foreign: false,
+  })
+  assert.deepEqual(m.ogrnInfo('1027700132195'), { kind: 'legal', region: '77', year: 2002 })
+  assert.equal(m.ogrnInfo('304500116000157').kind, 'individual')
+  assert.equal(m.kppInfo('773651001').foreign, true)
+  assert.equal(m.innInfo('7707083894'), null)
 }
 const words = (m) => {
   assert.equal(m.numberToWords(21_000n), 'двадцать одна тысяча')

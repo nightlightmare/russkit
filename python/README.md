@@ -13,13 +13,13 @@ pip install russkit
 
 Это Python-порт [npm-пакета `russkit`](https://github.com/nightlightmare/russkit#readme) с тем же поведением: обе реализации проходят один набор эталонных тестов (`fixtures/` в репозитории).
 
-| Модуль               | Что внутри                                                                                                                                                                   |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `russkit.plural`     | склонение после чисел                                                                                                                                                        |
-| `russkit.words`      | число, сумма, дроби и проценты прописью, числительные в падежах, число и сумма прописью, порядковые                                                                          |
-| `russkit.requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт, ОКПО, ОКАТО, ОКТМО, паспорт, ВУ, СТС, ПТС, полис ОМС, банковская карта, КИО, номера автомобилей, VIN |
-| `russkit.phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе, регион стационарного номера                                                                                 |
-| `russkit.regions`    | названия субъектов РФ по коду                                                                                                                                                |
+| Модуль               | Что внутри                                                                                                                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `russkit.plural`     | склонение после чисел                                                                                                                                                                                         |
+| `russkit.words`      | число, сумма, дроби и проценты прописью, числительные в падежах, число и сумма прописью, порядковые                                                                                                           |
+| `russkit.requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт, ОКПО, ОКАТО, ОКТМО, паспорт, ВУ, СТС, ПТС, полис ОМС, банковская карта, КИО, номера автомобилей, VIN; регион и тип по ИНН, ОГРН и КПП |
+| `russkit.phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе, регион стационарного номера                                                                                                                  |
+| `russkit.regions`    | названия субъектов РФ по коду                                                                                                                                                                                 |
 
 Все функции доступны и из корня (`from russkit import pluralize`), но рекомендуется импорт из модуля: `from russkit.plural import pluralize`. Обратите внимание: `russkit.plural` как атрибут корневого пакета — это функция `plural`, а не модуль, поэтому пишите `from russkit.plural import …`, а не `import russkit.plural`.
 
@@ -259,7 +259,7 @@ InnResult(valid=True, normalized='7707083893', error=None, kind='legal')
 | Функция                                  | Что проверяет                                                                          | Коды ошибок                                                      |
 | ---------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | `validate_inn(v)`                        | ИНН юрлица (10) и физлица/ИП (12), контрольные цифры; `kind`: `legal` или `individual` | `empty`, `not_digits`, `wrong_length`, `checksum`                |
-| `validate_kpp(v)`                        | формат КПП: 4 цифры, 2 цифры или латинские буквы, 3 цифры                              | `empty`, `wrong_format`                                          |
+| `validate_kpp(v)`                        | формат КПП: 4 цифры, причина (2 цифры или латинские буквы, не `00`), 3 цифры           | `empty`, `wrong_format`                                          |
 | `validate_ogrn(v)`, `validate_ogrnip(v)` | ОГРН (13) и ОГРНИП (15), контрольная цифра                                             | `empty`, `not_digits`, `wrong_length`, `checksum`                |
 | `validate_snils(v)`                      | СНИЛС, контрольное число (принимает `112-233-445 95`)                                  | `empty`, `not_digits`, `wrong_length`, `checksum`                |
 | `validate_bik(v)`                        | БИК: 9 цифр, начинается с `00`–`04`                                                    | `empty`, `not_digits`, `wrong_length`, `wrong_prefix`            |
@@ -382,6 +382,41 @@ True
 
 Контрольная цифра ОКПО считается по методике Росстата: цифры перед ней умножаются на веса 1, 2, 3… (после 10 снова 1), сумма делится на 11; при остатке 10 веса 3, 4, 5… и снова остаток от деления на 11; если опять 10, цифра 0. Из-за второго прохода часть одиночных опечаток не ловится (например, `47296611` и `46296611` обе верны). Правило для 14-значных кодов не опубликовано, поэтому они проверяются только по формату. Контрольные числа ОКАТО и ОКТМО в документах не пишут, поэтому проверяется только количество цифр. Тип кодов ошибок `validate_okato` и `validate_oktmo` — `FormatError`.
 
+### Регион и тип по ИНН, ОГРН и КПП
+
+```pycon
+>>> from russkit.requisites import inn_info, kpp_info, ogrn_info
+>>> inn_info("7707083893")
+InnInfo(kind='legal', region='77', tax_office='7707', foreign=False)
+>>> inn_info("9909123454").foreign
+True
+>>> inn_info("7707083894") is None
+True
+>>> ogrn_info("1027700132195")
+OgrnInfo(kind='legal', region='77', year=2002)
+>>> ogrn_info("304500116000157")
+OgrnInfo(kind='individual', region='50', year=2004)
+>>> ogrn_info("2107700123452") is None
+True
+>>> kpp_info("773601001")
+KppInfo(region='77', tax_office='7736', reason='01', foreign=False)
+>>> kpp_info("773651001").foreign
+True
+>>> kpp_info("773600001") is None
+True
+
+```
+
+Функции читают то, что записано в самом номере, без обращения к реестрам. Сначала они вызывают соответствующий валидатор и возвращают `None`, если он отклонил значение; результаты валидаторов не меняются. Результаты — неизменяемые dataclass `InnInfo`, `OgrnInfo`, `KppInfo`.
+
+| Функция        | Что возвращает                                                                                                                                                                     |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `inn_info(v)`  | `kind` (как у `validate_inn`), `region` — цифры 1–2, `tax_office` — код налоговой, цифры 1–4; `foreign=True` для 10-значного ИНН на `9909` (иностранная организация)               |
+| `ogrn_info(v)` | ОГРН из 13 цифр на 1 или 5 — `legal`, ОГРНИП из 15 цифр на 3 — `individual`; `region` — цифры 4–5, `year` — 2000 + цифры 2–3. Другие первые цифры (номера записей ГРН) дают `None` |
+| `kpp_info(v)`  | `region` — цифры 1–2, `tax_office` — цифры 1–4, `reason` — код причины постановки на учёт (символы 5–6); `foreign=True` для числовых причин 51–99 (иностранная организация)        |
+
+`region` — двузначный код субъекта ФНС строкой (`"77"`, `"02"`), как он записан; служебные коды вроде `99` (межрегиональные инспекции) возвращаются как есть. Название региона даёт `region_name` из `russkit.regions`. `validate_kpp` отклоняет причину `00` с `wrong_format`: такого кода нет.
+
 ### Полис ОМС, банковская карта и КИО
 
 ```pycon
@@ -490,6 +525,6 @@ MIT © nightlightmare
 
 ### English
 
-Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; numerals in all six grammatical cases with `decline_number(2345, "genitive")` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percent_to_words("12.5")` → «двенадцать целых пять десятых процента»; ordinals with `ordinal_to_words(2027, case="genitive")` → «две тысячи двадцать седьмого»; the invoice line with VAT, `amount_with_vat("12200", rate=22)`, with a required rate, VAT included or added and exact half-up rounding to the kopeck; dates for contracts with `date_to_words("2027-01-01")` → «первое января две тысячи двадцать седьмого года»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts, statistics classifier codes (OKPO with its Rosstat check digit, OKATO and OKTMO by format) format), identity and vehicle document numbers by format (`validate_passport`, `format_passport`, `validate_driver_license`, `validate_sts`, `validate_pts` with `kind`), OMS policy and bank card numbers (Luhn), the KIO and GOST R 50577 type 1 licence plates with `validate_plate`, and VINs with `validate_vin(v, check_digit=...)` (Cyrillic look-alikes mapped to Latin; the North American check digit only on request) (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`, and `phone_region` for the subject code of a landline number). Pure Python 3.11+, zero dependencies, typed.
+Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; numerals in all six grammatical cases with `decline_number(2345, "genitive")` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percent_to_words("12.5")` → «двенадцать целых пять десятых процента»; ordinals with `ordinal_to_words(2027, case="genitive")` → «две тысячи двадцать седьмого»; the invoice line with VAT, `amount_with_vat("12200", rate=22)`, with a required rate, VAT included or added and exact half-up rounding to the kopeck; dates for contracts with `date_to_words("2027-01-01")` → «первое января две тысячи двадцать седьмого года»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts, statistics classifier codes (OKPO with its Rosstat check digit, OKATO and OKTMO by format) format), identity and vehicle document numbers by format (`validate_passport`, `format_passport`, `validate_driver_license`, `validate_sts`, `validate_pts` with `kind`), OMS policy and bank card numbers (Luhn), the KIO and GOST R 50577 type 1 licence plates with `validate_plate`, and VINs with `validate_vin(v, check_digit=...)` (Cyrillic look-alikes mapped to Latin; the North American check digit only on request); region, tax office, entity kind and registration year read from INN, OGRN and KPP with `inn_info`, `ogrn_info` and `kpp_info` (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`, and `phone_region` for the subject code of a landline number). Pure Python 3.11+, zero dependencies, typed.
 
 Subject names (`russkit.regions`): `region_name("77")` → «г. Москва»; `regions` is a read-only mapping from the two-digit FNS subject codes of the 89 federal subjects to their official names.

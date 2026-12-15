@@ -18,6 +18,13 @@ published to PyPI from `py-v<version>` tags (ADR 0016).
   `0-9A-Z` without `I`, `O`, `Q`; lower case is upper-cased, whitespace and dashes are removed,
   Cyrillic look-alikes (А В Е К М Н О Р С Т У Х) are mapped to Latin. `check_digit=True` also
   checks the North American (49 CFR 565) check digit in position 9. New `VinError` literal type.
+- `russkit.requisites`: `inn_info(v)`, `ogrn_info(v)` and `kpp_info(v)` read what a valid number
+  says: the FNS subject code `region`, the tax office, `kind` (legal entity or individual),
+  the registration `year` (OGRN), the KPP `reason` code and `foreign` (an INN starting `9909`,
+  a numeric KPP reason 51–99). They return the frozen dataclasses `InnInfo`, `OgrnInfo`,
+  `KppInfo`, or `None` when the matching validator rejects the input; `ogrn_info` also returns
+  `None` for 13-digit numbers not starting 1 or 5 and 15-digit numbers not starting 3.
+- Fix: `validate_kpp` rejects the reason code `00` with `wrong_format`; no such code exists.
 
 ## 0.2.0
 

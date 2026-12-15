@@ -104,8 +104,9 @@ def expected(value: Any) -> Any:
 
 
 def _lists(value: Any) -> Any:
+    """Tuples as lists; camelCase keys as the snake_case dataclass fields (`taxOffice`)."""
     if isinstance(value, dict):
-        return {k: _lists(v) for k, v in value.items()}
+        return {snake(k): _lists(v) for k, v in value.items()}
     if isinstance(value, tuple):
         return [_lists(v) for v in value]
     return value
