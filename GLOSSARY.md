@@ -57,6 +57,14 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 - **Plate region code** (код региона на номере): the 2- or 3-digit code on the right of a plate
   (`77`, `177`, `777`). Not a subject code: one subject has several plate codes (77, 97, 99, 177…
   are all Moscow); `validatePlate` returns it as written in `region`.
+- **VIN** (идентификационный номер транспортного средства): the 17-character vehicle
+  identification number of ISO 3779 (`0-9A-Z` without I, O, Q). Its first three characters are
+  the **WMI** (world manufacturer identifier: `XTA` is AvtoVAZ, `1`–`5` start North American
+  ones). `validateVin` maps Cyrillic look-alikes (А В Е К М Н О Р С Т У Х) to Latin.
+- **VIN check digit** (контрольный знак VIN): position 9 of a North American VIN (49 CFR 565):
+  characters are transliterated to numbers (A=1…H=8, J=1…R=9, S=2…Z=9), weighted 8 7 6 5 4 3 2
+  10 0 9 8 7 6 5 4 3 2, summed mod 11, 10 written as `X`. Checked only with `{ checkDigit: true }`;
+  replacing a character with another of the same value (`1`, `A`, `J`) is its known collision.
 
 ## words
 
