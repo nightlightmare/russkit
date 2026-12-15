@@ -1,4 +1,4 @@
-"""Validation of Russian requisites: INN, KPP, OGRN, SNILS, BIK, accounts, OKPO, OKATO, plates.
+"""Validation of Russian requisites: INN, KPP, OGRN, SNILS, BIK, accounts, OKPO, documents, plates.
 
 Validators never raise: they return a `ValidationResult` with the normalized value or an error
 code. `messages` maps every code to a default Russian text.
@@ -18,19 +18,24 @@ __all__ = [
     "AccountError",
     "BikError",
     "CommonError",
+    "DocumentError",
     "FormatError",
     "InnKind",
     "InnResult",
     "KppError",
     "PlateError",
     "PlateResult",
+    "PtsKind",
+    "PtsResult",
     "RequisitesError",
     "ValidationResult",
+    "format_passport",
     "format_snils",
     "messages",
     "validate_account",
     "validate_bik",
     "validate_corr_account",
+    "validate_driver_license",
     "validate_inn",
     "validate_kpp",
     "validate_ogrn",
@@ -38,8 +43,11 @@ __all__ = [
     "validate_okato",
     "validate_okpo",
     "validate_oktmo",
+    "validate_passport",
     "validate_plate",
+    "validate_pts",
     "validate_snils",
+    "validate_sts",
 ]
 
 CommonError = Literal["empty", "not_digits", "wrong_length", "checksum"]
@@ -51,7 +59,10 @@ BikError = Literal["empty", "not_digits", "wrong_length", "wrong_prefix"]
 PlateError = Literal["empty", "wrong_format"]
 """Error codes of `validate_plate`."""
 FormatError = Literal["empty", "not_digits", "wrong_length"]
-"""Error codes of the format-only digit validators: `validate_okato`, `validate_oktmo`."""
+"""Error codes of the format-only digit validators: `validate_okato`, `validate_oktmo`,
+`validate_passport`."""
+DocumentError = Literal["empty", "wrong_format"]
+"""Error codes of `validate_driver_license`, `validate_sts` and `validate_pts`."""
 AccountError = Literal["empty", "not_digits", "wrong_length", "checksum", "invalid_bik"]
 """Error codes of `validate_account` and `validate_corr_account`."""
 RequisitesError = Literal[
@@ -66,6 +77,8 @@ RequisitesError = Literal[
 """Every error code any validator returns; the keys of `messages`."""
 InnKind = Literal["legal", "individual"]
 """`legal` for a 10-digit INN, `individual` for a 12-digit one."""
+PtsKind = Literal["paper", "electronic"]
+"""`paper` for a PTS with a letter series, `electronic` for a 15-digit ЭПТС."""
 
 _E = TypeVar("_E", bound=str)
 
@@ -93,6 +106,13 @@ class PlateResult(ValidationResult[PlateError]):
     """Result of `validate_plate`; a valid result also carries the plate `region` code."""
 
     region: str | None = None
+
+
+@dataclass(frozen=True)
+class PtsResult(ValidationResult[DocumentError]):
+    """Result of `validate_pts`; a valid result also carries the `kind`."""
+
+    kind: PtsKind | None = None
 
 
 # Whitespace (as JavaScript's `\s`) and the hyphen/dash family: -, U+2010–U+2015, U+2212, U+FF0D.
@@ -289,6 +309,82 @@ def validate_plate(v: str) -> PlateResult:
     if m:
         return PlateResult(True, normalized=d, region=m[1])
     return PlateResult(False, error="wrong_format")
+
+
+_PASSPORT = re.compile("[0-9]{10}")
+# 2 digits, 2 digits or 2 plate letters, 6 digits.
+_SERIES = re.compile(f"[0-9]{{2}}([0-9]{{2}}|{_L}{{2}})[0-9]{{6}}")
+# Paper: 2 digits, 2 plate letters, 6 digits; electronic: 15 digits.
+_PTS = re.compile(f"[0-9]{{2}}{_L}{{2}}[0-9]{{6}}|[0-9]{{15}}")
+
+
+def validate_passport(v: str) -> ValidationResult[FormatError]:
+    """Validate a Russian internal passport: 10 digits (4-digit series, 6-digit number).
+
+    Format only: the series is not checked against regions or issue years, and there is no
+    database lookup.
+
+    >>> validate_passport("45 09 123456")
+    ValidationResult(valid=True, normalized='4509123456', error=None)
+    """
+    return _validate_digits(v, (10,), lambda _: True)
+
+
+def format_passport(v: str) -> str:
+    """Format a passport series and number: `"4509123456"` → `"45 09 123456"`.
+
+    Input that does not normalize to 10 digits is returned unchanged.
+
+    >>> format_passport("4509123456")
+    '45 09 123456'
+    """
+    d = _normalize(v)
+    return f"{d[:2]} {d[2:4]} {d[4:]}" if _PASSPORT.fullmatch(d) else v
+
+
+def _check_series(v: str, pattern: re.Pattern[str]) -> ValidationResult[DocumentError]:
+    d = _to_plate_letters(_normalize(v))
+    if not d:
+        return ValidationResult(False, error="empty")
+    if pattern.fullmatch(d):
+        return ValidationResult(True, normalized=d)
+    return ValidationResult(False, error="wrong_format")
+
+
+def validate_driver_license(v: str) -> ValidationResult[DocumentError]:
+    """Validate a driver's licence number: `99 99 123456`, `77 АВ 123456`.
+
+    2 digits, then 2 digits or 2 letters of the plate alphabet, then 6 digits. Latin twins are
+    mapped to Cyrillic, lower case is upper-cased, spaces and dashes are removed.
+
+    >>> validate_driver_license("77 ab 123456")
+    ValidationResult(valid=True, normalized='77АВ123456', error=None)
+    """
+    return _check_series(v, _SERIES)
+
+
+def validate_sts(v: str) -> ValidationResult[DocumentError]:
+    """Validate a vehicle registration certificate (СТС) number.
+
+    Same layout and normalization as `validate_driver_license`.
+    """
+    return _check_series(v, _SERIES)
+
+
+def validate_pts(v: str) -> PtsResult:
+    """Validate a vehicle passport (ПТС) number, paper or electronic.
+
+    Paper: 2 digits, 2 letters of the plate alphabet, 6 digits (`77 АВ 123456`); electronic
+    (ЭПТС): 15 digits. A valid result carries the `kind`.
+
+    >>> validate_pts("164301000123456")
+    PtsResult(valid=True, normalized='164301000123456', error=None, kind='electronic')
+    """
+    r = _check_series(v, _PTS)
+    if r.normalized is None:
+        return PtsResult(False, error=r.error)
+    kind: PtsKind = "electronic" if len(r.normalized) > 10 else "paper"
+    return PtsResult(True, normalized=r.normalized, kind=kind)
 
 
 def _rosstat_key(d: str, s: int = 0) -> int:

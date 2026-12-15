@@ -17,7 +17,7 @@ pip install russkit
 | -------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `russkit.plural`     | склонение после чисел                                                                                          |
 | `russkit.words`      | число, сумма, дроби и проценты прописью, числительные в падежах, число и сумма прописью, порядковые            |
-| `russkit.requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт, ОКПО, ОКАТО, ОКТМО, номера автомобилей |
+| `russkit.requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт, ОКПО, ОКАТО, ОКТМО, паспорт, ВУ, СТС, ПТС, номера автомобилей |
 | `russkit.phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе, регион стационарного номера                   |
 | `russkit.regions`    | названия субъектов РФ по коду                                                                                  |
 
@@ -292,6 +292,48 @@ PlateResult(valid=True, normalized='А123ВС777', error=None, region='777')
 
 Результат — неизменяемый dataclass `PlateResult` с полем `region`: код региона так, как он написан на номере (`"77"`, `"777"`), а не код субъекта (77, 97, 99, 177, 777 — все Москва). Коды ошибок: `empty` и `wrong_format`. Другие типы номеров (такси, прицепы, мотоциклы, дипломатические, военные, транзитные) не поддерживаются и дают `wrong_format`.
 
+### Паспорт, водительское удостоверение, СТС и ПТС
+
+```pycon
+>>> from russkit.requisites import (
+...     format_passport,
+...     validate_driver_license,
+...     validate_passport,
+...     validate_pts,
+...     validate_sts,
+... )
+>>> validate_passport("45 09 123456")
+ValidationResult(valid=True, normalized='4509123456', error=None)
+>>> validate_passport("45 09 12345").error
+'wrong_length'
+>>> format_passport("4509123456")
+'45 09 123456'
+>>> format_passport("45 09 12")
+'45 09 12'
+>>> validate_driver_license("77 ab 123456").normalized
+'77АВ123456'
+>>> validate_driver_license("77 БЯ 123456").error
+'wrong_format'
+>>> validate_sts("78 ох 000001").normalized
+'78ОХ000001'
+>>> validate_pts("77 АВ 123456")
+PtsResult(valid=True, normalized='77АВ123456', error=None, kind='paper')
+>>> validate_pts("164301000123456").kind
+'electronic'
+>>> validate_pts("9999123456").error
+'wrong_format'
+
+```
+
+| Функция                      | Что проверяет                                                      | Коды ошибок                           |
+| ---------------------------- | ------------------------------------------------------------------ | ------------------------------------- |
+| `validate_passport(v)`       | паспорт гражданина РФ: 10 цифр (серия 4 + номер 6)                 | `empty`, `not_digits`, `wrong_length` |
+| `validate_driver_license(v)` | водительское удостоверение: 2 цифры, 2 цифры или 2 буквы, 6 цифр   | `empty`, `wrong_format`               |
+| `validate_sts(v)`            | свидетельство о регистрации ТС (СТС): тот же формат                | `empty`, `wrong_format`               |
+| `validate_pts(v)`            | ПТС: бумажный (2 цифры, 2 буквы, 6 цифр) или электронный (15 цифр) | `empty`, `wrong_format`               |
+
+Проверяется только формат, без обращения к базам. `format_passport(v)` печатает серию и номер как `45 09 123456`, если ввод сводится к 10 цифрам, иначе возвращает его без изменений. В сериях ВУ, СТС и ПТС допустимы только буквы, как на номерах автомобилей (А В Е К М Н О Р С Т У Х); латинские двойники заменяются на кириллические, строчные буквы — на заглавные, пробелы и дефисы удаляются. `validate_pts` возвращает `PtsResult` с полем `kind`: `"paper"` или `"electronic"`. Типы кодов ошибок: `FormatError` у паспорта, `DocumentError` у ВУ, СТС и ПТС.
+
 ### Коды ОКПО, ОКАТО и ОКТМО
 
 ```pycon
@@ -396,6 +438,6 @@ MIT © nightlightmare
 
 ### English
 
-Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; numerals in all six grammatical cases with `decline_number(2345, "genitive")` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percent_to_words("12.5")` → «двенадцать целых пять десятых процента»; ordinals with `ordinal_to_words(2027, case="genitive")` → «две тысячи двадцать седьмого»; the invoice line with VAT, `amount_with_vat("12200", rate=22)`, with a required rate, VAT included or added and exact half-up rounding to the kopeck; dates for contracts with `date_to_words("2027-01-01")` → «первое января две тысячи двадцать седьмого года»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts, statistics classifier codes (OKPO with its Rosstat check digit, OKATO and OKTMO by format) and GOST R 50577 type 1 licence plates with `validate_plate` (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`, and `phone_region` for the subject code of a landline number). Pure Python 3.11+, zero dependencies, typed.
+Python port of the `russkit` npm package, with the same behaviour (both pass the shared fixtures in the repository): plural forms after numbers (`russkit.plural`), numbers and money amounts in words for invoices (`russkit.words`: `amount_in_words(Decimal("1234.56"))` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom `CurrencyDef`; pass `Decimal`, `str` or minor units to `amount_in_words_from_minor` to avoid float errors; numerals in all six grammatical cases with `decline_number(2345, "genitive")` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percent_to_words("12.5")` → «двенадцать целых пять десятых процента»; ordinals with `ordinal_to_words(2027, case="genitive")` → «две тысячи двадцать седьмого»; the invoice line with VAT, `amount_with_vat("12200", rate=22)`, with a required rate, VAT included or added and exact half-up rounding to the kopeck; dates for contracts with `date_to_words("2027-01-01")` → «первое января две тысячи двадцать седьмого года»), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent accounts, statistics classifier codes (OKPO with its Rosstat check digit, OKATO and OKTMO by format), identity and vehicle document numbers by format (`validate_passport`, `format_passport`, `validate_driver_license`, `validate_sts`, `validate_pts` with `kind`) and GOST R 50577 type 1 licence plates with `validate_plate` (`russkit.requisites`; validators return frozen dataclasses with error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit.phone`: `parse_phone`, `format_phone`, `is_valid_phone`, `format_as_you_type`, and `phone_region` for the subject code of a landline number). Pure Python 3.11+, zero dependencies, typed.
 
 Subject names (`russkit.regions`): `region_name("77")` → «г. Москва»; `regions` is a read-only mapping from the two-digit FNS subject codes of the 89 federal subjects to their official names.
