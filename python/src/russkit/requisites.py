@@ -163,13 +163,14 @@ def validate_inn(v: str) -> InnResult:
     return InnResult(False, error=r.error)
 
 
-_KPP = re.compile(r"[0-9]{4}[0-9A-Z]{2}[0-9]{3}")
+_KPP = re.compile(r"[0-9]{4}(?!00)[0-9A-Z]{2}[0-9]{3}")
 
 
 def validate_kpp(v: str) -> ValidationResult[KppError]:
     """Validate the KPP format: 4 digits, 2 digits or Latin capitals (reason code), 3 digits.
 
-    KPP has no control number. Lower-case letters are upper-cased in `normalized`.
+    The reason code `00` does not exist and is `wrong_format`. KPP has no control number.
+    Lower-case letters are upper-cased in `normalized`.
     """
     d = _normalize(v).upper()
     if not d:

@@ -259,7 +259,7 @@ InnResult(valid=True, normalized='7707083893', error=None, kind='legal')
 | Функция                                  | Что проверяет                                                                          | Коды ошибок                                                      |
 | ---------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | `validate_inn(v)`                        | ИНН юрлица (10) и физлица/ИП (12), контрольные цифры; `kind`: `legal` или `individual` | `empty`, `not_digits`, `wrong_length`, `checksum`                |
-| `validate_kpp(v)`                        | формат КПП: 4 цифры, 2 цифры или латинские буквы, 3 цифры                              | `empty`, `wrong_format`                                          |
+| `validate_kpp(v)`                        | формат КПП: 4 цифры, причина (2 цифры или латинские буквы, не `00`), 3 цифры           | `empty`, `wrong_format`                                          |
 | `validate_ogrn(v)`, `validate_ogrnip(v)` | ОГРН (13) и ОГРНИП (15), контрольная цифра                                             | `empty`, `not_digits`, `wrong_length`, `checksum`                |
 | `validate_snils(v)`                      | СНИЛС, контрольное число (принимает `112-233-445 95`)                                  | `empty`, `not_digits`, `wrong_length`, `checksum`                |
 | `validate_bik(v)`                        | БИК: 9 цифр, начинается с `00`–`04`                                                    | `empty`, `not_digits`, `wrong_length`, `wrong_prefix`            |

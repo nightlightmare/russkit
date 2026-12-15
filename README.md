@@ -234,7 +234,7 @@ if (!r.valid) showError(messages[r.error]) // 'Неверное контроль
 | Функция                                | Что проверяет                                                                         | Коды ошибок                                                      |
 | -------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | `validateInn(v)`                       | ИНН юрлица (10) и физлица/ИП (12), контрольные цифры; `kind: 'legal' \| 'individual'` | `empty`, `not_digits`, `wrong_length`, `checksum`                |
-| `validateKpp(v)`                       | формат КПП: 4 цифры, 2 цифры или латинские буквы, 3 цифры                             | `empty`, `wrong_format`                                          |
+| `validateKpp(v)`                       | формат КПП: 4 цифры, причина (2 цифры или латинские буквы, не `00`), 3 цифры          | `empty`, `wrong_format`                                          |
 | `validateOgrn(v)`, `validateOgrnip(v)` | ОГРН (13) и ОГРНИП (15), контрольная цифра                                            | `empty`, `not_digits`, `wrong_length`, `checksum`                |
 | `validateSnils(v)`                     | СНИЛС, контрольное число (принимает `112-233-445 95`)                                 | `empty`, `not_digits`, `wrong_length`, `checksum`                |
 | `validateBik(v)`                       | БИК: 9 цифр, начинается с `00`–`04`                                                   | `empty`, `not_digits`, `wrong_length`, `wrong_prefix`            |
