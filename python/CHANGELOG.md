@@ -3,6 +3,16 @@
 The Python package `russkit` is versioned independently of the npm package. Releases are
 published to PyPI from `py-v<version>` tags (ADR 0016).
 
+## Unreleased
+
+- `russkit.requisites`: `inn_info(v)`, `ogrn_info(v)` and `kpp_info(v)` read what a valid number
+  says: the FNS subject code `region`, the tax office, `kind` (legal entity or individual),
+  the registration `year` (OGRN), the KPP `reason` code and `foreign` (an INN starting `9909`,
+  a numeric KPP reason 51–99). They return the frozen dataclasses `InnInfo`, `OgrnInfo`,
+  `KppInfo`, or `None` when the matching validator rejects the input; `ogrn_info` also returns
+  `None` for 13-digit numbers not starting 1 or 5 and 15-digit numbers not starting 3.
+- Fix: `validate_kpp` rejects the reason code `00` with `wrong_format`; no such code exists.
+
 ## 0.2.0
 
 - `russkit.words`: `decline_number(n, case, /, *, gender="m", animate=False)` spells an integer

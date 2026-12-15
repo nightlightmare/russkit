@@ -1,7 +1,8 @@
 """Validation of Russian requisites: INN, KPP, OGRN, SNILS, BIK, accounts, OKPO, OKATO, plates.
 
 Validators never raise: they return a `ValidationResult` with the normalized value or an error
-code. `messages` maps every code to a default Russian text.
+code. `messages` maps every code to a default Russian text. `inn_info`, `ogrn_info` and
+`kpp_info` read the region, tax office, kind and year written in a valid number.
 """
 
 from __future__ import annotations
@@ -19,15 +20,21 @@ __all__ = [
     "BikError",
     "CommonError",
     "FormatError",
+    "InnInfo",
     "InnKind",
     "InnResult",
     "KppError",
+    "KppInfo",
+    "OgrnInfo",
     "PlateError",
     "PlateResult",
     "RequisitesError",
     "ValidationResult",
     "format_snils",
+    "inn_info",
+    "kpp_info",
     "messages",
+    "ogrn_info",
     "validate_account",
     "validate_bik",
     "validate_corr_account",
@@ -86,6 +93,44 @@ class InnResult(ValidationResult[CommonError]):
     """Result of `validate_inn`; a valid result also carries the `kind`."""
 
     kind: InnKind | None = None
+
+
+@dataclass(frozen=True)
+class InnInfo:
+    """What an INN says about its holder (`inn_info`)."""
+
+    kind: InnKind
+    region: str
+    """The FNS subject code, digits 1–2 (`"77"`)."""
+    tax_office: str
+    """The tax office code, digits 1–4."""
+    foreign: bool
+    """A 10-digit INN starting `9909`: a foreign organization."""
+
+
+@dataclass(frozen=True)
+class OgrnInfo:
+    """What an OGRN or OGRNIP says about the registration (`ogrn_info`)."""
+
+    kind: InnKind
+    region: str
+    """The FNS subject code, digits 4–5."""
+    year: int
+    """The year the record was made: 2000 + digits 2–3."""
+
+
+@dataclass(frozen=True)
+class KppInfo:
+    """What a KPP says about the registration (`kpp_info`)."""
+
+    region: str
+    """The FNS subject code, digits 1–2."""
+    tax_office: str
+    """The tax office code, digits 1–4."""
+    reason: str
+    """The registration reason code as written, characters 5–6 (`"01"`, `"AB"`)."""
+    foreign: bool
+    """A numeric reason code 51–99: a foreign organization."""
 
 
 @dataclass(frozen=True)
@@ -349,3 +394,53 @@ messages: Mapping[RequisitesError, str] = MappingProxyType(
 )
 """Default Russian texts for every error code (read-only). Copy and override to customise:
 `{**messages, "checksum": "..."}`."""
+
+
+_LEGAL_OGRN = re.compile(r"[15][0-9]{12}")
+_INDIVIDUAL_OGRN = re.compile(r"3[0-9]{14}")
+_FOREIGN_REASON = re.compile(r"5[1-9]|[6-9][0-9]")
+
+
+def inn_info(v: str) -> InnInfo | None:
+    """Read an INN: `kind`, `region`, `tax_office` and `foreign`.
+
+    `None` when `validate_inn` rejects the input. `foreign` is set for a 10-digit INN starting
+    `9909`.
+    """
+    r = validate_inn(v)
+    if r.normalized is None or r.kind is None:
+        return None
+    d = r.normalized
+    return InnInfo(r.kind, d[:2], d[:4], len(d) == 10 and d.startswith("9909"))
+
+
+def ogrn_info(v: str) -> OgrnInfo | None:
+    """Read an OGRN (13 digits) or OGRNIP (15 digits): `kind`, `region` and `year`.
+
+    13 digits starting 1 or 5 are `legal`, 15 digits starting 3 are `individual`; `None` for
+    other first digits (state registration record numbers) and when the matching validator
+    rejects the input.
+    """
+    d = validate_ogrn(v).normalized or validate_ogrnip(v).normalized
+    if d is None:
+        return None
+    if _LEGAL_OGRN.fullmatch(d):
+        kind: InnKind = "legal"
+    elif _INDIVIDUAL_OGRN.fullmatch(d):
+        kind = "individual"
+    else:
+        return None
+    return OgrnInfo(kind, d[3:5], 2000 + int(d[1:3]))
+
+
+def kpp_info(v: str) -> KppInfo | None:
+    """Read a KPP: `region`, `tax_office`, `reason` and `foreign`.
+
+    `None` when `validate_kpp` rejects the input. `foreign` is set for numeric reason codes
+    51–99; 01–50 and letter codes belong to Russian organizations.
+    """
+    d = validate_kpp(v).normalized
+    if d is None:
+        return None
+    reason = d[4:6]
+    return KppInfo(d[:2], d[:4], reason, _FOREIGN_REASON.fullmatch(reason) is not None)
