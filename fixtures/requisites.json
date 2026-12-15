@@ -415,6 +415,46 @@
       }
     },
     {
+      "call": "validateKpp",
+      "args": ["773600001"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": ["7736 00 001"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_format"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": ["7736A0001"],
+      "returns": {
+        "valid": true,
+        "normalized": "7736A0001"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": ["773610001"],
+      "returns": {
+        "valid": true,
+        "normalized": "773610001"
+      }
+    },
+    {
+      "call": "validateKpp",
+      "args": ["77360A001"],
+      "returns": {
+        "valid": true,
+        "normalized": "77360A001"
+      }
+    },
+    {
       "call": "validateSnils",
       "args": ["00132667899"],
       "returns": {

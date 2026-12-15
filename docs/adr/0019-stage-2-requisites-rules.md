@@ -83,3 +83,83 @@ Date: 2026-12-14.
   `src/requisites/plate-letters.ts` (`PLATE_LETTERS`, `toPlateLetters`), private to the module,
   for reuse by the driver's licence, STS and PTS validators.
 - **Size.** `{ validatePlate }` measures 353 B of its 400 B budget; the limit stays at 400 B.
+
+## Amendment: OMS policy, bank card and KIO details (issue #23)
+
+Date: 2026-12-15.
+
+- **Luhn only.** `validateOmsPolicy` and `validateCard` check the length and the Luhn sum and
+  nothing else: all-zero values such as `0000000000000000` pass, and the first digits (region of
+  the ЕНП, issuer of the card) are not checked. A rule beyond the published one could reject real
+  values.
+- **What Luhn misses.** Every single-digit change is detected. Every swap of two different
+  adjacent digits is detected except `09` ↔ `90`: the doubled digit contributes 0 for 0 and
+  9 (18 → 9) for 9, the same as undoubled. `fixtures/requisites-luhn.json` lists such pairs and
+  both suites check this for every reference and for generated values.
+- **Helper.** `luhn` is a private helper in `src/requisites/checksum.ts` (Python: `_luhn`).
+  The TypeScript version uses `⌊2.2·c⌋` for the doubled digit: it equals `2c` for `c < 5` and
+  `2c + 1 ≡ 2c − 9 (mod 10)` for `c ≥ 5`, and only the sum mod 10 matters.
+- **Types.** Python's `validate_kio` returns `ValidationResult[FormatError]`, like
+  `validate_okato`; TypeScript spells the union inline.
+- **Test data.** The fixture has no personal data: ЕНП values are synthetic (computed by the rule)
+  and card numbers are public test numbers of payment systems or synthetic. Whether to add real
+  ЕНП numbers (published samples or with consent) is left to the maintainer.
+- **Size.** `{ validateOmsPolicy, validateCard, validateKio }` measures 343 B of its 350 B budget.
+  To get there the three validators are arrow-function constants, and `normalize` maps
+  full-width digits with `String(code - 0xff10)` instead of `String.fromCharCode(code - 0xfee0)`
+  (same result, about 7 B less in every `./requisites` entry).
+
+## Amendment: passport, driver's licence, STS and PTS details (issue #24)
+
+Date: 2026-12-15.
+
+- **Normalization.** ADR 0004's `normalize` runs first (whitespace, NBSP, dashes, full-width
+  digits). The driver's licence, STS and PTS are then upper-cased and the Latin twins mapped to
+  Cyrillic, as for plates. Nothing else is removed: `№` or a dot in the input makes the value
+  invalid (`not_digits` for the passport, `wrong_format` for the others).
+- **Errors.** The passport keeps the digit-validator precedence: `empty` → `not_digits` →
+  `wrong_length`. For the other three every mismatch (wrong length, a letter outside the plate
+  alphabet, a mixed digit-letter series, a Latin letter without a Cyrillic twin) is
+  `wrong_format`. A paper PTS with a digit series (`9999123456`) is `wrong_format`: paper PTS
+  series are letters; any 15 digits are an electronic PTS.
+- **One function for two documents.** `validateSts` is the same function as
+  `validateDriverLicense` (`validateSts === validateDriverLicense`); both documents share the
+  layout and a separate function costs bytes in the 500 B budget. Python has two functions.
+- **Shared helper.** The five functions share one private `check(v, pattern, mismatch?)` instead
+  of `validateDigits`, which keeps the `./requisites documents` import at 496 B of its 500 B
+  budget; the passport passes its own mismatch rule (`not_digits` or `wrong_length`).
+- **Tree-shaking of the patterns.** `new RegExp(`…${PLATE_LETTERS}…`)` was kept by the bundler in
+  every import of `russkit/requisites`, even marked `@__PURE__`, because the template literal
+  interpolation might have side effects; the plate pattern was part of the classifiers import.
+  `plate-letters.ts` now exports `plateRegExp(src)`, where `L` stands for one plate letter; called
+  with a string literal and `@__PURE__`, it is dropped from imports that do not use the pattern.
+  `validatePlate` uses it too (its import grows from 353 B to 366 B of 400 B).
+- **Python types.** `validate_passport` returns `ValidationResult[FormatError]` (the same codes as
+  OKATO and OKTMO); `validate_driver_license` and `validate_sts` return
+  `ValidationResult[DocumentError]` with `DocumentError = Literal["empty", "wrong_format"]`;
+  `validate_pts` returns `PtsResult` with `kind: PtsKind | None`, `PtsKind = Literal["paper",
+  "electronic"]`. Patterns use `[0-9]`, not `\d`.
+
+## Amendment: VIN details (issue #26)
+
+Date: 2026-12-15.
+
+- **Normalization.** ADR 0004's `normalize` runs first (whitespace, NBSP, dashes, full-width
+  digits), then the value is upper-cased and the Cyrillic look-alikes А В Е К М Н О Р С Т У Х are
+  mapped to A B E K M H O P C T Y X (Q49). Cyrillic `О` thus becomes `O` and is rejected.
+- **Errors.** `empty` when nothing is left; any length other than 17 or a character outside
+  `0-9A-HJ-NPR-Z` (including I, O, Q, other Cyrillic letters, non-ASCII digits) is
+  `wrong_format` (no `wrong_length`, as in the spec signature); `checksum` only with
+  `{ checkDigit: true }`, after the format check.
+- **Check digit.** A character's value is its index in
+  `0123456789_ABCDEFGHI_JKLMNOPQR__STUVWXYZ` mod 10, which encodes the 49 CFR 565
+  transliteration in one string; the fixture carries this table, the weights and the alphabet.
+- **Collisions.** Every weight except position 9's is coprime to 11, so a single-character change
+  outside position 9 goes undetected exactly when the new character has the same value as the
+  old one. The groups are `0`, `1AJ`, `2BKS`, `3CLT`, `4DMU`, `5ENV`, `6FW`, `7GPX`, `8HY`,
+  `9RZ`; `fixtures/requisites-vin.json` lists them with examples, and both suites check that every
+  other change at any position yields `checksum`.
+- **No WMI semantics.** The validator does not decode the manufacturer, year or region; with
+  `checkDigit: true` it does not check that the WMI is North American either.
+- **Size.** `{ validateVin }` measures 441 B of its 450 B budget; it reuses `PLATE_LETTERS` from
+  `plate-letters.ts` for the look-alike mapping.

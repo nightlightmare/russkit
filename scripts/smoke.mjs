@@ -31,11 +31,47 @@ const requisites = (m) => {
     region: '777',
   })
   assert.equal(m.validatePlate('А000ВС77').error, 'wrong_format')
+  assert.deepEqual(m.validateVin('хта 21099-043583142'), {
+    valid: true,
+    normalized: 'XTA21099043583142',
+  })
+  assert.equal(m.validateVin('XTA21099043583142', { checkDigit: true }).error, 'checksum')
+  assert.equal(m.validateVin('1M8GDM9AXKP042788', { checkDigit: true }).valid, true)
   assert.deepEqual(m.validateOkpo('4729 6611'), { valid: true, normalized: '47296611' })
   assert.equal(m.validateOkpo('47296612').error, 'checksum')
   assert.equal(m.validateOkpo('12345678901234').valid, true)
   assert.equal(m.validateOkato('45 286 560 000').normalized, '45286560000')
   assert.equal(m.validateOktmo('453820').error, 'wrong_length')
+  assert.deepEqual(m.validateCard('4111 1111 1111 1111'), {
+    valid: true,
+    normalized: '4111111111111111',
+  })
+  assert.equal(m.validateCard('4111111111111112').error, 'checksum')
+  assert.equal(m.validateOmsPolicy('7700 0000 0000 0008').valid, true)
+  assert.equal(m.validateOmsPolicy('770000000000008').error, 'wrong_length')
+  assert.equal(m.validateKio('12345').normalized, '12345')
+  assert.deepEqual(m.validatePassport('45 09 123456'), { valid: true, normalized: '4509123456' })
+  assert.equal(m.formatPassport('4509123456'), '45 09 123456')
+  assert.equal(m.formatPassport('45 09 12'), '45 09 12')
+  assert.equal(m.validateDriverLicense('77 ab 123456').normalized, '77АВ123456')
+  assert.equal(m.validateSts('77 БЯ 123456').error, 'wrong_format')
+  assert.deepEqual(m.validatePts('164301000123456'), {
+    valid: true,
+    normalized: '164301000123456',
+    kind: 'electronic',
+  })
+  assert.equal(m.validatePts('77 ав 123456').kind, 'paper')
+  assert.equal(m.validateKpp('773600001').error, 'wrong_format')
+  assert.deepEqual(m.innInfo('7707083893'), {
+    kind: 'legal',
+    region: '77',
+    taxOffice: '7707',
+    foreign: false,
+  })
+  assert.deepEqual(m.ogrnInfo('1027700132195'), { kind: 'legal', region: '77', year: 2002 })
+  assert.equal(m.ogrnInfo('304500116000157').kind, 'individual')
+  assert.equal(m.kppInfo('773651001').foreign, true)
+  assert.equal(m.innInfo('7707083894'), null)
 }
 const words = (m) => {
   assert.equal(m.numberToWords(21_000n), 'двадцать одна тысяча')

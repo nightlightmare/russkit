@@ -5,9 +5,7 @@ import type { CommonError, ValidationResult } from './types'
  * to ASCII.
  */
 export function normalize(v: string): string {
-  return v
-    .replace(/[\s\-‐-―−－]/g, '')
-    .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+  return v.replace(/[\s\-‐-―−－]/g, '').replace(/[０-９]/g, (c) => String(c.charCodeAt(0) - 0xff10))
 }
 
 /** `Σ dᵢ·wᵢ` over the first `weights.length` digits of `d`. */
@@ -55,3 +53,11 @@ export function rosstatKey(d: string, s = 0): number {
   const r = [...d].reduce((a, c, i) => a + +c * (((s + i) % 10) + 1), 0) % 11
   return r < 10 ? r : s ? 0 : rosstatKey(d, 2)
 }
+
+/**
+ * Luhn check (ISO/IEC 7812-1): every second digit from the right is doubled and replaced by its
+ * digit sum; valid when the total ≡ 0 mod 10. Only the total mod 10 matters, so `⌊2.2·c⌋` (2c for
+ * c < 5, 2c + 1 ≡ 2c − 9 for c ≥ 5) stands for the digit sum of 2c.
+ */
+export const luhn = (d: string): boolean =>
+  [...d].reduce((s, c, i) => s + ((+c * ((d.length - i) % 2 || 2.2)) | 0), 0) % 10 < 1

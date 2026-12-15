@@ -202,6 +202,18 @@ def test_generated_accounts_are_valid(bik_tail: str, free: str) -> None:
     assert as_dict(validate_corr_account(corr, bik)) == ok(corr)
 
 
+@given(
+    digits(4),
+    st.text(alphabet="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ", min_size=2, max_size=2),
+    digits(3),
+)
+def test_kpp_rejects_only_the_reason_code_00(office: str, reason: str, number: str) -> None:
+    kpp = office + reason + number
+    want = {"valid": False, "error": "wrong_format"} if reason == "00" else ok(kpp)
+    assert as_dict(validate_kpp(kpp)) == want
+    assert validate_kpp(f"{office}00{number}").error == "wrong_format"
+
+
 def test_reference_account_key_sum() -> None:
     assert account_key_sum(BIK[-3:] + "40702810078000000000") % 10 == 0
 

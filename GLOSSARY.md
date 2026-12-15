@@ -15,12 +15,27 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 ## requisites
 
 - **Requisites** (реквизиты): the identifiers of a company or person used in contracts and
-  payments: INN, KPP, OGRN, OGRNIP, SNILS, BIK, bank accounts, OKPO, OKATO, OKTMO.
+  payments: INN, KPP, OGRN, OGRNIP, SNILS, BIK, bank accounts, OKPO, OKATO, OKTMO, KIO.
 - **INN** (ИНН): taxpayer number. 10 digits for a legal entity (`kind: 'legal'`), 12 for an
   individual or sole proprietor (`kind: 'individual'`).
 - **KPP** (КПП): tax registration reason code of a legal entity, 9 characters; no control number.
+  Tax office code (4 digits), reason code (2 characters), serial number (3 digits).
+- **Tax office code** (код налогового органа, СОУН): the first 4 digits of an INN or KPP; its
+  first 2 are the subject code. `taxOffice` in `innInfo` and `kppInfo`.
+- **Reason code** (код причины постановки на учёт): characters 5–6 of a KPP, 2 digits or Latin
+  capitals. `00` does not exist (`wrong_format`); numeric 51–99 belong to foreign organizations,
+  01–50 and letter codes to Russian ones. `reason` in `kppInfo`.
+- **Foreign organization** (иностранная организация): `foreign: true` in `innInfo` (a 10-digit
+  INN starting `9909`) and in `kppInfo` (a numeric reason code 51–99).
+- **Info function**: `innInfo`, `ogrnInfo`, `kppInfo`; reads what is written in a valid number
+  (region, tax office, kind, year, reason) without registry lookups, `null` when the matching
+  validator rejects the input.
 - **OGRN** (ОГРН): primary state registration number of a legal entity, 13 digits.
 - **OGRNIP** (ОГРНИП): the same for a sole proprietor (ИП), 15 digits.
+- **GRN** (ГРН, государственный регистрационный номер записи): the number of a later record in
+  the register; same length and check digit as an OGRN or OGRNIP but another first digit (2, 4,
+  6–9). `validateOgrn` accepts it, `ogrnInfo` returns `null`. In an OGRN digits 2–3 are the year
+  of the record and digits 4–5 the subject code.
 - **SNILS** (СНИЛС): individual insurance account number, 11 digits, displayed as
   `XXX-XXX-XXX YY`.
 - **BIK** (БИК): bank identification code, 9 digits; the source of the key for account checks.
@@ -38,6 +53,17 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 - **OKTMO** (ОКТМО): classifier code of a municipal territory, 8 or 11 digits; used in tax
   payment orders. OKATO and OKTMO control numbers are published in a separate column and are not
   written as part of the code, so both are checked by format only.
+- **OMS policy** (полис ОМС): compulsory medical insurance policy. Since 2011 it is identified by
+  the 16-digit **unified policy number** (единый номер полиса, ЕНП) with a Luhn check digit;
+  older series-and-number policies are `wrong_length`.
+- **Luhn algorithm** (алгоритм Луна): check digit of card numbers (ISO/IEC 7812-1) and the ЕНП.
+  Every second digit from the right is doubled, 9 is subtracted from results above 9, and the
+  sum of all digits must be divisible by 10. It catches every single-digit typo and every swap of
+  adjacent digits except `09` ↔ `90`.
+- **Bank card number** (номер банковской карты, PAN): 13–19 digits with a Luhn check digit; the
+  payment system (Mir, Visa…) is not detected.
+- **KIO** (КИО, код иностранной организации): 5-digit code of a foreign organization, no check
+  digit. Foreign organizations registered since 2011 have an INN starting with `9909` instead.
 - **Control number / checksum** (контрольное число): digits computed from the rest of the value;
   a mismatch is the `checksum` error.
 - **Known collision**: a single-digit typo that the checksum cannot detect because two remainders
@@ -54,9 +80,26 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 - **Plate alphabet**: the 12 Cyrillic letters with Latin look-alikes, А В Е К М Н О Р С Т У Х,
   used on plates and in the series of driver's licences, STS and PTS. Their **Latin twins** A B E
   K M H O P C T Y X are accepted as input and mapped to Cyrillic.
+- **Passport** (паспорт гражданина РФ): the internal passport; its **series** (серия, 4 digits)
+  and **number** (номер, 6 digits) are written `45 09 123456`. `validatePassport` checks the
+  format only; the series digits (region, year of the form) are not interpreted.
+- **Driver's licence** (водительское удостоверение, ВУ) and **STS** (свидетельство о регистрации
+  транспортного средства, СТС): 10 characters: 2 digits, a series of 2 digits or 2 plate letters,
+  and a 6-digit number (`99 99 123456`, `77 АВ 123456`).
+- **PTS** (паспорт транспортного средства, ПТС): the vehicle passport. **Paper** PTS (`kind:
+  'paper'`): 2 digits, 2 plate letters, 6 digits; no longer issued since 2022 but still valid.
+  **Electronic** PTS (ЭПТС, `kind: 'electronic'`): a 15-digit number.
 - **Plate region code** (код региона на номере): the 2- or 3-digit code on the right of a plate
   (`77`, `177`, `777`). Not a subject code: one subject has several plate codes (77, 97, 99, 177…
   are all Moscow); `validatePlate` returns it as written in `region`.
+- **VIN** (идентификационный номер транспортного средства): the 17-character vehicle
+  identification number of ISO 3779 (`0-9A-Z` without I, O, Q). Its first three characters are
+  the **WMI** (world manufacturer identifier: `XTA` is AvtoVAZ, `1`–`5` start North American
+  ones). `validateVin` maps Cyrillic look-alikes (А В Е К М Н О Р С Т У Х) to Latin.
+- **VIN check digit** (контрольный знак VIN): position 9 of a North American VIN (49 CFR 565):
+  characters are transliterated to numbers (A=1…H=8, J=1…R=9, S=2…Z=9), weighted 8 7 6 5 4 3 2
+  10 0 9 8 7 6 5 4 3 2, summed mod 11, 10 written as `X`. Checked only with `{ checkDigit: true }`;
+  replacing a character with another of the same value (`1`, `A`, `J`) is its known collision.
 
 ## words
 
