@@ -3,6 +3,12 @@
 The Python package `russkit` is versioned independently of the npm package. Releases are
 published to PyPI from `py-v<version>` tags (ADR 0016).
 
+## Unreleased
+
+- `russkit.requisites`: `validate_oms_policy(v)` (16-digit unified OMS policy number, Luhn),
+  `validate_card(v)` (13–19 digits, Luhn, no payment-system detection) and `validate_kio(v)`
+  (5 digits, format only; error type `FormatError`).
+
 ## 0.2.0
 
 - `russkit.words`: `decline_number(n, case, /, *, gender="m", animate=False)` spells an integer
