@@ -17,13 +17,13 @@
 npm i russkit
 ```
 
-| Модуль               | Что внутри                                                                                                     | Размер (min+gzip) |
-| -------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `russkit/plural`     | склонение после чисел                                                                                          | ≤ 0,4 КБ          |
-| `russkit/words`      | число и сумма прописью, дроби и проценты, числительные в падежах, порядковые, НДС и даты прописью              | ≤ 1,5 КБ          |
-| `russkit/requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт, ОКПО, ОКАТО, ОКТМО, номера автомобилей | ≤ 1,2 КБ          |
-| `russkit/phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе, регион стационарного номера                   | ≤ 1 КБ            |
-| `russkit/regions`    | названия субъектов РФ по коду                                                                                  | ≤ 1,6 КБ          |
+| Модуль               | Что внутри                                                                                                                                       | Размер (min+gzip) |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
+| `russkit/plural`     | склонение после чисел                                                                                                                            | ≤ 0,4 КБ          |
+| `russkit/words`      | число и сумма прописью, дроби и проценты, числительные в падежах, порядковые, НДС и даты прописью                                                | ≤ 1,5 КБ          |
+| `russkit/requisites` | ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт, ОКПО, ОКАТО, ОКТМО, полис ОМС, банковская карта, КИО, номера автомобилей | ≤ 1,2 КБ          |
+| `russkit/phone`      | разбор, проверка и форматирование телефонов +7, маска при вводе, регион стационарного номера                                                     | ≤ 1 КБ            |
+| `russkit/regions`    | названия субъектов РФ по коду                                                                                                                    | ≤ 1,6 КБ          |
 
 Размер указан для типичного импорта (например, `plural` без `units`); полный модуль со всеми экспортами немного больше.
 
@@ -293,6 +293,29 @@ validateOktmo('453820') // { valid: false, error: 'wrong_length' }
 
 Контрольная цифра ОКПО считается по методике Росстата: цифры перед ней умножаются на веса 1, 2, 3… (после 10 снова 1), сумма делится на 11; при остатке 10 веса 3, 4, 5… и снова остаток от деления на 11; если опять 10, цифра 0. Из-за второго прохода часть одиночных опечаток не ловится (например, `47296611` и `46296611` обе верны). Правило для 14-значных кодов не опубликовано, поэтому они проверяются только по формату. У ОКАТО и ОКТМО контрольное число есть в классификаторе, но в документах и платёжках его не пишут, поэтому проверяется только количество цифр. Нормализация и коды ошибок те же, что у остальных валидаторов.
 
+### Полис ОМС, банковская карта и КИО
+
+```ts
+import { validateCard, validateKio, validateOmsPolicy } from 'russkit/requisites'
+
+validateOmsPolicy('7700 0000 0000 0008') // { valid: true, normalized: '7700000000000008' }
+validateOmsPolicy('7700000000000009') // { valid: false, error: 'checksum' }
+validateOmsPolicy('ЕП 123456') // { valid: false, error: 'not_digits' }
+validateCard('4111 1111 1111 1111') // { valid: true, normalized: '4111111111111111' }
+validateCard('4111 1111 1111 1112') // { valid: false, error: 'checksum' }
+validateCard('3782 822463 10005') // { valid: true, normalized: '378282246310005' }
+validateKio('12345') // { valid: true, normalized: '12345' }
+validateKio('1234') // { valid: false, error: 'wrong_length' }
+```
+
+| Функция                | Что проверяет                                                    | Коды ошибок                                       |
+| ---------------------- | ---------------------------------------------------------------- | ------------------------------------------------- |
+| `validateOmsPolicy(v)` | полис ОМС: единый номер полиса (ЕНП), 16 цифр, алгоритм Луна     | `empty`, `not_digits`, `wrong_length`, `checksum` |
+| `validateCard(v)`      | номер банковской карты: 13–19 цифр, алгоритм Луна                | `empty`, `not_digits`, `wrong_length`, `checksum` |
+| `validateKio(v)`       | КИО (код иностранной организации): 5 цифр, контрольной цифры нет | `empty`, `not_digits`, `wrong_length`             |
+
+Контрольная цифра ЕНП по правилу ФФОМС считается так же, как по алгоритму Луна: каждая вторая цифра справа удваивается (из результата больше 9 вычитается 9), сумма всех цифр должна делиться на 10. Алгоритм ловит любую опечатку в одной цифре и любую перестановку соседних цифр, кроме `09` ↔ `90`. Полисы старого образца (серия и номер, временное свидетельство) дают `wrong_length`. Платёжная система карты (Мир, Visa и т. д.) не определяется. У иностранных организаций, вставших на учёт с 2011 года, есть ИНН, начинающийся на `9909`; его проверяет `validateInn`. Нормализация и коды ошибок те же, что у остальных валидаторов.
+
 ## Телефоны
 
 ```ts
@@ -380,6 +403,6 @@ MIT © nightlightmare
 
 ### English
 
-Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings, or as minor units to `amountInWordsFromMinor`, to avoid float errors; a `bigint` given to `amountInWords` counts rubles; numerals in all six grammatical cases with `declineNumber(2345, 'genitive')` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percentToWords('12.5')` → «двенадцать целых пять десятых процента»; ordinals with `ordinalToWords(2027, { case: 'genitive' })` → «две тысячи двадцать седьмого»; the invoice line with VAT, `amountWithVat('12200', { rate: 22 })` → «…, в том числе НДС 22 % — две тысячи двести рублей 00 копеек», with a required rate, VAT included or added and exact half-up rounding to the kopeck; dates for contracts with `dateToWords('2027-01-01')` → «первое января две тысячи двадцать седьмого года», pass `'YYYY-MM-DD'` strings on servers since a `Date` is read in local time), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts, statistics classifier codes (OKPO with its Rosstat check digit, OKATO and OKTMO by format) and GOST R 50577 type 1 licence plates with `validatePlate('a123bc 777')` → `{ valid: true, normalized: 'А123ВС777', region: '777' }` (`russkit/requisites`; validators return error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit/phone`: `parsePhone('8 (912) 345-67-89')?.e164` → `'+79123456789'`, `formatPhone(input, 'e164' | 'national' | 'international' | 'mask')`, `isValidPhone(input, { country, type })`, `formatAsYouType(partial)` for input masks, and `phoneRegion(input)` for the subject code of a landline number; country and line type come from a compact prefix table, without operator data). TypeScript, zero dependencies, ESM and CommonJS. A Python port with the same behaviour lives in [`python/`](./python/README.md) (`pip install russkit`).
+Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbers and money amounts in words for invoices (`russkit/words`: `amountInWords('1234.56')` → «Одна тысяча двести тридцать четыре рубля 56 копеек», RUB, USD, EUR, CNY, KZT, BYN or a custom currency; pass amounts as strings, or as minor units to `amountInWordsFromMinor`, to avoid float errors; a `bigint` given to `amountInWords` counts rubles; numerals in all six grammatical cases with `declineNumber(2345, 'genitive')` → «двух тысяч трехсот сорока пяти»; decimal fractions and percents as written: `percentToWords('12.5')` → «двенадцать целых пять десятых процента»; ordinals with `ordinalToWords(2027, { case: 'genitive' })` → «две тысячи двадцать седьмого»; the invoice line with VAT, `amountWithVat('12200', { rate: 22 })` → «…, в том числе НДС 22 % — две тысячи двести рублей 00 копеек», with a required rate, VAT included or added and exact half-up rounding to the kopeck; dates for contracts with `dateToWords('2027-01-01')` → «первое января две тысячи двадцать седьмого года», pass `'YYYY-MM-DD'` strings on servers since a `Date` is read in local time), checksum validation of Russian tax and bank identifiers: INN, KPP, OGRN, OGRNIP, SNILS, BIK, settlement and correspondent bank accounts, statistics classifier codes (OKPO with its Rosstat check digit, OKATO and OKTMO by format), OMS policy and bank card numbers (Luhn) and the KIO and GOST R 50577 type 1 licence plates with `validatePlate('a123bc 777')` → `{ valid: true, normalized: 'А123ВС777', region: '777' }` (`russkit/requisites`; validators return error codes, `messages` holds default Russian texts), and +7 phones for Russia and Kazakhstan (`russkit/phone`: `parsePhone('8 (912) 345-67-89')?.e164` → `'+79123456789'`, `formatPhone(input, 'e164' | 'national' | 'international' | 'mask')`, `isValidPhone(input, { country, type })`, `formatAsYouType(partial)` for input masks, and `phoneRegion(input)` for the subject code of a landline number; country and line type come from a compact prefix table, without operator data). TypeScript, zero dependencies, ESM and CommonJS. A Python port with the same behaviour lives in [`python/`](./python/README.md) (`pip install russkit`).
 
 Subject names (`russkit/regions`): `regionName('77')` → «г. Москва», `regions` maps the two-digit FNS subject codes of the 89 federal subjects (Article 65 of the Constitution) to their official names; service codes such as `99` have none.
