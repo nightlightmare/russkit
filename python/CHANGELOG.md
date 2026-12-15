@@ -3,6 +3,13 @@
 The Python package `russkit` is versioned independently of the npm package. Releases are
 published to PyPI from `py-v<version>` tags (ADR 0016).
 
+## Unreleased
+
+- `russkit.requisites`: `validate_vin(v, *, check_digit=False)` checks a VIN: 17 characters of
+  `0-9A-Z` without `I`, `O`, `Q`; lower case is upper-cased, whitespace and dashes are removed,
+  Cyrillic look-alikes (А В Е К М Н О Р С Т У Х) are mapped to Latin. `check_digit=True` also
+  checks the North American (49 CFR 565) check digit in position 9. New `VinError` literal type.
+
 ## 0.2.0
 
 - `russkit.words`: `decline_number(n, case, /, *, gender="m", animate=False)` spells an integer

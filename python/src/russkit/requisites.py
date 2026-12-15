@@ -1,4 +1,4 @@
-"""Validation of Russian requisites: INN, KPP, OGRN, SNILS, BIK, accounts, OKPO, OKATO, plates.
+"""Validation of Russian requisites: INN, KPP, OGRN, SNILS, BIK, accounts, OKPO, OKATO, plates, VIN.
 
 Validators never raise: they return a `ValidationResult` with the normalized value or an error
 code. `messages` maps every code to a default Russian text.
@@ -26,6 +26,7 @@ __all__ = [
     "PlateResult",
     "RequisitesError",
     "ValidationResult",
+    "VinError",
     "format_snils",
     "messages",
     "validate_account",
@@ -40,6 +41,7 @@ __all__ = [
     "validate_oktmo",
     "validate_plate",
     "validate_snils",
+    "validate_vin",
 ]
 
 CommonError = Literal["empty", "not_digits", "wrong_length", "checksum"]
@@ -50,6 +52,8 @@ BikError = Literal["empty", "not_digits", "wrong_length", "wrong_prefix"]
 """Error codes of `validate_bik`."""
 PlateError = Literal["empty", "wrong_format"]
 """Error codes of `validate_plate`."""
+VinError = Literal["empty", "wrong_format", "checksum"]
+"""Error codes of `validate_vin`."""
 FormatError = Literal["empty", "not_digits", "wrong_length"]
 """Error codes of the format-only digit validators: `validate_okato`, `validate_oktmo`."""
 AccountError = Literal["empty", "not_digits", "wrong_length", "checksum", "invalid_bik"]
@@ -289,6 +293,39 @@ def validate_plate(v: str) -> PlateResult:
     if m:
         return PlateResult(True, normalized=d, region=m[1])
     return PlateResult(False, error="wrong_format")
+
+
+_VIN = re.compile("[0-9A-HJ-NPR-Z]{17}")
+_LOOK_ALIKES = str.maketrans(_PLATE_LETTERS, "ABEKMHOPCTYX")
+# Value of a VIN character: its index here mod 10 (digits as is, A=1…H=8, J=1…R=9, S=2…Z=9).
+_VIN_VALUES = "0123456789_ABCDEFGHI_JKLMNOPQR__STUVWXYZ"
+_VIN_WEIGHTS = (8, 7, 6, 5, 4, 3, 2, 10, 0, 9, 8, 7, 6, 5, 4, 3, 2)
+
+
+def _vin_check_digit(d: str) -> str:
+    """49 CFR 565 check digit: weighted sum of the character values mod 11, 10 → `X`."""
+    s = sum(_VIN_VALUES.index(c) % 10 * w for c, w in zip(d, _VIN_WEIGHTS, strict=True))
+    return "0123456789X"[s % 11]
+
+
+def validate_vin(v: str, *, check_digit: bool = False) -> ValidationResult[VinError]:
+    """Validate a VIN (ISO 3779): 17 characters of `0-9A-Z` without `I`, `O`, `Q`.
+
+    Lower case is upper-cased, whitespace and dashes are removed, and the Cyrillic look-alikes
+    А В Е К М Н О Р С Т У Х are mapped to Latin. With `check_digit=True` position 9 must also be
+    the 49 CFR 565 check digit, which only North American VINs are required to have.
+
+    >>> validate_vin("1M8GDM9AXKP042788", check_digit=True)
+    ValidationResult(valid=True, normalized='1M8GDM9AXKP042788', error=None)
+    """
+    d = _normalize(v).upper().translate(_LOOK_ALIKES)
+    if not d:
+        return ValidationResult(False, error="empty")
+    if not _VIN.fullmatch(d):
+        return ValidationResult(False, error="wrong_format")
+    if check_digit and _vin_check_digit(d) != d[8]:
+        return ValidationResult(False, error="checksum")
+    return ValidationResult(True, normalized=d)
 
 
 def _rosstat_key(d: str, s: int = 0) -> int:
