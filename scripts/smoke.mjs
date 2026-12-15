@@ -36,6 +36,14 @@ const requisites = (m) => {
   assert.equal(m.validateOkpo('12345678901234').valid, true)
   assert.equal(m.validateOkato('45 286 560 000').normalized, '45286560000')
   assert.equal(m.validateOktmo('453820').error, 'wrong_length')
+  assert.deepEqual(m.validateCard('4111 1111 1111 1111'), {
+    valid: true,
+    normalized: '4111111111111111',
+  })
+  assert.equal(m.validateCard('4111111111111112').error, 'checksum')
+  assert.equal(m.validateOmsPolicy('7700 0000 0000 0008').valid, true)
+  assert.equal(m.validateOmsPolicy('770000000000008').error, 'wrong_length')
+  assert.equal(m.validateKio('12345').normalized, '12345')
   assert.deepEqual(m.validatePassport('45 09 123456'), { valid: true, normalized: '4509123456' })
   assert.equal(m.formatPassport('4509123456'), '45 09 123456')
   assert.equal(m.formatPassport('45 09 12'), '45 09 12')

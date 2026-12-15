@@ -1,4 +1,4 @@
-"""Validation of Russian requisites: INN, KPP, OGRN, SNILS, BIK, accounts, OKPO, documents, plates.
+"""Validation of Russian requisites: INN, KPP, OGRN, SNILS, BIK, accounts, OKPO, OMS, documents.
 
 Validators never raise: they return a `ValidationResult` with the normalized value or an error
 code. `messages` maps every code to a default Russian text.
@@ -34,15 +34,18 @@ __all__ = [
     "messages",
     "validate_account",
     "validate_bik",
+    "validate_card",
     "validate_corr_account",
     "validate_driver_license",
     "validate_inn",
+    "validate_kio",
     "validate_kpp",
     "validate_ogrn",
     "validate_ogrnip",
     "validate_okato",
     "validate_okpo",
     "validate_oktmo",
+    "validate_oms_policy",
     "validate_passport",
     "validate_plate",
     "validate_pts",
@@ -60,7 +63,7 @@ PlateError = Literal["empty", "wrong_format"]
 """Error codes of `validate_plate`."""
 FormatError = Literal["empty", "not_digits", "wrong_length"]
 """Error codes of the format-only digit validators: `validate_okato`, `validate_oktmo`,
-`validate_passport`."""
+`validate_kio`, `validate_passport`."""
 DocumentError = Literal["empty", "wrong_format"]
 """Error codes of `validate_driver_license`, `validate_sts` and `validate_pts`."""
 AccountError = Literal["empty", "not_digits", "wrong_length", "checksum", "invalid_bik"]
@@ -429,6 +432,45 @@ def validate_oktmo(v: str) -> ValidationResult[FormatError]:
     the code.
     """
     return _validate_digits(v, (8, 11), lambda _: True)
+
+
+def _luhn(d: str) -> bool:
+    """Luhn check (ISO/IEC 7812-1).
+
+    Every second digit from the right is doubled and replaced by its digit sum; valid when the
+    total is divisible by 10.
+    """
+    total = 0
+    for i, c in enumerate(reversed(d)):
+        x = int(c) * (2 if i % 2 else 1)
+        total += x - 9 if x > 9 else x
+    return total % 10 == 0
+
+
+def validate_oms_policy(v: str) -> ValidationResult[CommonError]:
+    """Validate an OMS policy number: the 16-digit unified policy number (ЕНП) with Luhn.
+
+    The FFOMS check-digit rule is arithmetically the same as Luhn. Older policy formats
+    (series and number, temporary certificates) are `wrong_length`.
+
+    >>> validate_oms_policy("7700 0000 0000 0008")
+    ValidationResult(valid=True, normalized='7700000000000008', error=None)
+    """
+    return _validate_digits(v, (16,), _luhn)
+
+
+def validate_card(v: str) -> ValidationResult[CommonError]:
+    """Validate a bank card number: 13–19 digits with Luhn; no payment-system detection.
+
+    >>> validate_card("4111 1111 1111 1112").error
+    'checksum'
+    """
+    return _validate_digits(v, range(13, 20), _luhn)
+
+
+def validate_kio(v: str) -> ValidationResult[FormatError]:
+    """Validate a KIO (code of a foreign organization): 5 digits, no check digit."""
+    return _validate_digits(v, (5,), lambda _: True)
 
 
 messages: Mapping[RequisitesError, str] = MappingProxyType(

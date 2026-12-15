@@ -229,6 +229,13 @@
       "limit": "500 B"
     },
     {
+      "name": "./requisites luhn",
+      "path": "dist/requisites.js",
+      "import": "{ validateOmsPolicy, validateCard, validateKio }",
+      "gzip": true,
+      "limit": "350 B"
+    },
+    {
       "name": "./requisites, all exports",
       "path": "dist/requisites.js",
       "gzip": true,

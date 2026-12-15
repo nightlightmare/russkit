@@ -15,7 +15,7 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 ## requisites
 
 - **Requisites** (реквизиты): the identifiers of a company or person used in contracts and
-  payments: INN, KPP, OGRN, OGRNIP, SNILS, BIK, bank accounts, OKPO, OKATO, OKTMO.
+  payments: INN, KPP, OGRN, OGRNIP, SNILS, BIK, bank accounts, OKPO, OKATO, OKTMO, KIO.
 - **INN** (ИНН): taxpayer number. 10 digits for a legal entity (`kind: 'legal'`), 12 for an
   individual or sole proprietor (`kind: 'individual'`).
 - **KPP** (КПП): tax registration reason code of a legal entity, 9 characters; no control number.
@@ -38,6 +38,17 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 - **OKTMO** (ОКТМО): classifier code of a municipal territory, 8 or 11 digits; used in tax
   payment orders. OKATO and OKTMO control numbers are published in a separate column and are not
   written as part of the code, so both are checked by format only.
+- **OMS policy** (полис ОМС): compulsory medical insurance policy. Since 2011 it is identified by
+  the 16-digit **unified policy number** (единый номер полиса, ЕНП) with a Luhn check digit;
+  older series-and-number policies are `wrong_length`.
+- **Luhn algorithm** (алгоритм Луна): check digit of card numbers (ISO/IEC 7812-1) and the ЕНП.
+  Every second digit from the right is doubled, 9 is subtracted from results above 9, and the
+  sum of all digits must be divisible by 10. It catches every single-digit typo and every swap of
+  adjacent digits except `09` ↔ `90`.
+- **Bank card number** (номер банковской карты, PAN): 13–19 digits with a Luhn check digit; the
+  payment system (Mir, Visa…) is not detected.
+- **KIO** (КИО, код иностранной организации): 5-digit code of a foreign organization, no check
+  digit. Foreign organizations registered since 2011 have an INN starting with `9909` instead.
 - **Control number / checksum** (контрольное число): digits computed from the rest of the value;
   a mismatch is the `checksum` error.
 - **Known collision**: a single-digit typo that the checksum cannot detect because two remainders

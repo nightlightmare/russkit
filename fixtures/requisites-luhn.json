@@ -1,0 +1,314 @@
+{
+  "description": "Reference cases for validateOmsPolicy, validateCard and validateKio (russkit/requisites), shared by the TypeScript and Python test suites. Format: fixtures/README.md (ADR 0014); one file per feature (ADR 0017); rules: ADR 0019. No personal data: the OMS values are synthetic (computed by the rule), the card numbers are public test numbers of payment systems or synthetic.",
+  "references": {
+    "description": "Valid Luhn values. Each suite derives from them: every single-digit change gives `checksum`; every swap of two different adjacent digits gives `checksum`, except a swap of 0 and 9 (see `transpositions`); separators, NBSP and full-width digits normalize to the value.",
+    "omsPolicy": ["7700000000000008", "1234567890123452", "5000000000000009", "9876543210987658"],
+    "card": [
+      "4111111111111111",
+      "5555555555554444",
+      "2200000000000004",
+      "378282246310005",
+      "4222222222222",
+      "4012888888881881",
+      "6011111111111117",
+      "2200123456789012341"
+    ]
+  },
+  "transpositions": {
+    "description": "Adjacent transpositions Luhn cannot detect: swapping 0 and 9 keeps the sum, since the doubled digit contributes 0 → 0 and 9 → 18 → 9. Both values of each pair are valid.",
+    "values": [
+      {
+        "note": "OMS policy: 09 → 90",
+        "original": "7709000000000009",
+        "typo": "7790000000000009"
+      },
+      {
+        "note": "card: 09 → 90 (check digit unchanged)",
+        "original": "4111111111111095",
+        "typo": "4111111111111905"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "call": "validateOmsPolicy",
+      "args": ["7700000000000008"],
+      "returns": {
+        "valid": true,
+        "normalized": "7700000000000008"
+      }
+    },
+    {
+      "call": "validateOmsPolicy",
+      "args": ["7700 0000 0000 0008"],
+      "returns": {
+        "valid": true,
+        "normalized": "7700000000000008"
+      }
+    },
+    {
+      "call": "validateOmsPolicy",
+      "args": ["1234567890123452"],
+      "returns": {
+        "valid": true,
+        "normalized": "1234567890123452"
+      }
+    },
+    {
+      "call": "validateOmsPolicy",
+      "args": ["1234-5678-9012-3452"],
+      "returns": {
+        "valid": true,
+        "normalized": "1234567890123452"
+      }
+    },
+    {
+      "call": "validateOmsPolicy",
+      "args": ["5000000000000009"],
+      "returns": {
+        "valid": true,
+        "normalized": "5000000000000009"
+      }
+    },
+    {
+      "call": "validateOmsPolicy",
+      "args": ["7700000000000009"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "call": "validateOmsPolicy",
+      "args": ["1234567890123425"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "call": "validateOmsPolicy",
+      "args": [""],
+      "returns": {
+        "valid": false,
+        "error": "empty"
+      }
+    },
+    {
+      "call": "validateOmsPolicy",
+      "args": [" \u00a0- "],
+      "returns": {
+        "valid": false,
+        "error": "empty"
+      }
+    },
+    {
+      "call": "validateOmsPolicy",
+      "args": ["ЕП 1234567890"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validateOmsPolicy",
+      "args": ["7700000000000008\u00a0"],
+      "returns": {
+        "valid": true,
+        "normalized": "7700000000000008"
+      }
+    },
+    {
+      "call": "validateOmsPolicy",
+      "args": ["\uff17\uff17\uff10\uff10000000000008"],
+      "returns": {
+        "valid": true,
+        "normalized": "7700000000000008"
+      }
+    },
+    {
+      "call": "validateOmsPolicy",
+      "args": ["770000000000008"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_length"
+      }
+    },
+    {
+      "call": "validateOmsPolicy",
+      "args": ["77000000000000080"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_length"
+      }
+    },
+    {
+      "call": "validateOmsPolicy",
+      "args": ["4111111111111111"],
+      "returns": {
+        "valid": true,
+        "normalized": "4111111111111111"
+      }
+    },
+    {
+      "call": "validateCard",
+      "args": ["4111 1111 1111 1111"],
+      "returns": {
+        "valid": true,
+        "normalized": "4111111111111111"
+      }
+    },
+    {
+      "call": "validateCard",
+      "args": ["4111111111111112"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "call": "validateCard",
+      "args": ["5555 5555 5555 4444"],
+      "returns": {
+        "valid": true,
+        "normalized": "5555555555554444"
+      }
+    },
+    {
+      "call": "validateCard",
+      "args": ["2200 0000 0000 0004"],
+      "returns": {
+        "valid": true,
+        "normalized": "2200000000000004"
+      }
+    },
+    {
+      "call": "validateCard",
+      "args": ["3782 822463 10005"],
+      "returns": {
+        "valid": true,
+        "normalized": "378282246310005"
+      }
+    },
+    {
+      "call": "validateCard",
+      "args": ["4222222222222"],
+      "returns": {
+        "valid": true,
+        "normalized": "4222222222222"
+      }
+    },
+    {
+      "call": "validateCard",
+      "args": ["2200 1234 5678 9012 341"],
+      "returns": {
+        "valid": true,
+        "normalized": "2200123456789012341"
+      }
+    },
+    {
+      "call": "validateCard",
+      "args": ["2200 1234 5678 9012 342"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "call": "validateCard",
+      "args": ["422222222222"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_length"
+      }
+    },
+    {
+      "call": "validateCard",
+      "args": ["22001234567890123410"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_length"
+      }
+    },
+    {
+      "call": "validateCard",
+      "args": ["4111-1111-1111-1111"],
+      "returns": {
+        "valid": true,
+        "normalized": "4111111111111111"
+      }
+    },
+    {
+      "call": "validateCard",
+      "args": ["4111 1111 1111 111X"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validateCard",
+      "args": [""],
+      "returns": {
+        "valid": false,
+        "error": "empty"
+      }
+    },
+    {
+      "call": "validateKio",
+      "args": ["12345"],
+      "returns": {
+        "valid": true,
+        "normalized": "12345"
+      }
+    },
+    {
+      "call": "validateKio",
+      "args": ["00001"],
+      "returns": {
+        "valid": true,
+        "normalized": "00001"
+      }
+    },
+    {
+      "call": "validateKio",
+      "args": ["123 45"],
+      "returns": {
+        "valid": true,
+        "normalized": "12345"
+      }
+    },
+    {
+      "call": "validateKio",
+      "args": ["1234"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_length"
+      }
+    },
+    {
+      "call": "validateKio",
+      "args": ["123456"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_length"
+      }
+    },
+    {
+      "call": "validateKio",
+      "args": ["1234O"],
+      "returns": {
+        "valid": false,
+        "error": "not_digits"
+      }
+    },
+    {
+      "call": "validateKio",
+      "args": ["\t"],
+      "returns": {
+        "valid": false,
+        "error": "empty"
+      }
+    }
+  ]
+}

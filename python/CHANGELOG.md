@@ -5,6 +5,9 @@ published to PyPI from `py-v<version>` tags (ADR 0016).
 
 ## Unreleased
 
+- `russkit.requisites`: `validate_oms_policy(v)` (16-digit unified OMS policy number, Luhn),
+  `validate_card(v)` (13–19 digits, Luhn, no payment-system detection) and `validate_kio(v)`
+  (5 digits, format only; error type `FormatError`).
 - `russkit.requisites`: `validate_passport(v)` (10 digits: 4-digit series, 6-digit number) and
   `format_passport(v)` (`"4509123456"` → `"45 09 123456"`, other input unchanged);
   `validate_driver_license(v)` and `validate_sts(v)` (2 digits, 2 digits or 2 plate letters, 6
