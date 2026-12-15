@@ -25,6 +25,12 @@ published to PyPI from `py-v<version>` tags (ADR 0016).
   `KppInfo`, or `None` when the matching validator rejects the input; `ogrn_info` also returns
   `None` for 13-digit numbers not starting 1 or 5 and 15-digit numbers not starting 3.
 - Fix: `validate_kpp` rejects the reason code `00` with `wrong_format`; no such code exists.
+- New module `russkit.names`: `decline_name(name, case, /, *, gender=None)` declines a full name
+  given as a mapping with the keys `"last"`, `"first"`, `"middle"` and returns a new `dict` with
+  the same keys («Иванову Ивану Ивановичу»); `detect_gender(name)` returns `"m"`, `"f"` or
+  `None` from the patronymic, the last name or the first name. Unknown gender uses
+  gender-neutral rules; rules derived from the MIT-licensed petrovich-rules (third-party notice
+  in `LICENSE`). Re-exported from `russkit`.
 
 ## 0.2.0
 

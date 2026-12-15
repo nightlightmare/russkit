@@ -204,6 +204,23 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 - **Former okrug code**: 80–82, 84, 85, 88, codes of autonomous okrugs merged into neighbouring
   subjects in 2005–2008; they have no name in `regions`.
 
+## names
+
+- **Full name** (ФИО, `FullName`): фамилия (`last`), имя (`first`) and отчество (`middle`) as
+  separate strings; any of them may be missing.
+- **Patronymic** (отчество): the `middle` part, `-ович/-евич/-ич` for men and `-овна/-евна/-ична`
+  for women. A **Turkic patronymic** is the father's name followed by the particle `оглы`/`улы`
+  (son) or `кызы`/`гызы` (daughter): «Гусейн оглы»; it does not decline.
+- **Declension** (склонение): putting a word in one of the six grammatical cases (`Case`).
+- **Indeclinable** (несклоняемая): a name that keeps its nominative form in every case (Седых,
+  Шевченко, Гёте).
+- **Gender-neutral rules**: the rules used when the gender is unknown: only those that decline a
+  name the same way for men and women (Глинка → Глинке); a consonant-final last name (Шмидт) stays
+  unchanged, because it declines only for men.
+- **Double last name**: a last name of two parts joined by a hyphen (Римский-Корсаков); each part
+  declines. A **particle** (ван, фон, де, тер, Бонч-) before the last word does not.
+- **petrovich-rules**: the MIT-licensed rule data the names rules are derived from (ADR 0023).
+
 ## shared fixtures and the Python port
 
 - **Shared fixture**: a JSON file in `fixtures/` (one per module) with reference cases that

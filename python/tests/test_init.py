@@ -8,14 +8,16 @@ import russkit
 
 MODULES = tuple(
     importlib.import_module(f"russkit.{name}")
-    for name in ("phone", "plural", "regions", "requisites", "words")
+    for name in ("names", "phone", "plural", "regions", "requisites", "words")
 )
 
 
 def test_root_reexports_exactly_the_modules() -> None:
     names = [name for module in MODULES for name in module.__all__]
-    assert len(names) == len(set(names)), "names collide"
-    assert sorted(russkit.__all__) == sorted(names)
+    # `Case` is the same type in `words` and `names` (one private `_case` module).
+    assert russkit.names.Case is russkit.words.Case
+    assert len(names) == len(set(names)) + 1, "names collide"
+    assert sorted(russkit.__all__) == sorted(set(names))
     for module in MODULES:
         for name in module.__all__:
             assert getattr(russkit, name) is getattr(module, name)

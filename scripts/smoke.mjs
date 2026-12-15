@@ -132,6 +132,23 @@ const regions = (m) => {
   assert.equal(m.regions['90'], 'Запорожская область')
   assert.ok(Object.isFrozen(m.regions))
 }
+const names = (m) => {
+  assert.deepEqual(m.declineName({ last: 'Иванов', first: 'Иван', middle: 'Иванович' }, 'dative'), {
+    last: 'Иванову',
+    first: 'Ивану',
+    middle: 'Ивановичу',
+  })
+  assert.deepEqual(m.declineName({ last: 'Шмидт', first: 'Анна' }, 'dative'), {
+    last: 'Шмидт',
+    first: 'Анне',
+  })
+  assert.deepEqual(m.declineName({ last: 'Шмидт' }, 'genitive', { gender: 'm' }), {
+    last: 'Шмидта',
+  })
+  assert.equal(m.detectGender({ middle: 'Гусейн кызы' }), 'f')
+  assert.equal(m.detectGender({ last: 'Шмидт' }), null)
+  assert.throws(() => m.declineName({}, 'locative'), RangeError)
+}
 const checks = {
   '.': (m) => {
     plural(m)
@@ -139,11 +156,13 @@ const checks = {
     requisites(m)
     phone(m)
     regions(m)
+    names(m)
   },
   './plural': plural,
   './words': words,
   './requisites': requisites,
   './phone': phone,
+  './names': names,
   './regions': regions,
 }
 

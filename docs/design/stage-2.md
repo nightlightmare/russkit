@@ -714,6 +714,8 @@ were not in the input, declining a name twice in the same case is stable for nom
 Python: `russkit.names.decline_name(name: Mapping[str, str], case, *, gender=None) -> dict`
 (returns a plain `dict` with the same keys) and `detect_gender`.
 **Why:** P2, P6; names are the module with the most edge cases.
+_Implemented:_ `opts.gender` also accepts `null`, extra keys are kept, and the rule derivation
+from petrovich is recorded in ADR 0023, amendment.
 
 **81. Q:** Is `names` re-exported from the root?
 **A:** Yes (3 kB, tree-shakable), as ADR 0001 requires. `regions` too. Root size limit = sum of
