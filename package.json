@@ -222,6 +222,13 @@
       "limit": "400 B"
     },
     {
+      "name": "./requisites documents",
+      "path": "dist/requisites.js",
+      "import": "{ validatePassport, formatPassport, validateDriverLicense, validateSts, validatePts }",
+      "gzip": true,
+      "limit": "500 B"
+    },
+    {
       "name": "./requisites, all exports",
       "path": "dist/requisites.js",
       "gzip": true,
