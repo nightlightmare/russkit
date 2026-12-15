@@ -1,3 +1,4 @@
+export * from './names/index'
 export * from './phone/index'
 export * from './plural/index'
 export * from './regions/index'

@@ -7,6 +7,7 @@ export default defineConfig({
     words: 'src/words/index.ts',
     requisites: 'src/requisites/index.ts',
     phone: 'src/phone/index.ts',
+    names: 'src/names/index.ts',
     regions: 'src/regions/index.ts',
   },
   format: ['esm', 'cjs'],

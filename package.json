@@ -97,6 +97,16 @@
         "default": "./dist/regions.cjs"
       }
     },
+    "./names": {
+      "import": {
+        "types": "./dist/names.d.ts",
+        "default": "./dist/names.js"
+      },
+      "require": {
+        "types": "./dist/names.d.cts",
+        "default": "./dist/names.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -137,7 +147,7 @@
       "name": ".",
       "path": "dist/index.js",
       "gzip": true,
-      "limit": "10.25 kB"
+      "limit": "13.45 kB"
     },
     {
       "name": "./plural",
@@ -246,6 +256,19 @@
       "path": "dist/phone.js",
       "gzip": true,
       "limit": "1.5 kB"
+    },
+    {
+      "name": "./names",
+      "path": "dist/names.js",
+      "import": "{ declineName }",
+      "gzip": true,
+      "limit": "3 kB"
+    },
+    {
+      "name": "./names, all exports",
+      "path": "dist/names.js",
+      "gzip": true,
+      "limit": "3.2 kB"
     },
     {
       "name": "./regions",
