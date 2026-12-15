@@ -31,6 +31,12 @@ const requisites = (m) => {
     region: '777',
   })
   assert.equal(m.validatePlate('А000ВС77').error, 'wrong_format')
+  assert.deepEqual(m.validateVin('хта 21099-043583142'), {
+    valid: true,
+    normalized: 'XTA21099043583142',
+  })
+  assert.equal(m.validateVin('XTA21099043583142', { checkDigit: true }).error, 'checksum')
+  assert.equal(m.validateVin('1M8GDM9AXKP042788', { checkDigit: true }).valid, true)
   assert.deepEqual(m.validateOkpo('4729 6611'), { valid: true, normalized: '47296611' })
   assert.equal(m.validateOkpo('47296612').error, 'checksum')
   assert.equal(m.validateOkpo('12345678901234').valid, true)

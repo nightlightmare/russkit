@@ -139,3 +139,27 @@ Date: 2026-12-15.
   `ValidationResult[DocumentError]` with `DocumentError = Literal["empty", "wrong_format"]`;
   `validate_pts` returns `PtsResult` with `kind: PtsKind | None`, `PtsKind = Literal["paper",
   "electronic"]`. Patterns use `[0-9]`, not `\d`.
+
+## Amendment: VIN details (issue #26)
+
+Date: 2026-12-15.
+
+- **Normalization.** ADR 0004's `normalize` runs first (whitespace, NBSP, dashes, full-width
+  digits), then the value is upper-cased and the Cyrillic look-alikes А В Е К М Н О Р С Т У Х are
+  mapped to A B E K M H O P C T Y X (Q49). Cyrillic `О` thus becomes `O` and is rejected.
+- **Errors.** `empty` when nothing is left; any length other than 17 or a character outside
+  `0-9A-HJ-NPR-Z` (including I, O, Q, other Cyrillic letters, non-ASCII digits) is
+  `wrong_format` (no `wrong_length`, as in the spec signature); `checksum` only with
+  `{ checkDigit: true }`, after the format check.
+- **Check digit.** A character's value is its index in
+  `0123456789_ABCDEFGHI_JKLMNOPQR__STUVWXYZ` mod 10, which encodes the 49 CFR 565
+  transliteration in one string; the fixture carries this table, the weights and the alphabet.
+- **Collisions.** Every weight except position 9's is coprime to 11, so a single-character change
+  outside position 9 goes undetected exactly when the new character has the same value as the
+  old one. The groups are `0`, `1AJ`, `2BKS`, `3CLT`, `4DMU`, `5ENV`, `6FW`, `7GPX`, `8HY`,
+  `9RZ`; `fixtures/requisites-vin.json` lists them with examples, and both suites check that every
+  other change at any position yields `checksum`.
+- **No WMI semantics.** The validator does not decode the manufacturer, year or region; with
+  `checkDigit: true` it does not check that the WMI is North American either.
+- **Size.** `{ validateVin }` measures 441 B of its 450 B budget; it reuses `PLATE_LETTERS` from
+  `plate-letters.ts` for the look-alike mapping.

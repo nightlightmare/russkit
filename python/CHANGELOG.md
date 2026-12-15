@@ -14,6 +14,10 @@ published to PyPI from `py-v<version>` tags (ADR 0016).
   digits: `77 АВ 123456`); `validate_pts(v)` (paper with a letter series, or a 15-digit
   electronic PTS) returning `PtsResult` with `kind`. Latin twins map to Cyrillic and lower case is
   upper-cased. Formats only, no database lookups. New `DocumentError` and `PtsKind` literal types.
+- `russkit.requisites`: `validate_vin(v, *, check_digit=False)` checks a VIN: 17 characters of
+  `0-9A-Z` without `I`, `O`, `Q`; lower case is upper-cased, whitespace and dashes are removed,
+  Cyrillic look-alikes (А В Е К М Н О Р С Т У Х) are mapped to Latin. `check_digit=True` also
+  checks the North American (49 CFR 565) check digit in position 9. New `VinError` literal type.
 
 ## 0.2.0
 
