@@ -31,7 +31,9 @@
     "url": "git+https://github.com/nightlightmare/russkit.git"
   },
   "files": [
-    "dist"
+    "dist",
+    "llms.txt",
+    "llms-full.txt"
   ],
   "type": "module",
   "sideEffects": false,
@@ -127,6 +129,7 @@
     "smoke": "node scripts/smoke.mjs",
     "size": "size-limit",
     "check:publish": "publint && attw --pack . --profile node16",
+    "check:docs": "node scripts/llms.mjs --check",
     "changeset": "changeset",
     "data:phone": "node scripts/phone-data.mjs"
   },
