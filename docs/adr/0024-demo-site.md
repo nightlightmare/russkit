@@ -1,6 +1,6 @@
 # 24. Demo site on GitHub Pages
 
-Date: 2026-12-14. Status: accepted.
+Date: 2026-12-14. Status: accepted. Amended by ADR 0025 (bilingual docs site, no analytics, no robots.txt).
 
 ## Context
 
