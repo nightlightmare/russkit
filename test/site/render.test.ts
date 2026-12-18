@@ -1,0 +1,84 @@
+// The snippet renderers: TypeScript and Python calls from a catalogue entry (docs/design/promo.md Q23).
+import { describe, expect, it } from 'vitest'
+import { pyCall, pySnippet, pyString, tsCall, tsSnippet, tsString } from '../../site/src/render'
+import { catalogue, type Entry } from '../../site/src/snippets'
+
+const NBSP = String.fromCharCode(0xa0)
+const LINE_SEPARATOR = String.fromCharCode(0x2028)
+
+describe('string literals', () => {
+  it('escapes quotes and backslashes', () => {
+    expect(tsString(`it's "x" \\ y`)).toMatchInlineSnapshot(`"'it\\'s "x" \\\\ y'"`)
+    expect(pyString(`it's "x" \\ y`)).toMatchInlineSnapshot(`""it's \\"x\\" \\\\ y""`)
+  })
+
+  it('keeps Cyrillic as it is', () => {
+    expect(tsString('Сто рублей')).toBe("'Сто рублей'")
+    expect(pyString('Сто рублей')).toBe('"Сто рублей"')
+  })
+
+  it('writes control and invisible characters as escapes', () => {
+    const text = `1${NBSP}000\n\t${LINE_SEPARATOR}`
+    expect(tsString(text)).toMatchInlineSnapshot(`"'1\\u00a0000\\n\\t\\u2028'"`)
+    expect(pyString(text)).toMatchInlineSnapshot(`""1\\u00a0000\\n\\t\\u2028""`)
+    expect(pyString(String.fromCharCode(1))).toMatchInlineSnapshot(`""\\u0001""`)
+  })
+
+  it('round-trips through JavaScript', () => {
+    for (const text of [`a'b"c\\d`, `1${NBSP}234,56`, 'Ёж\n', `${LINE_SEPARATOR}x`])
+      // oxlint-disable-next-line no-new-func -- evaluating the literal is the point of the test
+      expect(new Function(`return ${tsString(text)}`)()).toBe(text)
+  })
+})
+
+describe('calls', () => {
+  it('renders positional arguments and options', () => {
+    const entry = catalogue.amountWithVat
+    const call = { args: ['12200'], options: { rate: 22, vat: 'added', zeroMinor: false } }
+    expect(tsCall(entry, call)).toMatchInlineSnapshot(
+      `"amountWithVat('12200', { rate: 22, vat: 'added', zeroMinor: false })"`,
+    )
+    expect(pyCall(entry, call)).toMatchInlineSnapshot(
+      `"amount_with_vat("12200", rate=22, vat="added", zero_minor=False)"`,
+    )
+  })
+
+  it('writes null and true in each language', () => {
+    const entry = catalogue.amountWithVat
+    const call = { args: ['100'], options: { rate: null, capitalize: true } }
+    expect(tsCall(entry, call)).toMatchInlineSnapshot(
+      `"amountWithVat('100', { rate: null, capitalize: true })"`,
+    )
+    expect(pyCall(entry, call)).toMatchInlineSnapshot(
+      `"amount_with_vat("100", rate=None, capitalize=True)"`,
+    )
+  })
+
+  it('omits the options object when there are none', () => {
+    expect(tsCall(catalogue.amountInWords, { args: ['1 000'] })).toBe("amountInWords('1 000')")
+    expect(pyCall(catalogue.amountInWords, { args: ['1 000'], options: {} })).toBe(
+      'amount_in_words("1 000")',
+    )
+  })
+
+  it('renders whole snippets with the import line', () => {
+    const call = { args: ['1 000 000,00'], options: { minor: 'words' } }
+    expect(tsSnippet(catalogue.amountInWords, call)).toMatchInlineSnapshot(`
+      "import { amountInWords } from 'russkit/words'
+
+      amountInWords('1 000 000,00', { minor: 'words' })"
+    `)
+    expect(pySnippet(catalogue.amountInWords, call)).toMatchInlineSnapshot(`
+      "from russkit.words import amount_in_words
+
+      amount_in_words("1 000 000,00", minor="words")"
+    `)
+  })
+
+  it('rejects an option without a Python name', () => {
+    const entry: Entry = { ...catalogue.amountInWords, options: {} }
+    expect(() => pyCall(entry, { args: ['1'], options: { minor: 'words' } })).toThrow(
+      'no Python name for the option minor',
+    )
+  })
+})
