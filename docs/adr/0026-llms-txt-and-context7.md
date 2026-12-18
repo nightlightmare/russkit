@@ -23,7 +23,7 @@ Russian (CLAUDE.md).
     exports and the Python module's `__all__`.
   - `llms-full.txt` is the two READMEs, with badges and the maintainer section stripped.
 - **Anchors.** GitHub's slug rule is implemented Unicode-aware (`\p{L}\p{N}`), so Cyrillic
-  headings keep their anchors. It is shared with the site's docs pages.
+  headings keep their anchors. It lives in `scripts/slug.mjs`, shared with the site's docs pages.
 - **Distribution.**
   - Both files are checked in at the repo root and copied into the site at `/russkit/`.
   - They are added to npm `files` (`["dist", "llms.txt", "llms-full.txt"]`), as llmmend does,

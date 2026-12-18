@@ -414,7 +414,8 @@ users ask.
 **A:** The docs pages use GitHub's slug rule, Unicode-aware: lower-case, drop everything except
 `\p{L}`, `\p{N}`, `-`, `_` and spaces, then spaces become `-` (`## Сумма прописью` →
 `#сумма-прописью`).
-- One function, `site/slug.mjs`, is shared with `scripts/llms.mjs`.
+- One function, `scripts/slug.mjs` (slice 08), is shared by `scripts/llms.mjs` and the site's
+  docs pages.
 - llmmend's `anchor()` uses ASCII-only `\w` and would drop Cyrillic, so it must not be copied
   as is.
 
@@ -824,13 +825,13 @@ writes no comparison text.
 | 04 | Plurals page | 01 |
 | 05 | Phone page | 01 |
 | 06 | Names page | 01 + release 0.3.0 |
-| 07 | Docs pages from the READMEs + articles pipeline | 01 |
+| 07 | Docs pages from the READMEs + articles pipeline | 01, 08 |
 | 08 | llms.txt / llms-full.txt | — (site copy: 01) |
 | 09 | README cross-links and first screen | — |
 | 10 | Homepage URLs in metadata; repository settings | 01, 07 |
 | 11 | context7.json | — (best after 08, 09) |
 
-These can start at once: 01, 08, 09 and 11. After 01, slices 02, 04, 05 and 07 run in parallel.
+These can start at once: 01, 08, 09 and 11. After 01, slices 02, 04 and 05 run in parallel; 07 also needs 08.
 Slices touching `site/i18n.mjs`, `site/src/snippets.ts` and `PAGES` conflict textually; the
 later PR rebases.
 

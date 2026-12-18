@@ -5,9 +5,8 @@ Design: `docs/design/promo.md` Q5, Q30–Q32, Q48. ADR 0025.
 ## What to build
 
 - `marked` as a devDependency, used only in `site/pages.mjs` at build time.
-- `site/slug.mjs`: GitHub's heading slug, Unicode-aware. It lower-cases, keeps `\p{L}`, `\p{N}`,
-  `-`, `_` and spaces, turns spaces into `-`, and adds `-1`, `-2` to duplicates. Slice 08 reuses
-  it for llms.txt anchors.
+- Heading ids come from `scripts/slug.mjs` (GitHub's Unicode-aware heading slug, added by
+  slice 08).
 - Docs pages:
   - `docs/` renders `README.md`;
   - `docs/python/` renders `python/README.md`;
@@ -17,7 +16,7 @@ Design: `docs/design/promo.md` Q5, Q30–Q32, Q48. ADR 0025.
   - strip the badge block and the python «Для мейнтейнеров» section;
   - rewrite relative links: `./python/README.md` → `docs/python/`, `./LICENSE` → the GitHub
     blob URL;
-  - heading ids from `slug.mjs`, so anchors match GitHub;
+  - anchors match GitHub (ids from `scripts/slug.mjs`);
   - a table of contents from the H2s;
   - code blocks as `<pre><code class="language-…">` with no client-side highlighter (no extra
     JS);
@@ -33,10 +32,6 @@ Design: `docs/design/promo.md` Q5, Q30–Q32, Q48. ADR 0025.
 
 ## Acceptance criteria
 
-- [ ] Vitest:
-  - [ ] `slug` on `Сумма прописью`, `Регион и тип по ИНН, ОГРН и КПП`, headings with inline code
-        and duplicates matches the anchors GitHub generates for the current README;
-  - [ ] the anchors are listed in the test as fixtures, checked by hand once on github.com.
 - [ ] Vitest: link rewriting and section stripping.
 - [ ] Vitest: an article fixture in a temp dir renders with front matter, is listed in the
       sitemap, and a missing `title` fails the build.
@@ -50,4 +45,4 @@ Design: `docs/design/promo.md` Q5, Q30–Q32, Q48. ADR 0025.
 - [ ] `npm pack --dry-run` is unchanged (`marked` is a devDependency).
 - [ ] No changeset.
 
-Depends on 01.
+Depends on 01 and 08 (`scripts/slug.mjs`).
