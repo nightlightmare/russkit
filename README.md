@@ -11,6 +11,8 @@
 [![zero deps](https://img.shields.io/badge/dependencies-0-brightgreen)](https://www.npmjs.com/package/russkit?activeTab=dependencies)
 [![license](https://img.shields.io/npm/l/russkit)](https://github.com/nightlightmare/russkit/blob/main/LICENSE)
 
+Демо: https://nightlightmare.github.io/russkit/
+
 **Всё, что каждый российский проект пишет заново.** Склонение после чисел, сумма прописью, проверка реквизитов с контрольными суммами, телефоны +7 и склонение ФИО. TypeScript, без зависимостей, ESM и CommonJS, Node 20+, Bun, Deno и браузеры.
 
 ```bash

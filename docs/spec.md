@@ -332,7 +332,15 @@ russkit/
 │  ├─ shared/case.ts       # stage 2: the `Case` type
 │  └─ index.ts
 ├─ scripts/phone-data.mjs  # stage 2: registry → src/phone/regions.ts, src/phone-operators/data.ts, Python data
-├─ site/                   # demo site (Vite), deployed to GitHub Pages
+├─ scripts/check-site.mjs  # pnpm site:check: static checks of site/dist and the `since` gate
+├─ scripts/site-snippets.mjs  # pnpm site:snippets: site/.snippets.json for the Python snippet runner
+├─ site/                   # bilingual docs site (Vite), deployed to GitHub Pages; ADR 0024, 0025
+│  ├─ vite.config.mjs      # base /russkit/, russkit/<module> → src/, sitemap.xml, llms copies
+│  ├─ i18n.mjs             # LANGS, PAGES, STRINGS[lang], English error texts
+│  ├─ pages.mjs            # static ru/en pages, 404.html and the sitemap
+│  └─ src/                 # vanilla TS: DOM helpers, style.css, snippets.ts (catalogue),
+│                          # render.ts (TS/Python renderers), devblock.ts, one script per tool
+├─ python/scripts/check_site_snippets.py  # runs the site's Python snippets against python/src
 └─ package.json            # exports: ".", "./plural", "./words", "./requisites", "./phone",
                            #          "./names", "./regions", "./phone-operators"
 ```
@@ -692,7 +700,7 @@ with names in `russkit/regions`.
 ### Stage 5: promotion
 
 - An article on Habr: «Как правильно проверять реквизиты в формах: контрольные суммы, о которых вы не знали» ("How to validate requisites in forms properly: checksums you did not know about").
-- An online demo on GitHub Pages: requisites validation, amounts in words and phone formatting (an SEO page in its own right, with traffic from search). Russian UI, three pages at https://nightlightmare.github.io/russkit/ (`/`, `/summa-propisyu/`, `/telefon/`), built from `site/` with Vite and deployed by `pages.yml`; ADR 0024.
+- A bilingual docs site on GitHub Pages, https://nightlightmare.github.io/russkit/: the tools first, an SEO page in its own right with traffic from search. Russian at the base and English under `en/`, with the same slugs: the root (requisites checker), `summa-propisyu/`, `sklonenie-posle-chisel/`, `telefon/`, `sklonenie-fio/`, `docs/` and `docs/python/` (rendered from the READMEs), `articles/<slug>/`, and `404.html`. Each tool page has «Как это работает» and a «Для разработчиков» block with the matching TypeScript and Python call; the site only shows functions that both registries have released (the `since` gate). No analytics, a strict CSP. Built from `site/` with Vite and deployed by `pages.yml`; ADR 0024 as amended by ADR 0025, design in [`docs/design/promo.md`](design/promo.md).
 - Posts in Russian-language Telegram channels for frontend and backend developers.
 
 ### Metrics
