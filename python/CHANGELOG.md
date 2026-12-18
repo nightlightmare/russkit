@@ -3,7 +3,7 @@
 The Python package `russkit` is versioned independently of the npm package. Releases are
 published to PyPI from `py-v<version>` tags (ADR 0016).
 
-## Unreleased
+## 0.3.0
 
 - `russkit.requisites`: `validate_oms_policy(v)` (16-digit unified OMS policy number, Luhn),
   `validate_card(v)` (13–19 digits, Luhn, no payment-system detection) and `validate_kio(v)`
