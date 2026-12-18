@@ -336,6 +336,7 @@ russkit/
 ├─ scripts/slug.mjs        # GitHub heading anchors, Unicode-aware (shared with the site)
 ├─ llms.txt                # generated: llmstxt.org index of the README sections per module (npm files)
 ├─ llms-full.txt           # generated: both READMEs in full (npm files)
+├─ context7.json           # Context7 ownership claim, not published
 ├─ site/                   # demo site (Vite), deployed to GitHub Pages
 └─ package.json            # exports: ".", "./plural", "./words", "./requisites", "./phone",
                            #          "./names", "./regions", "./phone-operators"
