@@ -11,6 +11,21 @@
 pip install russkit
 ```
 
+```pycon
+>>> from russkit import amount_in_words, decline_name, format_phone, pluralize, validate_inn
+>>> pluralize(12, ("файл", "файла", "файлов"))
+'12 файлов'
+>>> amount_in_words("1234.56")
+'Одна тысяча двести тридцать четыре рубля 56 копеек'
+>>> validate_inn("7707083893").valid
+True
+>>> format_phone("79123456789", "national")
+'8 (912) 345-67-89'
+>>> decline_name({"last": "Иванов", "first": "Иван", "middle": "Иванович"}, "dative")
+{'last': 'Иванову', 'first': 'Ивану', 'middle': 'Ивановичу'}
+
+```
+
 Это Python-порт [npm-пакета `russkit`](https://github.com/nightlightmare/russkit#readme) с тем же поведением: обе реализации проходят один набор эталонных тестов (`fixtures/` в репозитории).
 
 | Модуль               | Что внутри                                                                                                                                                                                                    |
@@ -549,6 +564,12 @@ True
 
 Пакет версионируется отдельно от npm (`python/CHANGELOG.md`). Публикация на PyPI запускается тегом `py-v<версия>` (например, `py-v0.1.0`) через workflow `release-python.yml` с PyPI Trusted Publishing (OIDC, без токенов) и аттестациями. Перед первым релизом мейнтейнер один раз настраивает trusted publisher на pypi.org: проект `russkit`, владелец `nightlightmare`, репозиторий `russkit`, workflow `release-python.yml`, окружение `pypi` (подробнее в `docs/adr/0016-python-release-flow.md`).
 
+## Другие библиотеки nightlightmare
+
+- [llmmend](https://github.com/nightlightmare/llmmend) — починка JSON и разбор стримов от любого LLM-провайдера (TypeScript и Python)
+- [promisepilot](https://github.com/nightlightmare/promisepilot) — повторы, лимитер, debounce, circuit breaker и fetch; AbortSignal-first, без зависимостей
+- [frontstash](https://github.com/nightlightmare/frontstash) — типизированное хранилище в браузере, экспорт CSV и XLSX, который правильно открывается в Excel, скачивание файлов
+
 ## Лицензия
 
 MIT © nightlightmare
@@ -562,3 +583,9 @@ Python port of the `russkit` npm package, with the same behaviour (both pass the
 Subject names (`russkit.regions`): `region_name("77")` → «г. Москва»; `regions` is a read-only mapping from the two-digit FNS subject codes of the 89 federal subjects to their official names.
 
 Full-name declension (`russkit.names`): `decline_name({"last": "Иванов", "first": "Иван"}, "dative")` → `{'last': 'Иванову', 'first': 'Ивану'}`, with the gender from `gender=` or `detect_gender(name)` and gender-neutral rules when it is unknown; rules derived from the MIT-licensed petrovich-rules.
+
+More from nightlightmare:
+
+- [llmmend](https://github.com/nightlightmare/llmmend) — repair JSON and parse streams from any LLM provider (TypeScript and Python)
+- [promisepilot](https://github.com/nightlightmare/promisepilot) — retry, limiter, debounce, circuit breaker and fetch, AbortSignal-first, zero dependencies
+- [frontstash](https://github.com/nightlightmare/frontstash) — typed browser storage, CSV and XLSX export that opens correctly in Excel, downloads

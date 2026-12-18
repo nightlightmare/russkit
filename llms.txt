@@ -1,0 +1,67 @@
+# russkit
+
+> Russian dev toolkit: plural forms, amount in words (сумма прописью), INN/OGRN/SNILS/BIK/account validation, +7 phones, full-name declension (склонение ФИО). Zero deps. TypeScript (npm) and Python (PyPI) with the same behaviour; zero dependencies.
+
+Install with `npm i russkit` or `pip install russkit`. Import by subpath in TypeScript (`import { validateInn } from 'russkit/requisites'`) or by module in Python (`from russkit.requisites import validate_inn`). Validators never throw: check `.valid` and map `.error` with `messages`. Pass money as strings or as minor units (`amountInWordsFromMinor`), never as floats. Python names are the snake_case versions of the TypeScript names. The documentation linked below is in Russian, with code examples.
+
+## russkit/plural
+
+- [Склонение после чисел (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#склонение-после-чисел): pluralize, plural, createPlural, units
+- [Склонение после чисел (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#склонение-после-чисел): create_plural, plural, pluralize, units
+
+## russkit/words
+
+- [Сумма прописью (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#сумма-прописью): amountInWords, amountInWordsFromMinor, numberToWords, CurrencyDef
+- [Сумма прописью (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#сумма-прописью): amount_in_words, amount_in_words_from_minor, number_to_words, CurrencyDef, CurrencyUnit
+- [Числительные в падежах (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#числительные-в-падежах): declineNumber
+- [Числительные в падежах (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#числительные-в-падежах): decline_number
+- [Дроби и проценты прописью (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#дроби-и-проценты-прописью): decimalToWords, percentToWords
+- [Дроби и проценты прописью (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#дроби-и-проценты-прописью): CurrencyUnit, decimal_to_words, percent_to_words
+- [Порядковые числительные (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#порядковые-числительные): ordinalToWords
+- [Порядковые числительные (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#порядковые-числительные): ordinal_to_words
+- [Сумма прописью с НДС (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#сумма-прописью-с-ндс): amountWithVat
+- [Сумма прописью с НДС (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#сумма-прописью-с-ндс): amount_with_vat
+- [Даты прописью (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#даты-прописью): dateToWords
+- [Даты прописью (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#даты-прописью): date_to_words
+
+## russkit/requisites
+
+- [Проверка реквизитов (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#проверка-реквизитов): validateInn, validateAccount, messages
+- [Проверка реквизитов (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#проверка-реквизитов): messages, validate_account, validate_inn
+- [Номера автомобилей (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#номера-автомобилей): validatePlate
+- [Номера автомобилей (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#номера-автомобилей): validate_plate
+- [VIN (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#vin): validateVin
+- [VIN (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#vin): validate_vin
+- [Паспорт, водительское удостоверение, СТС и ПТС (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#паспорт-водительское-удостоверение-стс-и-птс): validatePassport, formatPassport, validateDriverLicense, validateSts, validatePts
+- [Паспорт, водительское удостоверение, СТС и ПТС (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#паспорт-водительское-удостоверение-стс-и-птс): format_passport, validate_driver_license, validate_passport, validate_pts, validate_sts
+- [Коды ОКПО, ОКАТО и ОКТМО (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#коды-окпо-окато-и-октмо): validateOkpo, validateOkato, validateOktmo
+- [Коды ОКПО, ОКАТО и ОКТМО (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#коды-окпо-окато-и-октмо): validate_okato, validate_okpo, validate_oktmo
+- [Регион и тип по ИНН, ОГРН и КПП (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#регион-и-тип-по-инн-огрн-и-кпп): innInfo, kppInfo, ogrnInfo
+- [Регион и тип по ИНН, ОГРН и КПП (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#регион-и-тип-по-инн-огрн-и-кпп): inn_info, kpp_info, ogrn_info
+- [Полис ОМС, банковская карта и КИО (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#полис-омс-банковская-карта-и-кио): validateCard, validateKio, validateOmsPolicy
+- [Полис ОМС, банковская карта и КИО (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#полис-омс-банковская-карта-и-кио): validate_card, validate_kio, validate_oms_policy
+- [Интеграция с формами (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#интеграция-с-формами): validateInn, messages
+
+## russkit/phone
+
+- [Телефоны (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#телефоны): parsePhone, formatPhone, isValidPhone, formatAsYouType
+- [Телефоны (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#телефоны): format_as_you_type, format_phone, is_valid_phone, parse_phone
+- [Регион стационарного номера (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#регион-стационарного-номера): phoneRegion
+- [Регион стационарного номера (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#регион-стационарного-номера): phone_region
+
+## russkit/regions
+
+- [Регионы (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#регионы): regionName, regions
+- [Регионы (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#регионы): region_name, regions
+
+## russkit/names
+
+- [Склонение ФИО (TypeScript)](https://github.com/nightlightmare/russkit/blob/main/README.md#склонение-фио): declineName, detectGender
+- [Склонение ФИО (Python)](https://github.com/nightlightmare/russkit/blob/main/python/README.md#склонение-фио): decline_name, detect_gender
+
+## Optional
+
+- [llms-full.txt](https://github.com/nightlightmare/russkit/blob/main/llms-full.txt): both READMEs (TypeScript and Python) in full
+- [CHANGELOG.md](https://github.com/nightlightmare/russkit/blob/main/CHANGELOG.md): npm package changes
+- [python/CHANGELOG.md](https://github.com/nightlightmare/russkit/blob/main/python/CHANGELOG.md): PyPI package changes
+- [Site](https://nightlightmare.github.io/russkit/): demo and documentation in Russian and English
