@@ -63,3 +63,15 @@ yet released.
   next push to `main`.
 - English readers get English UI and the English README sections; the full reference stays
   Russian.
+
+## Implementation notes (slice 01, issue #52)
+
+- The English error texts are a separate export, `EN_ERRORS` in `site/i18n.mjs`, not a key of
+  `STRINGS.en`: the i18n test requires both languages to have the same key tree, and Russian
+  pages use the library's `messages`. Only English pages embed `EN_ERRORS`.
+- The CSP meta tag is emitted for `site:build` only. The Vite dev server injects styles and
+  opens a websocket, which the policy would block.
+- `site/pages.mjs` renders library calls (the default result and the developer block) from
+  `src/` and `site/src/`, so `site/vite.config.mjs` loads it through Vite's `runnerImport`.
+  `scripts/check-site.mjs` stays dependency-free: it reads the catalogue's `since` fields from
+  `site/src/snippets.ts` with Node's type stripping, which is why that file has no imports.

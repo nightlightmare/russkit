@@ -234,3 +234,20 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
   updates the fixtures and both implementations together.
 - **`$int` / `$num`**: the fixture tags for numbers JSON cannot hold: a `bigint`/`int` of any
   size, and `NaN`, `±Infinity`, `-0`.
+
+## site
+
+- **Docs site** (сайт): the bilingual site built from `site/` and deployed to
+  https://nightlightmare.github.io/russkit/ (ADR 0024, 0025). Russian at the base, English under
+  `en/`, with the same slugs.
+- **Tool page**: a site page with one tool (amounts in words, requisites…): the tool, then
+  «Как это работает», then the developer block.
+- **Snippet catalogue**: `site/src/snippets.ts`, one entry per library function the site shows:
+  the module, the TypeScript and Python names, the option names in both languages, `since` and
+  sample calls. The TypeScript and Python renderers turn an entry and a call into code.
+- **`since` gate**: each catalogue entry's `since: { npm, pypi }`, the first releases that have
+  the function. `pnpm site:check` fails when either is newer than the version in `package.json`
+  or `python/pyproject.toml`, so the site never shows a function `npm i` / `pip install` lacks.
+- **Developer block** («Для разработчиков»): the always-visible section of a tool page with the
+  install lines and the matching TypeScript and Python call for the visitor's input, each with a
+  copy button. Its Python snippets are run against `python/src` in CI.

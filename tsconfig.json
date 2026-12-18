@@ -15,7 +15,8 @@
     "isolatedDeclarations": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "paths": { "russkit/*": ["./src/*/index.ts"] }
   },
-  "include": ["src", "test"]
+  "include": ["src", "test", "site/src"]
 }
