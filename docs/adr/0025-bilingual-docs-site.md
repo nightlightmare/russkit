@@ -6,6 +6,7 @@ Date: 2026-12-18. Status: accepted. Amends ADR 0024.
 
 ADR 0024 planned a Russian-only demo: three pages, an optional GoatCounter counter and a
 `robots.txt`. The promotion prep design (`docs/design/promo.md`) changes the site in four ways:
+
 - It becomes the library's docs site, with an English version.
 - It covers more tools: OMS policy, card, VIN, plurals and name declension.
 - It shows a "use it in your code" block for npm and PyPI.

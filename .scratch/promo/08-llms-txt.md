@@ -30,6 +30,7 @@ Design: `docs/design/promo.md` Q31, Q33–Q37. ADR 0026. Modelled on llmmend's `
     kept only if exported from `src/<module>/index.ts` (TS) or listed in the module's `__all__`
     in `python/src/russkit/<module>.py`, which is read as text. A README section that maps to no
     module, or a code name that is not exported, fails the generator with a clear message.
+
   - `## Optional`:
     - `llms-full.txt`;
     - `CHANGELOG.md` and `python/CHANGELOG.md`;
@@ -58,6 +59,7 @@ Design: `docs/design/promo.md` Q31, Q33–Q37. ADR 0026. Modelled on llmmend's `
   - [ ] `` `russkit/names` `` and duplicates.
 
   Expected anchors are copied from github.com once, by hand, noted in the PR.
+
 - [ ] Vitest for the generator's pure parts (sections → module mapping, name extraction,
       badge/maintainer stripping): run on small fixture READMEs.
 - [ ] `node scripts/llms.mjs --check` passes, and fails after a one-word README edit (shown in

@@ -13,6 +13,7 @@ https://context7.com/docs/howto/claiming-libraries (checked 2026-12-18).
       }
 
   `url` must match the library page exactly: case-sensitive, no trailing slash.
+
 - Nothing else in the file. Title, description, folders and rules are Context7 UI settings, not
   file fields.
 - Docs: `docs/spec.md` §5 tree lists `context7.json` ("Context7 ownership claim, not published").
