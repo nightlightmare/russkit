@@ -332,6 +332,11 @@ russkit/
 │  ├─ shared/case.ts       # stage 2: the `Case` type
 │  └─ index.ts
 ├─ scripts/phone-data.mjs  # stage 2: registry → src/phone/regions.ts, src/phone-operators/data.ts, Python data
+├─ scripts/llms.mjs        # README.md + python/README.md → llms.txt, llms-full.txt (--check in CI, ADR 0026)
+├─ scripts/slug.mjs        # GitHub heading anchors, Unicode-aware (shared with the site)
+├─ llms.txt                # generated: llmstxt.org index of the README sections per module (npm files)
+├─ llms-full.txt           # generated: both READMEs in full (npm files)
+├─ context7.json           # Context7 ownership claim, not published
 ├─ scripts/check-site.mjs  # pnpm site:check: static checks of site/dist and the `since` gate
 ├─ scripts/site-snippets.mjs  # pnpm site:snippets: site/.snippets.json for the Python snippet runner
 ├─ site/                   # bilingual docs site (Vite), deployed to GitHub Pages; ADR 0024, 0025
@@ -573,6 +578,7 @@ Russian-specific utilities: plural forms, amount in words for invoices, checksum
   "name": "russkit",
   "description": "Russian dev toolkit: plural forms, amount in words (сумма прописью), INN/OGRN/SNILS/BIK/account validation, +7 phones. Zero deps.",
   "keywords": ["russian", "pluralize", "plural", "склонение", "сумма-прописью", "number-to-words", "inn", "ogrn", "snils", "bik", "kpp", "validation", "phone", "реквизиты"],
+  "files": ["dist", "llms.txt", "llms-full.txt"],
   "sideEffects": false,
   "exports": {
     ".":             { "types": "./dist/index.d.ts",      "import": "./dist/index.js",      "require": "./dist/index.cjs" },
@@ -586,6 +592,10 @@ Russian-specific utilities: plural forms, amount in words for invoices, checksum
   }
 }
 ```
+
+`files` ships `llms.txt` and `llms-full.txt` next to `dist/` so that AI assistants find them in
+`node_modules` (ADR 0026); they do not affect any size budget. npm adds `README.md`, `LICENSE` and
+`package.json` itself.
 
 npm also searches by Cyrillic keywords, so they are worth keeping. The English section at the end of the README is for foreign developers who work with Russian clients.
 

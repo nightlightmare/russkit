@@ -19,6 +19,15 @@
 npm i russkit
 ```
 
+```ts
+import { amountInWords, declineName, formatPhone, pluralize, validateInn } from 'russkit'
+pluralize(12, ['файл', 'файла', 'файлов']) // '12 файлов'
+amountInWords('1234.56') // 'Одна тысяча двести тридцать четыре рубля 56 копеек'
+validateInn('7707083893').valid // true
+formatPhone('79123456789', 'national') // '8 (912) 345-67-89'
+declineName({ last: 'Иванов', first: 'Иван', middle: 'Иванович' }, 'dative') // { last: 'Иванову', first: 'Ивану', middle: 'Ивановичу' }
+```
+
 | Модуль               | Что внутри                                                                                                                                                                                                    | Размер (min+gzip) |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
 | `russkit/plural`     | склонение после чисел                                                                                                                                                                                         | ≤ 0,4 КБ          |
@@ -506,6 +515,12 @@ const inn = z.string().superRefine((v, ctx) => {
 
 Тот же набор функций с тем же поведением есть для Python 3.11+: `pip install russkit`, импорт `from russkit.words import amount_in_words`. Имена в snake_case, результаты — неизменяемые dataclass, обе реализации проходят общие эталонные тесты из `fixtures/`. Подробнее в [python/README.md](./python/README.md).
 
+## Другие библиотеки nightlightmare
+
+- [llmmend](https://github.com/nightlightmare/llmmend) — починка JSON и разбор стримов от любого LLM-провайдера (TypeScript и Python)
+- [promisepilot](https://github.com/nightlightmare/promisepilot) — повторы, лимитер, debounce, circuit breaker и fetch; AbortSignal-first, без зависимостей
+- [frontstash](https://github.com/nightlightmare/frontstash) — типизированное хранилище в браузере, экспорт CSV и XLSX, который правильно открывается в Excel, скачивание файлов
+
 ## Лицензия
 
 MIT © nightlightmare
@@ -519,3 +534,9 @@ Russian-specific utilities: plural forms after numbers (`russkit/plural`), numbe
 Subject names (`russkit/regions`): `regionName('77')` → «г. Москва», `regions` maps the two-digit FNS subject codes of the 89 federal subjects (Article 65 of the Constitution) to their official names; service codes such as `99` have none.
 
 Full-name declension (`russkit/names`): `declineName({ last: 'Иванов', first: 'Иван', middle: 'Иванович' }, 'dative')` → `{ last: 'Иванову', first: 'Ивану', middle: 'Ивановичу' }`, with the gender from `opts.gender` or `detectGender(name)` (patronymic, then last name, then first name) and gender-neutral rules when it is unknown; rules derived from the MIT-licensed petrovich-rules.
+
+More from nightlightmare:
+
+- [llmmend](https://github.com/nightlightmare/llmmend) — repair JSON and parse streams from any LLM provider (TypeScript and Python)
+- [promisepilot](https://github.com/nightlightmare/promisepilot) — retry, limiter, debounce, circuit breaker and fetch, AbortSignal-first, zero dependencies
+- [frontstash](https://github.com/nightlightmare/frontstash) — typed browser storage, CSV and XLSX export that opens correctly in Excel, downloads
