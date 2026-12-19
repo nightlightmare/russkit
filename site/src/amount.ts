@@ -18,7 +18,7 @@ function render(): void {
   vat.disabled = !state.rate || state.rate === 'null'
   writeHash({ ...state }, { ...AMOUNT_DEFAULTS })
   const { id, call } = amountCall(state)
-  updateDevBlock([{ entry: catalogue[id], call }])
+  updateDevBlock(catalogue[id], call)
   try {
     const text =
       id === 'amountWithVat'

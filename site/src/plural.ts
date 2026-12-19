@@ -1,7 +1,7 @@
 // The plurals page: reads the number and the three forms (or a shared hash), shows pluralize with
 // and without `format` and plural, and the matching developer snippet. A preset fills the forms.
 import { type Units, units } from 'russkit/plural'
-import { updateDevBlock } from './devblock'
+import { updateDevGroup } from './devblock'
 import { byId, readControls, readHash, writeControls, writeHash } from './dom'
 import { t } from './main'
 import {
@@ -37,7 +37,7 @@ function render(): void {
   problem.textContent = ''
   field.removeAttribute('aria-invalid')
   for (const [i, text] of pluralResults(n, forms).entries()) OUTPUTS[i]!.textContent = text
-  updateDevBlock(pluralUses(n, forms))
+  updateDevGroup('code', pluralUses(n, forms))
 }
 
 preset.addEventListener('change', () => {

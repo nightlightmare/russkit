@@ -1,5 +1,6 @@
 // Shared DOM helpers of every page: the page's strings, copy buttons with a status region, live
 // results and hash state.
+import type { InfoTexts, StatusTexts } from './requisites-view'
 import { decodeHash, encodeHash } from './view'
 
 /** The strings a page embeds for its own language (site/i18n.mjs), as far as the scripts use them. */
@@ -17,6 +18,8 @@ export interface Strings {
     countries: Record<'RU' | 'KZ', string>
   }
   names?: Record<'detected' | 'chosen' | 'male' | 'female' | 'undetermined' | 'empty', string>
+  /** The requisites page's status texts; only that page has them. */
+  requisites?: Omit<StatusTexts, 'errors'> & { info: InfoTexts }
 }
 
 /** Reads the strings pages.mjs embedded in the page. */

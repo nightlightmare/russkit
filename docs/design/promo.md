@@ -191,7 +191,8 @@ hidden. A collapsed block is easy to miss, and search engines give less weight t
 
 - Results update on `input`.
 - An error is shown only once the field has its full length or loses focus. Before that the
-  status is neutral («Введите 10 или 12 цифр»).
+  status is neutral («Введите 10 или 12 цифр»). Every length a field accepts counts as full
+  (INN 10 and 12, OGRN 13 and OGRNIP 15), as does anything longer (ADR 0025, slice 02 notes).
 - Valid input shows the normalized value and the derived information.
 
 **Why:** a red error at the first keystroke is noise, especially for people pasting numbers

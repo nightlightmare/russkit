@@ -11,7 +11,7 @@ import {
   pluralUses,
   presetOf,
 } from '../../site/src/plural-view'
-import { pySnippets, tsSnippets } from '../../site/src/render'
+import { pyCode, tsCode } from '../../site/src/render'
 
 const NBSP = String.fromCharCode(0xa0)
 const FILE = ['файл', 'файла', 'файлов'] as const
@@ -80,14 +80,14 @@ describe('pluralResults', () => {
 describe('pluralUses', () => {
   it('renders the three calls in TypeScript and Python', () => {
     const uses = pluralUses(1.5, FILE)
-    expect(tsSnippets(uses)).toMatchInlineSnapshot(`
+    expect(tsCode(uses)).toMatchInlineSnapshot(`
       "import { pluralize, plural } from 'russkit/plural'
 
       pluralize(1.5, ['файл', 'файла', 'файлов'])
       pluralize(1.5, ['файл', 'файла', 'файлов'], { format: true })
       plural(1.5, ['файл', 'файла', 'файлов'])"
     `)
-    expect(pySnippets(uses)).toMatchInlineSnapshot(`
+    expect(pyCode(uses)).toMatchInlineSnapshot(`
       "from russkit.plural import pluralize, plural
 
       pluralize(1.5, ("файл", "файла", "файлов"))

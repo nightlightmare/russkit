@@ -9,7 +9,7 @@ import {
   nameRows,
   nameUses,
 } from '../../site/src/names-view'
-import { pySnippets, tsSnippets } from '../../site/src/render'
+import { pyCode, tsCode } from '../../site/src/render'
 
 describe('nameOf', () => {
   it('trims the parts and leaves out the empty ones', () => {
@@ -67,13 +67,13 @@ describe('genderView', () => {
 describe('nameUses', () => {
   it('renders declineName and detectGender, a dict in Python', () => {
     const uses = nameUses(NAME_EXAMPLE, 'auto')
-    expect(tsSnippets(uses)).toMatchInlineSnapshot(`
+    expect(tsCode(uses)).toMatchInlineSnapshot(`
       "import { declineName, detectGender } from 'russkit/names'
 
       declineName({ last: 'Иванов', first: 'Иван', middle: 'Иванович' }, 'dative')
       detectGender({ last: 'Иванов', first: 'Иван', middle: 'Иванович' })"
     `)
-    expect(pySnippets(uses)).toMatchInlineSnapshot(`
+    expect(pyCode(uses)).toMatchInlineSnapshot(`
       "from russkit.names import decline_name, detect_gender
 
       decline_name({"last": "Иванов", "first": "Иван", "middle": "Иванович"}, "dative")
@@ -82,10 +82,10 @@ describe('nameUses', () => {
   })
 
   it('passes a chosen gender', () => {
-    expect(tsSnippets(nameUses({ last: 'Шмидт' }, 'm'))).toContain(
+    expect(tsCode(nameUses({ last: 'Шмидт' }, 'm'))).toContain(
       "declineName({ last: 'Шмидт' }, 'dative', { gender: 'm' })",
     )
-    expect(pySnippets(nameUses({ last: 'Шмидт' }, 'm'))).toContain(
+    expect(pyCode(nameUses({ last: 'Шмидт' }, 'm'))).toContain(
       'decline_name({"last": "Шмидт"}, "dative", gender="m")',
     )
   })

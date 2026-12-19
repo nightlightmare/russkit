@@ -10,8 +10,9 @@ describe('serialize', () => {
     })
   })
 
-  it('writes undefined as null and bigint as a string', () => {
-    expect(serialize({ a: undefined, b: 5n })).toEqual({ a: null, b: '5' })
+  it('leaves out undefined fields and writes bigint as a string', () => {
+    expect(serialize({ a: undefined, b: 5n, c: null })).toEqual({ b: '5', c: null })
+    expect(serialize([undefined])).toEqual([null])
     expect(serialize('text')).toBe('text')
   })
 })

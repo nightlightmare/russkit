@@ -2,7 +2,8 @@
 
 Reads the file `pnpm site:snippets` writes (site/.snippets.json): for each sample call of the
 site's snippet catalogue, the Python import and call and the result of the same call in
-TypeScript. Dataclass results are compared field by field with their snake_case names. Exits
+TypeScript. Dataclass results are compared field by field with their snake_case names; fields
+that are `None` count as absent, as in a TypeScript result. Exits
 non-zero with a diff when a snippet fails or differs (docs/design/promo.md Q24).
 
     pnpm site:snippets
@@ -24,10 +25,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 
 def serialize(value: Any) -> Any:
-    """Return a Python result as the JSON the TypeScript result was written as."""
+    """Return a Python result as the JSON the TypeScript result was written as.
+
+    Dataclass fields that are `None` are left out: they are the optional fields a TypeScript
+    result does not have (`error` of a valid result, `kind` of an invalid `validate_inn` one).
+    """
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {
-            field.name: serialize(getattr(value, field.name)) for field in dataclasses.fields(value)
+            field.name: serialize(item)
+            for field in dataclasses.fields(value)
+            if (item := getattr(value, field.name)) is not None
         }
     if isinstance(value, list | tuple):
         return [serialize(item) for item in value]

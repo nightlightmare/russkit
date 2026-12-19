@@ -1,7 +1,7 @@
 // The phone page: the parse field shows parsePhone, the formatPhone styles and the region of a
 // landline; the as-you-type field formats with formatAsYouType and keeps the caret where the
 // visitor expects it. No URL or storage state: a phone number is personal data.
-import { updateDevBlock } from './devblock'
+import { updateDevGroup } from './devblock'
 import { byId } from './dom'
 import { t } from './main'
 import { STYLES, deletionOf, phoneUses, phoneView, typePhone } from './phone-view'
@@ -35,7 +35,7 @@ function render(): void {
     for (const id of ['e164', 'type', 'country', ...STYLES.slice(1)]) out(id, '—')
     regionRow.hidden = true
   }
-  updateDevBlock(phoneUses(field.value, typed.value))
+  updateDevGroup('code', phoneUses(field.value, typed.value))
 }
 
 // The field's formatted value before the current edit.
@@ -48,7 +48,7 @@ typed.addEventListener('input', (event) => {
   typed.value = r.value
   typed.setSelectionRange(r.caret, r.caret)
   previous = r.value
-  updateDevBlock(phoneUses(field.value, typed.value))
+  updateDevGroup('code', phoneUses(field.value, typed.value))
   // Screen readers do not read a value the script rewrote: announce it once typing pauses.
   clearTimeout(announce)
   announce = setTimeout(() => {

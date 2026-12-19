@@ -1,7 +1,7 @@
 // The full-name page: declines the three fields into the six-case table with declineName and
 // shows the gender detectGender finds (or the one chosen). No URL or storage state: a name is
 // personal data.
-import { updateDevBlock } from './devblock'
+import { updateDevGroup } from './devblock'
 import { byId } from './dom'
 import { t } from './main'
 import { CASES, genderChoice, genderView, nameOf, nameRows, nameUses } from './names-view'
@@ -23,7 +23,7 @@ function render(): void {
     : g.gender
       ? `${g.auto ? s.detected : s.chosen}: ${g.gender === 'm' ? s.male : s.female}`
       : s.undetermined
-  updateDevBlock(nameUses(name, choice))
+  updateDevGroup('code', nameUses(name, choice))
 }
 
 for (const control of [...fields, gender]) control.addEventListener('input', render)

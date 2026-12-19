@@ -13,15 +13,18 @@ const here = (path) => fileURLToPath(new URL(path, import.meta.url))
 // Vite's module runner reads the TypeScript sources (extensionless imports included).
 const load = async (path) => (await runnerImport(here(path))).module
 
-/** A TypeScript result as JSON with snake_case keys; `undefined` fields become `null`. */
+/**
+ * A TypeScript result as JSON with snake_case keys. `undefined` fields are left out, as the
+ * Python side leaves out dataclass fields that are `None` (an invalid `validate_inn` result has
+ * `kind=None`, the TypeScript one has no `kind`).
+ */
 export function serialize(value) {
   if (Array.isArray(value)) return value.map(serialize)
   if (value && typeof value === 'object')
     return Object.fromEntries(
-      Object.entries(value).map(([key, v]) => [
-        key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`),
-        serialize(v),
-      ]),
+      Object.entries(value)
+        .filter(([, v]) => v !== undefined)
+        .map(([key, v]) => [key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`), serialize(v)]),
     )
   if (typeof value === 'bigint') return value.toString()
   return value === undefined ? null : value

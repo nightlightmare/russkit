@@ -7,7 +7,7 @@ import {
   phoneView,
   typePhone,
 } from '../../site/src/phone-view'
-import { pySnippets, tsSnippets } from '../../site/src/render'
+import { pyCode, tsCode } from '../../site/src/render'
 
 describe('phoneView', () => {
   // The README examples, through the page.
@@ -48,7 +48,7 @@ describe('phoneView', () => {
 describe('phoneUses', () => {
   it('renders the four calls, with the README as-you-type example for an empty field', () => {
     const uses = phoneUses('8 (495) 123-45-67', '')
-    expect(tsSnippets(uses)).toMatchInlineSnapshot(`
+    expect(tsCode(uses)).toMatchInlineSnapshot(`
       "import { parsePhone, formatPhone, phoneRegion, formatAsYouType } from 'russkit/phone'
 
       parsePhone('8 (495) 123-45-67')
@@ -56,7 +56,7 @@ describe('phoneUses', () => {
       phoneRegion('8 (495) 123-45-67')
       formatAsYouType('+7912345')"
     `)
-    expect(pySnippets(uses)).toMatchInlineSnapshot(`
+    expect(pyCode(uses)).toMatchInlineSnapshot(`
       "from russkit.phone import parse_phone, format_phone, phone_region, format_as_you_type
 
       parse_phone("8 (495) 123-45-67")
