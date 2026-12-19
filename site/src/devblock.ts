@@ -16,8 +16,6 @@ export interface DevStrings {
   docsPy: string
 }
 
-const REPO = 'https://github.com/nightlightmare/russkit'
-
 const escape = (text: string): string =>
   text.replace(
     /[&<>"']/g,
@@ -31,6 +29,12 @@ export const codeBlock = (id: string, title: string, code: string, copy: string)
           <button type="button" class="copy" data-copy="${id}">${escape(copy)}<span class="sr-only">: ${escape(title)}</span></button>
         </div>`
 
+/** The docs pages the block links to: their URLs, without the anchor. */
+export interface DocsLinks {
+  ts: string
+  py: string
+}
+
 /** One group of calls in the developer block: one TypeScript and one Python snippet. */
 export interface DevGroup {
   /** The ids of the two code elements: `${id}-ts` and `${id}-py`. */
@@ -40,13 +44,17 @@ export interface DevGroup {
   uses: readonly Use[]
 }
 
-const docsLink = (t: DevStrings, entry: Entry): string => {
+/**
+ * The links to the entry's heading on the Russian docs pages, the only ones with the full
+ * reference.
+ */
+const docsLink = (t: DevStrings, entry: Entry, docs: DocsLinks): string => {
   const anchor = encodeURIComponent(entry.anchor)
   return `
-        <p>${escape(t.docs)}: <a href="${REPO}#${anchor}">${escape(t.docsTs)}</a> · <a href="${REPO}/tree/main/python#${anchor}">${escape(t.docsPy)}</a></p>`
+        <p>${escape(t.docs)}: <a href="${escape(docs.ts)}#${anchor}">${escape(t.docsTs)}</a> · <a href="${escape(docs.py)}#${anchor}">${escape(t.docsPy)}</a></p>`
 }
 
-function groupHtml(t: DevStrings, copy: string, group: DevGroup): string {
+function groupHtml(t: DevStrings, copy: string, group: DevGroup, docs: DocsLinks): string {
   const h = group.title ? 'h4' : 'h3'
   const label = (language: string): string =>
     group.title ? `${group.title}, ${language}` : language
@@ -58,7 +66,7 @@ function groupHtml(t: DevStrings, copy: string, group: DevGroup): string {
           <div>
             <${h}>${escape(t.python)}</${h}>${codeBlock(`${group.id}-py`, label(t.python), pyCode(group.uses), copy)}
           </div>
-        </div>${docsLink(t, group.uses[0]!.entry)}`
+        </div>${docsLink(t, group.uses[0]!.entry, docs)}`
   return group.title ? `\n        <h3>${escape(group.title)}</h3>${code}` : code
 }
 
@@ -70,6 +78,7 @@ export function devSectionHtml(
   t: DevStrings,
   copy: string,
   groups: readonly DevGroup[],
+  docs: DocsLinks,
   extra = '',
 ): string {
   return `
@@ -83,13 +92,18 @@ export function devSectionHtml(
           'pip install russkit',
           copy,
         )}
-        </div>${groups.map((group) => groupHtml(t, copy, group)).join('')}${extra}
+        </div>${groups.map((group) => groupHtml(t, copy, group, docs)).join('')}${extra}
       </section>`
 }
 
 /** The block's HTML for an entry and its example call. */
-export const devBlockHtml = (t: DevStrings, copy: string, entry: Entry, call: Call): string =>
-  devSectionHtml(t, copy, [{ id: 'code', uses: [{ entry, call }] }])
+export const devBlockHtml = (
+  t: DevStrings,
+  copy: string,
+  entry: Entry,
+  call: Call,
+  docs: DocsLinks,
+): string => devSectionHtml(t, copy, [{ id: 'code', uses: [{ entry, call }] }], docs)
 
 /** Shows `uses` in the group's two code elements. */
 export function updateDevGroup(id: string, uses: readonly Use[]): void {

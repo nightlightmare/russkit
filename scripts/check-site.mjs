@@ -1,6 +1,8 @@
 // Checks the built site (site/dist) for the static guarantees of docs/design/promo.md Q43: every
 // page with its SEO tags, labelled controls, no off-site resources, the CSP, the sitemap, the
-// llms.txt copies, a JS ceiling per page and the `since` gate of the snippet catalogue. No
+// llms.txt copies, a JS ceiling per page and the `since` gate of the snippet catalogue. For the
+// docs pages and articles (Q30–Q32) it also checks that every in-page `#anchor` link has its
+// target, and that each article and article index is built and in the sitemap. No
 // dependencies: the HTML is read with regular expressions, as the generator writes it.
 //
 //   pnpm site:build && pnpm site:check
@@ -41,6 +43,12 @@ export function sinceErrors(catalogue, versions) {
   return errors
 }
 
+const unescapeHtml = (text) =>
+  text.replace(
+    /&(amp|lt|gt|quot|#39);/g,
+    (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e],
+  )
+
 const attr = (tag, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1]
 const tags = (html, name) => html.match(new RegExp(`<${name}\\b[^>]*>`, 'g')) ?? []
 const meta = (html, key, value) => tags(html, 'meta').find((tag) => attr(tag, key) === value)
@@ -67,6 +75,22 @@ export function pageErrors(html, { lang, url, alternates, origin, base, readAsse
     if (attr(link ?? '', 'href') !== href) errors.push(`hreflang ${hreflang} is not ${href}`)
   }
   if (!meta(html, 'http-equiv', 'Content-Security-Policy')) errors.push('no CSP meta tag')
+
+  // Ids are unique, and every in-page link (`href="#…"`) points at one of them.
+  const ids = new Set()
+  for (const match of html.matchAll(/<[a-z][a-z0-9]*\b[^>]*?\sid="([^"]*)"/g)) {
+    const id = unescapeHtml(match[1] ?? '')
+    if (ids.has(id)) errors.push(`duplicate id ${id}`)
+    ids.add(id)
+  }
+  for (const match of html.matchAll(/<a\b[^>]*?\shref="#([^"]*)"/g)) {
+    const raw = unescapeHtml(match[1] ?? '')
+    let id = raw
+    try {
+      id = decodeURIComponent(raw)
+    } catch {}
+    if (!ids.has(id)) errors.push(`the link #${raw} has no target on the page`)
+  }
 
   // Every control has a <label for> or sits inside a <label>.
   const labelled = new Set(tags(html, 'label').map((tag) => attr(tag, 'for')))
@@ -107,6 +131,34 @@ export function pageErrors(html, { lang, url, alternates, origin, base, readAsse
 
 async function main() {
   const { BASE, LANGS, ORIGIN, PAGES, pagePath, pageUrl } = await import('../site/i18n.mjs')
+  const { articleAlternates, articlePath, articleUrl, loadArticles } =
+    await import('../site/articles.mjs')
+  const articles = loadArticles()
+  // The article pages and indexes, with their alternates (a pair only when both exist).
+  const both = LANGS.every((lang) => articles[lang].length)
+  const extra = LANGS.flatMap((lang) =>
+    articles[lang].length
+      ? [
+          {
+            lang,
+            path: articlePath(lang),
+            url: articleUrl(lang),
+            alternates: both
+              ? {
+                  ...Object.fromEntries(LANGS.map((l) => [l, articleUrl(l)])),
+                  'x-default': articleUrl('ru'),
+                }
+              : {},
+          },
+          ...articles[lang].map((article) => ({
+            lang,
+            path: articlePath(lang, article.slug),
+            url: articleUrl(lang, article.slug),
+            alternates: articleAlternates(article),
+          })),
+        ]
+      : [],
+  )
   const { catalogue } = await import('../site/src/snippets.ts')
   const dist = `${root}site/dist/`
   const read = (path) => readFileSync(dist + path)
@@ -139,6 +191,26 @@ async function main() {
         )
       }
 
+    for (const lang of LANGS)
+      if (!articles[lang].length && existsSync(`${dist}${articlePath(lang)}index.html`))
+        fail(articlePath(lang), ['an article index with no articles'])
+    for (const { lang, path, url, alternates } of extra) {
+      const file = `${path}index.html`
+      if (!existsSync(dist + file)) fail(file, ['missing'])
+      else
+        fail(
+          file,
+          pageErrors(read(file).toString(), {
+            lang,
+            url,
+            alternates,
+            origin: ORIGIN,
+            base: BASE,
+            readAsset: read,
+          }),
+        )
+    }
+
     if (!existsSync(`${dist}404.html`)) fail('404.html', ['missing'])
     if (existsSync(`${dist}robots.txt`))
       fail('robots.txt', ['must not exist: a project site cannot serve the host root (ADR 0025)'])
@@ -157,6 +229,14 @@ async function main() {
               if (!entry.includes(`hreflang="${l}" href="${pageUrl(l, id)}"`))
                 fail('sitemap.xml', [`${pageUrl(lang, id)} has no ${l} alternate`])
         }
+      for (const { url, alternates } of extra) {
+        const entry = xml.split('<url>').find((block) => block.includes(`<loc>${url}</loc>`))
+        if (!entry) fail('sitemap.xml', [`no <loc> for ${url}`])
+        else
+          for (const [l, href] of Object.entries(alternates))
+            if (!entry.includes(`hreflang="${l}" href="${href}"`))
+              fail('sitemap.xml', [`${url} has no ${l} alternate`])
+      }
     }
 
     for (const name of ['llms.txt', 'llms-full.txt'])
@@ -178,7 +258,7 @@ async function main() {
     process.exit(1)
   }
   console.log(
-    `site:check: ${LANGS.length * Object.keys(PAGES).length} pages, 404, sitemap and the since gate are fine`,
+    `site:check: ${LANGS.length * Object.keys(PAGES).length + extra.length} pages, 404, sitemap and the since gate are fine`,
   )
 }
 

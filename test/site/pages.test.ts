@@ -105,7 +105,7 @@ describe('renderPages', () => {
     expect(html).toContain('validate_inn(&quot;7707083893&quot;)')
     expect(html).toContain('validateAccount(&#39;40702810078000000000&#39;, &#39;044525225&#39;)')
     expect(html).toContain('from russkit.requisites import validate_snils, format_snils')
-    expect(html).toContain(`${'https://github.com/nightlightmare/russkit'}#%D0%BF%D1%80`)
+    expect(html).toContain(`href="${BASE}docs/#%D0%BF%D1%80`)
   })
 
   it('embeds the requisites texts on the root page only, and English errors on English pages', () => {

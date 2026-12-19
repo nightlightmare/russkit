@@ -10,11 +10,22 @@ export const REPO = 'https://github.com/nightlightmare/russkit'
 /** Russian at the base, English under `en/` (docs/design/promo.md Q6, Q7). */
 export const LANGS = ['ru', 'en']
 
-/** Every page and its slug below the language's base; the slugs are the same in both languages. */
-export const PAGES = { index: '', amount: 'summa-propisyu/' }
+/**
+ * Every page and its slug below the language's base; the slugs are the same in both languages.
+ * Articles are not listed: they come from site/articles (site/articles.mjs).
+ */
+export const PAGES = {
+  index: '',
+  amount: 'summa-propisyu/',
+  docs: 'docs/',
+  docsPython: 'docs/python/',
+}
 
 /** The tools of the tab bar, in order; the root page is the requisites checker (Q6). */
 export const TOOLS = ['index', 'amount']
+
+/** The docs pages, rendered from README.md and python/README.md (docs/design/promo.md Q30). */
+export const DOCS = { docs: 'README.md', docsPython: 'python/README.md' }
 
 /** The page's path below BASE: `''`, `summa-propisyu/`, `en/`, `en/summa-propisyu/`. */
 export const pagePath = (lang, page) => `${lang === 'ru' ? '' : `${lang}/`}${PAGES[page]}`
@@ -43,7 +54,13 @@ export const STRINGS = {
     otherLang: 'English',
     tagline: 'russkit — библиотека для TypeScript и Python',
     tools: 'Инструменты',
-    tabs: { index: 'Проверка реквизитов', amount: 'Сумма прописью' },
+    nav: 'Разделы',
+    tabs: {
+      index: 'Проверка реквизитов',
+      amount: 'Сумма прописью',
+      docs: 'Документация',
+      articles: 'Статьи',
+    },
     privacy: 'Всё считается в вашем браузере: введённые данные никуда не отправляются.',
     copy: 'Скопировать',
     copied: 'Скопировано',
@@ -63,6 +80,20 @@ export const STRINGS = {
           'Напишите сумму прописью для счёта или договора: рубли, доллары, евро, юани, тенге и белорусские рубли, копейки цифрами или словами, НДС 22 %, 20 %, 10 % в том числе или сверху.',
         h1: 'Сумма прописью онлайн',
         lead: 'Введите сумму: результат пишется так, как в счетах и договорах, с НДС или без.',
+      },
+      docs: {
+        title: 'Документация russkit для TypeScript и JavaScript',
+        description:
+          'Документация russkit для npm: склонение после чисел, сумма прописью с НДС, проверка ИНН, ОГРН, СНИЛС, БИК и счетов, телефоны +7 и склонение ФИО. Примеры кода и все опции.',
+        h1: 'Документация russkit: TypeScript',
+        lead: 'npm-пакет russkit: ESM и CommonJS, без зависимостей, Node 20+, Bun, Deno и браузеры.',
+      },
+      docsPython: {
+        title: 'Документация russkit для Python',
+        description:
+          'Документация russkit для Python: склонение после чисел, сумма прописью с НДС, проверка ИНН, ОГРН, СНИЛС, БИК и счетов, телефоны +7 и склонение ФИО. Примеры кода и все опции.',
+        h1: 'Документация russkit: Python',
+        lead: 'Пакет russkit на PyPI: чистый Python 3.11+, без зависимостей, с типами.',
       },
     },
     requisites: {
@@ -206,6 +237,22 @@ export const STRINGS = {
         },
       ],
     },
+    docsPage: {
+      toc: 'Содержание',
+      table: 'Таблица',
+      switch: 'Документация для',
+      full: 'Полная документация на русском',
+      fullNote: 'Код тот же; объяснения на русском.',
+    },
+    articles: {
+      title: 'Статьи о russkit',
+      description:
+        'Статьи о russkit: сумма прописью, проверка реквизитов, склонения и телефоны в российских проектах на TypeScript и Python.',
+      h1: 'Статьи',
+      lead: 'Статьи о задачах, которые решает russkit.',
+      published: 'Опубликовано',
+      translation: 'English version',
+    },
     notFound: {
       title: 'Страница не найдена',
       text: 'Такой страницы нет. Перейдите к инструментам:',
@@ -217,7 +264,13 @@ export const STRINGS = {
     otherLang: 'Русский',
     tagline: 'russkit, a library for TypeScript and Python',
     tools: 'Tools',
-    tabs: { index: 'Requisites', amount: 'Amount in words' },
+    nav: 'Sections',
+    tabs: {
+      index: 'Requisites',
+      amount: 'Amount in words',
+      docs: 'Documentation',
+      articles: 'Articles',
+    },
     privacy: 'Everything runs in your browser: what you enter is never sent anywhere.',
     copy: 'Copy',
     copied: 'Copied',
@@ -237,6 +290,20 @@ export const STRINGS = {
           'Write a money amount in Russian words for an invoice or a contract: rubles, US dollars, euros, yuan, tenge and Belarusian rubles, kopecks in digits or words, VAT included or added.',
         h1: 'Russian amount in words (summa propisyu)',
         lead: 'Enter an amount: the result is written as on Russian invoices and contracts, with or without VAT.',
+      },
+      docs: {
+        title: 'russkit documentation for TypeScript and JavaScript',
+        description:
+          'russkit for npm in brief: Russian plurals, amounts in words with VAT, INN, OGRN, SNILS, BIK and bank account validation, +7 phones and full-name declension.',
+        h1: 'russkit documentation: TypeScript',
+        lead: 'The russkit npm package: ESM and CommonJS, zero dependencies, Node 20+, Bun, Deno and browsers.',
+      },
+      docsPython: {
+        title: 'russkit documentation for Python',
+        description:
+          'russkit for Python in brief: Russian plurals, amounts in words with VAT, INN, OGRN, SNILS, BIK and bank account validation, +7 phones and full-name declension.',
+        h1: 'russkit documentation: Python',
+        lead: 'The russkit package on PyPI: pure Python 3.11+, zero dependencies, typed.',
       },
     },
     requisites: {
@@ -380,6 +447,22 @@ export const STRINGS = {
           text: 'typed browser storage, CSV and XLSX export that opens correctly in Excel, file downloads',
         },
       ],
+    },
+    docsPage: {
+      toc: 'Contents',
+      table: 'Table',
+      switch: 'Documentation for',
+      full: 'The full documentation, in Russian',
+      fullNote: 'The code is the same; the explanations are in Russian.',
+    },
+    articles: {
+      title: 'Articles about russkit',
+      description:
+        'Articles about russkit: Russian amounts in words, requisites validation, declension and phones in TypeScript and Python projects.',
+      h1: 'Articles',
+      lead: 'Articles about the problems russkit solves.',
+      published: 'Published',
+      translation: 'Русская версия',
     },
     notFound: {
       title: 'Page not found',
