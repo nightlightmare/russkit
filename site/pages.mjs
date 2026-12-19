@@ -1,11 +1,27 @@
 // Writes the site's static pages: one per page and language, each with its own title,
 // description, canonical URL and links to its translation, so search engines index every tool in
-// both languages (ADR 0025). vite.config.mjs calls it before building; the output (site/.pages/)
+// both languages (ADR 0025). The docs pages render the READMEs and the articles their Markdown
+// (site/markdown.mjs), both at build time with no JavaScript on the page. vite.config.mjs calls it before building; the output (site/.pages/)
 // is not committed.
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { BASE, EN_ERRORS, LANGS, PAGES, REPO, STRINGS, TOOLS, pagePath, pageUrl } from './i18n.mjs'
+import { createSlugger } from '../scripts/slug.mjs'
 import { amountInWords } from '../src/words/index.ts'
+import { articleAlternates, articlePath, articleUrl, loadArticles } from './articles.mjs'
+import {
+  BASE,
+  DOCS,
+  EN_ERRORS,
+  LANGS,
+  ORIGIN,
+  PAGES,
+  REPO,
+  STRINGS,
+  TOOLS,
+  pagePath,
+  pageUrl,
+} from './i18n.mjs'
+import { ENGLISH_HEADING, renderMarkdown, splitEnglish, stripReadme } from './markdown.mjs'
 import { devBlockHtml } from './src/devblock.ts'
 import { catalogue } from './src/snippets.ts'
 import { AMOUNT_DEFAULTS, VAT_RATES, amountCall } from './src/view.ts'
@@ -74,6 +90,12 @@ const how = (t, paragraphs) => `
 ${paragraphs.map((p) => `        <p>${escape(p)}</p>`).join('\n')}
       </section>`
 
+/** The developer block links to the Russian docs pages, the only ones with every heading. */
+const DOCS_LINKS = {
+  ts: `${BASE}${pagePath('ru', 'docs')}`,
+  py: `${BASE}${pagePath('ru', 'docsPython')}`,
+}
+
 // --- Page bodies ------------------------------------------------------------------------------
 
 const bodies = {
@@ -117,7 +139,7 @@ const bodies = {
         d.capitalize === '1',
       )}
       </div>${resultBox(t, a.result, amountInWords(d.amount))}
-      <p class="note">${escape(a.note)}</p>${how(t, a.how)}${devBlockHtml(t.dev, t.copy, catalogue[id], call)}`
+      <p class="note">${escape(a.note)}</p>${how(t, a.how)}${devBlockHtml(t.dev, t.copy, catalogue[id], call, DOCS_LINKS)}`
   },
 }
 
@@ -155,31 +177,40 @@ function footer(t, { version, pyVersion, llms }) {
     </footer>`
 }
 
-function page(lang, id, options) {
+// --- The page shell ---------------------------------------------------------------------------
+
+const AUTHOR = {
+  '@type': 'Person',
+  name: 'nightlightmare',
+  url: 'https://github.com/nightlightmare',
+}
+
+/** The tab bar: the tools, the docs, and the articles when the language has any. */
+function nav(t, lang, current, articles) {
+  const tabs = [
+    ...TOOLS.map((tool) => [tool, `${BASE}${pagePath(lang, tool)}`]),
+    ['docs', `${BASE}${pagePath(lang, 'docs')}`],
+    ...(articles[lang]?.length ? [['articles', `${BASE}${articlePath(lang)}`]] : []),
+  ]
+  return `
+    <nav class="tabs" aria-label="${escape(t.nav)}">${tabs
+      .map(([tab, href]) =>
+        tab === current
+          ? `<span aria-current="page">${escape(t.tabs[tab])}</span>`
+          : `<a href="${href}">${escape(t.tabs[tab])}</a>`,
+      )
+      .join('')}</nav>`
+}
+
+/**
+ * One page. `path` is its path below BASE, `alternates` its URLs by hreflang (none for a page
+ * without a translation), `other` the target of the language link, `assets` the scripts or the
+ * stylesheet, `current` the tab to mark, `main` the content of <main> after the H1.
+ */
+function shell(lang, page, options) {
   const t = STRINGS[lang]
-  const p = t.pages[id]
   const other = LANGS.find((l) => l !== lang)
-  const url = pageUrl(lang, id)
-  const up = '../'.repeat(pagePath(lang, id).split('/').length)
-  const strings = json({
-    lang,
-    copied: t.copied,
-    copyFailed: t.copyFailed,
-    amount: { empty: t.amount.empty, invalid: t.amount.invalid, tooLarge: t.amount.tooLarge },
-    ...(lang === 'en' && { errors: EN_ERRORS }),
-  })
-  const jsonLd = json({
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: p.h1,
-    description: p.description,
-    url,
-    inLanguage: lang,
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Any (runs in the browser)',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'RUB' },
-  })
-  const script = id === 'index' ? 'main' : id
+  const url = `${ORIGIN}${BASE}${page.path}`
   return `<!doctype html>
 <html lang="${lang}">
   <head>
@@ -187,43 +218,268 @@ function page(lang, id, options) {
     <meta name="viewport" content="width=device-width, initial-scale=1" />${
       options.csp ? `\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />` : ''
     }
-    <title>${escape(p.title)}</title>
-    <meta name="description" content="${escape(p.description)}" />
+    <title>${escape(page.title)}</title>
+    <meta name="description" content="${escape(page.description)}" />
     <link rel="canonical" href="${url}" />
-${LANGS.map((l) => `    <link rel="alternate" hreflang="${l}" href="${pageUrl(l, id)}" />`).join('\n')}
-    <link rel="alternate" hreflang="x-default" href="${pageUrl('ru', id)}" />
-    <link rel="describedby" type="text/markdown" href="${BASE}llms.txt" />
+${Object.entries(page.alternates)
+  .map(([l, href]) => `    <link rel="alternate" hreflang="${l}" href="${href}" />\n`)
+  .join('')}    <link rel="describedby" type="text/markdown" href="${BASE}llms.txt" />
     <link rel="icon" href="data:," />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="${page.ogType ?? 'website'}" />
     <meta property="og:site_name" content="russkit" />
     <meta property="og:locale" content="${lang === 'ru' ? 'ru_RU' : 'en_US'}" />
-    <meta property="og:title" content="${escape(p.title)}" />
-    <meta property="og:description" content="${escape(p.description)}" />
-    <meta property="og:url" content="${url}" />${lang === 'ru' && id === 'index' ? verification(options) : ''}
-    <script type="application/ld+json">${jsonLd}</script>
-    <script type="application/json" id="strings">${strings}</script>
-    <script type="module" src="${up}src/${script}.ts"></script>
+    <meta property="og:title" content="${escape(page.title)}" />
+    <meta property="og:description" content="${escape(page.description)}" />
+    <meta property="og:url" content="${url}" />${page.verification ? verification(options) : ''}
+    <script type="application/ld+json">${json({ '@context': 'https://schema.org', url, inLanguage: lang, ...page.jsonLd })}</script>${page.assets}
   </head>
   <body>
     <header>
       <a class="brand" href="${BASE}${pagePath(lang, 'index')}">russkit</a>
       <span class="tagline">${escape(t.tagline)}</span>
-      <a class="lang" href="${BASE}${pagePath(other, id)}" hreflang="${other}" lang="${other}">${escape(t.otherLang)}</a>
-    </header>
-    <nav class="tabs" aria-label="${escape(t.tools)}">${TOOLS.map((tool) =>
-      tool === id
-        ? `<span aria-current="page">${escape(t.tabs[tool])}</span>`
-        : `<a href="${BASE}${pagePath(lang, tool)}">${escape(t.tabs[tool])}</a>`,
-    ).join('')}</nav>
+      <a class="lang" href="${page.other}" hreflang="${other}" lang="${other}">${escape(t.otherLang)}</a>
+    </header>${nav(t, lang, page.current, options.articles)}
     <main>
-      <h1>${escape(p.h1)}</h1>
-      <p class="lead">${escape(p.lead)}</p>${bodies[id](t, lang)}
-      <p class="note">${escape(t.privacy)}</p>
-      <p id="copy-status" class="sr-only" role="status"></p>
+      <h1>${escape(page.h1)}</h1>${page.main}
     </main>${footer(t, options)}
   </body>
 </html>
 `
+}
+
+/** The alternates of a page in PAGES: both languages, and Russian as `x-default`. */
+const pageAlternates = (id) => ({
+  ...Object.fromEntries(LANGS.map((l) => [l, pageUrl(l, id)])),
+  'x-default': pageUrl('ru', id),
+})
+
+/** Relative path from a page to site/ (where src/ lives), for Vite to bundle. */
+const up = (path) => '../'.repeat(path.split('/').length)
+
+function toolPage(lang, id, options) {
+  const t = STRINGS[lang]
+  const p = t.pages[id]
+  const path = pagePath(lang, id)
+  const strings = json({
+    lang,
+    copied: t.copied,
+    copyFailed: t.copyFailed,
+    amount: { empty: t.amount.empty, invalid: t.amount.invalid, tooLarge: t.amount.tooLarge },
+    ...(lang === 'en' && { errors: EN_ERRORS }),
+  })
+  return shell(
+    lang,
+    {
+      path,
+      title: p.title,
+      description: p.description,
+      h1: p.h1,
+      alternates: pageAlternates(id),
+      other: `${BASE}${pagePath(
+        LANGS.find((l) => l !== lang),
+        id,
+      )}`,
+      current: id,
+      verification: lang === 'ru' && id === 'index',
+      jsonLd: {
+        '@type': 'WebApplication',
+        name: p.h1,
+        description: p.description,
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Any (runs in the browser)',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'RUB' },
+      },
+      assets: `
+    <script type="application/json" id="strings">${strings}</script>
+    <script type="module" src="${up(path)}src/${id === 'index' ? 'main' : id}.ts"></script>`,
+      main: `
+      <p class="lead">${escape(p.lead)}</p>${bodies[id](t, lang)}
+      <p class="note">${escape(t.privacy)}</p>
+      <p id="copy-status" class="sr-only" role="status"></p>`,
+    },
+    options,
+  )
+}
+
+// --- Docs pages and articles ------------------------------------------------------------------
+
+const ROOT = new URL('..', import.meta.url)
+const readme = (file) => readFileSync(new URL(file, ROOT), 'utf8')
+
+/** The table of contents from the H2s; none for a page with fewer than two. */
+const tocHtml = (label, toc) =>
+  toc.length < 2
+    ? ''
+    : `
+      <nav class="toc" aria-label="${escape(label)}">
+        <h2 class="toc-title">${escape(label)}</h2>
+        <ol>${toc.map(({ id, html }) => `\n          <li><a href="#${escape(id)}">${html}</a></li>`).join('')}
+        </ol>
+      </nav>`
+
+/**
+ * The HTML of a docs page's content, from its README: the whole README in Russian (its English
+ * section marked `lang="en"`), only the English section in English.
+ */
+export function docsContent(lang, id, markdown) {
+  const t = STRINGS[lang].docsPage
+  const source = DOCS[id]
+  const { ru, en } = splitEnglish(stripReadme(markdown))
+  const slugger = createSlugger()
+  const render = (md) => renderMarkdown(md, { source, lang, slugger, tableLabel: t.table })
+  if (lang === 'ru') {
+    const main = render(ru)
+    // The English section keeps GitHub's ids: the same slugger continues after the Russian part.
+    const english = en ? render(`### ${ENGLISH_HEADING}\n\n${en}`).html : ''
+    return `${tocHtml(t.toc, main.toc)}
+      <div class="doc">
+${main.html}${english ? `<hr />\n<div lang="en">\n${english}</div>\n` : ''}      </div>`
+  }
+  const main = render(en)
+  return `${tocHtml(t.toc, main.toc)}
+      <div class="doc">
+${main.html}      </div>
+      <p class="full"><a href="${BASE}${pagePath('ru', id)}" hreflang="ru">${escape(t.full)}</a>. ${escape(t.fullNote)}</p>`
+}
+
+function docsPage(lang, id, options) {
+  const t = STRINGS[lang]
+  const p = t.pages[id]
+  const path = pagePath(lang, id)
+  const switcher = Object.keys(DOCS)
+    .map((doc) => {
+      const name = doc === 'docs' ? t.dev.docsTs : t.dev.docsPy
+      return doc === id
+        ? `<span aria-current="page">${escape(name)}</span>`
+        : `<a href="${BASE}${pagePath(lang, doc)}">${escape(name)}</a>`
+    })
+    .join(' · ')
+  return shell(
+    lang,
+    {
+      path,
+      title: p.title,
+      description: p.description,
+      h1: p.h1,
+      alternates: pageAlternates(id),
+      other: `${BASE}${pagePath(
+        LANGS.find((l) => l !== lang),
+        id,
+      )}`,
+      current: id === 'docs' ? 'docs' : undefined,
+      ogType: 'article',
+      jsonLd: {
+        '@type': 'TechArticle',
+        headline: p.h1,
+        description: p.description,
+        author: AUTHOR,
+        proficiencyLevel: 'Beginner',
+      },
+      assets: `\n    <link rel="stylesheet" href="${up(path)}src/style.css" />`,
+      main: `
+      <p class="lead">${escape(p.lead)}</p>
+      <p class="switch">${escape(t.docsPage.switch)}: ${switcher}</p>${docsContent(lang, id, readme(DOCS[id]))}`,
+    },
+    options,
+  )
+}
+
+const longDate = (lang, date) =>
+  new Intl.DateTimeFormat(lang === 'ru' ? 'ru-RU' : 'en-GB', {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T00:00:00Z`))
+
+/** The language link of an article page or index: its translation, else the other index or root. */
+function otherLanguage(lang, articles, translation) {
+  const other = LANGS.find((l) => l !== lang)
+  if (translation) return `${BASE}${articlePath(other, translation)}`
+  return `${BASE}${articles[other]?.length ? articlePath(other) : pagePath(other, 'index')}`
+}
+
+function articlePage(article, options) {
+  const { lang, slug } = article
+  const t = STRINGS[lang]
+  const path = articlePath(lang, slug)
+  const where = `site/articles/${lang}/${slug}.md`
+  if (/^# /m.test(article.body.replace(/^(```|~~~)[\s\S]*?^\1/gm, '')))
+    throw new Error(`${where}: the body must not have an H1 (the title is the H1); start at ##`)
+  const { html, toc } = renderMarkdown(article.body, { lang, tableLabel: t.docsPage.table })
+  const other = LANGS.find((l) => l !== lang)
+  const translation = article.translation
+    ? ` · <a href="${BASE}${articlePath(other, article.translation)}" hreflang="${other}" lang="${other}">${escape(t.articles.translation)}</a>`
+    : ''
+  return shell(
+    lang,
+    {
+      path,
+      title: article.title,
+      description: article.description,
+      h1: article.title,
+      alternates: articleAlternates(article),
+      other: otherLanguage(lang, options.articles, article.translation),
+      current: undefined,
+      ogType: 'article',
+      jsonLd: {
+        '@type': 'Article',
+        headline: article.title,
+        description: article.description,
+        datePublished: article.date,
+        author: AUTHOR,
+      },
+      assets: `\n    <link rel="stylesheet" href="${up(path)}src/style.css" />`,
+      main: `
+      <p class="lead">${escape(article.description)}</p>
+      <p class="note">${escape(t.articles.published)}: <time datetime="${article.date}">${escape(longDate(lang, article.date))}</time>${translation}</p>${tocHtml(t.docsPage.toc, toc)}
+      <div class="doc">
+${html}      </div>`,
+    },
+    options,
+  )
+}
+
+/** The alternates of the article indexes: a pair when both languages have articles. */
+const indexAlternates = (articles) =>
+  LANGS.every((l) => articles[l]?.length)
+    ? {
+        ...Object.fromEntries(LANGS.map((l) => [l, articleUrl(l)])),
+        'x-default': articleUrl('ru'),
+      }
+    : {}
+
+function articleIndex(lang, options) {
+  const t = STRINGS[lang]
+  const a = t.articles
+  const path = articlePath(lang)
+  const list = options.articles[lang]
+    .map(
+      (article) => `
+        <li>
+          <a href="${BASE}${articlePath(lang, article.slug)}">${escape(article.title)}</a>
+          <time datetime="${article.date}">${escape(longDate(lang, article.date))}</time>
+          <p>${escape(article.description)}</p>
+        </li>`,
+    )
+    .join('')
+  return shell(
+    lang,
+    {
+      path,
+      title: a.title,
+      description: a.description,
+      h1: a.h1,
+      alternates: indexAlternates(options.articles),
+      other: otherLanguage(lang, options.articles),
+      current: 'articles',
+      jsonLd: { '@type': 'CollectionPage', name: a.title, description: a.description },
+      assets: `\n    <link rel="stylesheet" href="${up(path)}src/style.css" />`,
+      main: `
+      <p class="lead">${escape(a.lead)}</p>
+      <ul class="articles">${list}
+      </ul>`,
+    },
+    options,
+  )
 }
 
 /** The 404 page: both languages, absolute links (it is served at any depth). */
@@ -257,18 +513,29 @@ function notFound(options) {
 
 /**
  * Every page's HTML by its path below BASE (`index.html`, `en/summa-propisyu/index.html`,
- * `404.html`). Options: `version` and `pyVersion` (footer), `llms` (the llms.txt copy exists),
- * `csp` (built pages only: the dev server injects inline styles and a websocket), `google` and
- * `yandex` (verification tokens).
+ * `docs/python/index.html`, `articles/<slug>/index.html`, `404.html`). Options: `version` and
+ * `pyVersion` (footer), `llms` (the llms.txt copy exists), `csp` (built pages only: the dev server
+ * injects inline styles and a websocket), `google` and `yandex` (verification tokens), `articles`
+ * (from loadArticles; read from site/articles when left out).
  */
 export function renderPages(options) {
+  const opts = { ...options, articles: options.articles ?? loadArticles() }
   const pages = {}
-  for (const lang of LANGS)
+  for (const lang of LANGS) {
     for (const id of Object.keys(PAGES))
-      pages[`${pagePath(lang, id)}index.html`] = page(lang, id, options)
-  pages['404.html'] = notFound(options)
+      pages[`${pagePath(lang, id)}index.html`] =
+        id in DOCS ? docsPage(lang, id, opts) : toolPage(lang, id, opts)
+    if (opts.articles[lang].length) {
+      pages[`${articlePath(lang)}index.html`] = articleIndex(lang, opts)
+      for (const article of opts.articles[lang])
+        pages[`${articlePath(lang, article.slug)}index.html`] = articlePage(article, opts)
+    }
+  }
+  pages['404.html'] = notFound(opts)
   return pages
 }
+
+export { loadArticles }
 
 /** Writes every page into `dir` and returns their paths, for Vite's build input. */
 export function writePages(dir, options) {
@@ -282,17 +549,25 @@ export function writePages(dir, options) {
   return inputs
 }
 
-/** sitemap.xml with every page and its translations. */
-export function sitemap() {
-  const entries = LANGS.flatMap((lang) =>
-    Object.keys(PAGES).map(
-      (id) => `  <url>
-    <loc>${pageUrl(lang, id)}</loc>
-${LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${pageUrl(l, id)}" />`).join('\n')}
-    <xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl('ru', id)}" />
-  </url>`,
-    ),
-  )
+const sitemapEntry = (loc, alternates) => `  <url>
+    <loc>${loc}</loc>
+${Object.entries(alternates)
+  .map(([l, href]) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${href}" />\n`)
+  .join('')}  </url>`
+
+/** sitemap.xml with every page, article and article index, and their translations. */
+export function sitemap(articles = loadArticles()) {
+  const entries = LANGS.flatMap((lang) => [
+    ...Object.keys(PAGES).map((id) => sitemapEntry(pageUrl(lang, id), pageAlternates(id))),
+    ...(articles[lang]?.length
+      ? [
+          sitemapEntry(articleUrl(lang), indexAlternates(articles)),
+          ...articles[lang].map((article) =>
+            sitemapEntry(articleUrl(lang, article.slug), articleAlternates(article)),
+          ),
+        ]
+      : []),
+  ])
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${entries.join('\n')}

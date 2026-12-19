@@ -19,8 +19,11 @@ const LLMS = ['llms.txt', 'llms-full.txt'].filter((name) => existsSync(here(`../
 
 export default defineConfig(async ({ command }) => {
   // pages.mjs renders library calls and imports TypeScript from src/: Vite's module runner loads it.
-  const { sitemap, writePages } = (await runnerImport(here('pages.mjs'))).module
+  const { loadArticles, sitemap, writePages } = (await runnerImport(here('pages.mjs'))).module
+  // Read once: a bad front matter fails here, before anything is built.
+  const articles = loadArticles()
   const input = writePages(here('.pages'), {
+    articles,
     version,
     pyVersion,
     llms: LLMS.includes('llms.txt'),
@@ -48,7 +51,7 @@ export default defineConfig(async ({ command }) => {
       {
         name: 'russkit-site-files',
         generateBundle() {
-          this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap() })
+          this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(articles) })
           for (const name of LLMS)
             this.emitFile({
               type: 'asset',

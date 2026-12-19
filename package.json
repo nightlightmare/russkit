@@ -143,6 +143,7 @@
     "@size-limit/preset-small-lib": "^14.3.0",
     "@vitest/coverage-v8": "^5.0.5",
     "fast-check": "^4.10.2",
+    "marked": "^18.4.2",
     "oxfmt": "^0.74.0",
     "oxlint": "^1.89.0",
     "publint": "^0.3.25",
