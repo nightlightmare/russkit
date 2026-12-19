@@ -18,7 +18,7 @@ They share one audience: developers of Russian business applications (CRM, onlin
 `Russian dev toolkit: plural forms, amount in words (сумма прописью), INN/OGRN/SNILS/BIK/account validation, +7 phones. Zero deps.`
 
 **GitHub About:**
-`🇷🇺 Склонение после чисел, сумма прописью, проверка ИНН/КПП/ОГРН/СНИЛС/БИК/счетов, телефоны +7. TypeScript, без зависимостей.`
+`🇷🇺 Склонение после чисел, сумма прописью с НДС, проверка ИНН/КПП/ОГРН/СНИЛС/БИК/счетов, телефоны +7, склонение ФИО. TypeScript и Python, без зависимостей.`
 
 **Keywords:** `russian`, `russia`, `pluralize`, `plural`, `склонение`, `сумма-прописью`, `number-to-words`, `inn`, `ogrn`, `snils`, `bik`, `kpp`, `validation`, `phone`, `requisites`, `реквизиты`.
 
