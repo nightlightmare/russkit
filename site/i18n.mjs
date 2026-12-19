@@ -16,10 +16,11 @@ export const PAGES = {
   amount: 'summa-propisyu/',
   plural: 'sklonenie-posle-chisel/',
   phone: 'telefon/',
+  names: 'sklonenie-fio/',
 }
 
 /** The tools of the tab bar, in order. */
-export const TOOLS = ['amount', 'plural', 'phone']
+export const TOOLS = ['amount', 'plural', 'phone', 'names']
 
 /** The page's path below BASE: `''`, `summa-propisyu/`, `en/`, `en/summa-propisyu/`. */
 export const pagePath = (lang, page) => `${lang === 'ru' ? '' : `${lang}/`}${PAGES[page]}`
@@ -48,7 +49,12 @@ export const STRINGS = {
     otherLang: 'English',
     tagline: 'russkit — библиотека для TypeScript и Python',
     tools: 'Инструменты',
-    tabs: { amount: 'Сумма прописью', plural: 'Склонение после чисел', phone: 'Телефоны' },
+    tabs: {
+      amount: 'Сумма прописью',
+      plural: 'Склонение после чисел',
+      phone: 'Телефоны',
+      names: 'Склонение ФИО',
+    },
     privacy: 'Всё считается в вашем браузере: введённые данные никуда не отправляются.',
     copy: 'Скопировать',
     copied: 'Скопировано',
@@ -83,13 +89,21 @@ export const STRINGS = {
         h1: 'Форматирование телефонных номеров +7 онлайн',
         lead: 'Вставьте номер в любом виде: результат — номер в нужном формате, его тип, страна и регион.',
       },
+      names: {
+        title: 'Склонение ФИО по падежам онлайн: фамилия, имя и отчество',
+        description:
+          'Просклоняйте фамилию, имя и отчество во все шесть падежей: «Иванову Ивану Ивановичу». Род определяется автоматически, двойные фамилии, частицы и «оглы» учитываются.',
+        h1: 'Склонение ФИО по падежам онлайн',
+        lead: 'Введите фамилию, имя и отчество: таблица покажет ФИО во всех падежах.',
+      },
     },
     hub: {
-      soon: 'Скоро здесь появятся проверка реквизитов и склонение ФИО.',
+      soon: 'Скоро здесь появится проверка реквизитов.',
       items: {
         amount: 'Сумма прописью для счетов и договоров, с НДС в том числе или сверху.',
         plural: 'Форма слова после числа: 1 файл, 2 файла, 5 файлов, 1,5 файла.',
         phone: 'Номера +7 в формате E.164 и с маской, тип, страна и регион; маска при вводе.',
+        names: 'Фамилия, имя и отчество во всех шести падежах, с определением рода.',
       },
     },
     amount: {
@@ -173,6 +187,41 @@ export const STRINGS = {
         'Казахстан. Код +7 общий у России и Казахстана: номера с кодами 6xx и 7xx — казахстанские (70x, 747 и 77x — мобильные, 71x и 72x — стационарные). Регион определяется только у стационарных номеров России, по коду ABC; мобильные номера переходят между регионами вместе с владельцем.',
       ],
     },
+    names: {
+      last: 'Фамилия',
+      first: 'Имя',
+      middle: 'Отчество',
+      gender: 'Род',
+      genderAuto: 'Определить автоматически',
+      genderMale: 'Мужской',
+      genderFemale: 'Женский',
+      caption: 'ФИО по падежам',
+      caseHead: 'Падеж',
+      nameHead: 'ФИО',
+      copyHead: 'Копирование',
+      cases: {
+        nominative: 'Именительный (кто? что?)',
+        genitive: 'Родительный (кого? чего?)',
+        dative: 'Дательный (кому? чему?)',
+        accusative: 'Винительный (кого? что?)',
+        instrumental: 'Творительный (кем? чем?)',
+        prepositional: 'Предложный (о ком? о чём?)',
+      },
+      detected: 'Род определён автоматически',
+      chosen: 'Род выбран вручную',
+      male: 'мужской',
+      female: 'женский',
+      undetermined:
+        'Род не определён: выберите его в поле «Род». Без рода фамилии на согласный, как Шмидт, не склоняются.',
+      empty: 'Введите фамилию, имя или отчество',
+      note: 'Результат можно скопировать в договор, доверенность или приказ.',
+      how: [
+        'Какие фамилии не склоняются. Не меняются фамилии на -ых и -их (Черных, Долгих), на -ко (Шевченко), -ово, -аго и на гласные (Гёте, Шоу, Ге). Фамилии на согласный вроде Шмидт склоняются у мужчин и не склоняются у женщин: «Шмидту Ивану», но «Шмидт Анне». Поэтому для таких фамилий важен род.',
+        'Двойные фамилии и частицы. Каждая часть двойной фамилии склоняется отдельно: «Римского-Корсакова». Частицы ван, фон, де, тер и подобные не меняются.',
+        'Оглы и кызы. Тюркские отчества с оглы, улы, кызы и гызы остаются как есть, как в официальных документах: «Мамедову Ахмеду Гусейн оглы». По ним же определяется род: оглы и улы — мужской, кызы и гызы — женский.',
+        'Правила склонения — эвристика на основе открытой базы petrovich-rules (лицензия MIT). Редкие и иностранные имена могут склоняться неточно: проверяйте важные документы.',
+      ],
+    },
     dev: {
       h2: 'Для разработчиков',
       lead: 'Тот же результат в вашем коде: russkit для TypeScript (npm) и Python (PyPI), без зависимостей.',
@@ -217,7 +266,12 @@ export const STRINGS = {
     otherLang: 'Русский',
     tagline: 'russkit, a library for TypeScript and Python',
     tools: 'Tools',
-    tabs: { amount: 'Amount in words', plural: 'Plurals after numbers', phone: 'Phones' },
+    tabs: {
+      amount: 'Amount in words',
+      plural: 'Plurals after numbers',
+      phone: 'Phones',
+      names: 'Full-name declension',
+    },
     privacy: 'Everything runs in your browser: what you enter is never sent anywhere.',
     copy: 'Copy',
     copied: 'Copied',
@@ -252,14 +306,23 @@ export const STRINGS = {
         h1: 'Format Russian +7 phone numbers',
         lead: 'Paste a number written in any way: get it in every format, with its type, country and region.',
       },
+      names: {
+        title: 'Decline a Russian full name by case: last name, first name, patronymic',
+        description:
+          'Decline a Russian last name, first name and patronymic into all six cases: «Иванову Ивану Ивановичу». The gender is detected; double last names, particles and «оглы» are handled.',
+        h1: 'Decline a Russian full name by case',
+        lead: 'Enter a last name, a first name and a patronymic: the table shows the full name in every case.',
+      },
     },
     hub: {
-      soon: 'Requisites validation and full-name declension are coming soon.',
+      soon: 'Requisites validation is coming soon.',
       items: {
         amount: 'Amounts in Russian words for invoices and contracts, VAT included or added.',
         plural: 'The word form after a number: 1 файл, 2 файла, 5 файлов, 1,5 файла.',
         phone:
           '+7 numbers in E.164 and masked formats, their type, country and region; an as-you-type mask.',
+        names:
+          'A Russian last name, first name and patronymic in all six cases, with the gender detected.',
       },
     },
     amount: {
@@ -341,6 +404,41 @@ export const STRINGS = {
         'A leading 8 versus +7. Within Russia a number is written with a leading 8: 8 (912) 345-67-89; internationally, with the country code: +7 912 345-67-89. Both are the same number, +79123456789. Ten digits with no prefix are accepted too: 9123456789.',
         'The extra eight. Forms and exports often hold +7 8 912 345 67 89, with both the country code and the 8; the extra 8 after +7 is dropped. Incomplete numbers, extra digits (an extension, say) and other countries are not recognized.',
         'Kazakhstan. Russia and Kazakhstan share the +7 code: numbers with codes 6xx and 7xx are Kazakh (70x, 747 and 77x mobile, 71x and 72x landline). The region is found only for Russian landlines, by their ABC code; mobile numbers move between regions with their owners.',
+      ],
+    },
+    names: {
+      last: 'Last name',
+      first: 'First name',
+      middle: 'Patronymic',
+      gender: 'Gender',
+      genderAuto: 'Detect it',
+      genderMale: 'Male',
+      genderFemale: 'Female',
+      caption: 'The full name by case',
+      caseHead: 'Case',
+      nameHead: 'Full name',
+      copyHead: 'Copy',
+      cases: {
+        nominative: 'Nominative (кто? что?)',
+        genitive: 'Genitive (кого? чего?)',
+        dative: 'Dative (кому? чему?)',
+        accusative: 'Accusative (кого? что?)',
+        instrumental: 'Instrumental (кем? чем?)',
+        prepositional: 'Prepositional (о ком? о чём?)',
+      },
+      detected: 'Detected gender',
+      chosen: 'Gender chosen by hand',
+      male: 'male',
+      female: 'female',
+      undetermined:
+        'The gender is not determined: choose it in the «Gender» field. Without it, consonant-final last names such as Шмидт do not decline.',
+      empty: 'Enter a last name, a first name or a patronymic',
+      note: 'The result is Russian text by nature: it is what goes into a Russian contract, power of attorney or order.',
+      how: [
+        'Which last names do not decline. Last names ending in -ых and -их (Черных, Долгих), -ко (Шевченко), -ово, -аго or a vowel (Гёте, Шоу, Ге) never change. Consonant-final last names such as Шмидт decline for men and not for women: «Шмидту Ивану» but «Шмидт Анне». That is why the gender matters for them.',
+        'Double last names and particles. Each part of a double last name declines on its own: «Римского-Корсакова». Particles such as ван, фон, де and тер do not change.',
+        'Оглы and кызы. Turkic patronymics with оглы, улы, кызы and гызы stay as they are, as in official documents: «Мамедову Ахмеду Гусейн оглы». They also tell the gender: оглы and улы male, кызы and гызы female.',
+        'The declension rules are a heuristic based on the open petrovich-rules database (MIT license). Rare and foreign names may decline imprecisely: check important documents.',
       ],
     },
     dev: {

@@ -16,6 +16,7 @@ export interface Strings {
     types: Record<'mobile' | 'landline' | 'unknown', string>
     countries: Record<'RU' | 'KZ', string>
   }
+  names?: Record<'detected' | 'chosen' | 'male' | 'female' | 'undetermined' | 'empty', string>
 }
 
 /** Reads the strings pages.mjs embedded in the page. */

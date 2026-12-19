@@ -58,6 +58,8 @@ export type EntryId =
   | 'formatPhone'
   | 'formatAsYouType'
   | 'phoneRegion'
+  | 'declineName'
+  | 'detectGender'
 
 export const catalogue: Readonly<Record<EntryId, Entry>> = {
   amountInWords: {
@@ -155,5 +157,27 @@ export const catalogue: Readonly<Record<EntryId, Entry>> = {
       { args: ['8 812 123-45-67'] },
       { args: ['+7 912 345-67-89'] },
     ],
+  },
+  declineName: {
+    module: 'names',
+    ts: 'declineName',
+    py: 'decline_name',
+    options: { gender: 'gender' },
+    anchor: 'склонение-фио',
+    since: { npm: '0.3.0', pypi: '0.3.0' },
+    samples: [
+      { args: [{ last: 'Иванов', first: 'Иван', middle: 'Иванович' }, 'dative'] },
+      { args: [{ last: 'Шмидт' }, 'genitive'], options: { gender: 'm' } },
+      { args: [{ last: 'Мамедов', first: 'Ахмед', middle: 'Гусейн оглы' }, 'instrumental'] },
+    ],
+  },
+  detectGender: {
+    module: 'names',
+    ts: 'detectGender',
+    py: 'detect_gender',
+    options: {},
+    anchor: 'склонение-фио',
+    since: { npm: '0.3.0', pypi: '0.3.0' },
+    samples: [{ args: [{ last: 'Иванова' }] }, { args: [{ first: 'Женя' }] }],
   },
 }

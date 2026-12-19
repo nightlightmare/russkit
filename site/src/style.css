@@ -287,6 +287,39 @@ button.copied {
   font-size: 1.1rem;
 }
 
+.status {
+  margin: 16px 0 8px;
+}
+
+.cases {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cases caption {
+  text-align: left;
+  font-weight: 700;
+  padding-bottom: 8px;
+}
+
+.cases th,
+.cases td {
+  padding: 8px;
+  text-align: left;
+  vertical-align: middle;
+  border-top: 1px solid var(--line);
+}
+
+.cases tbody th {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.cases td:last-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
 .code {
   display: flex;
   align-items: flex-start;

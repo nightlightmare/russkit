@@ -18,6 +18,7 @@ import {
   pluralUses,
   presetOf,
 } from './src/plural-view.ts'
+import { NAME_EXAMPLE, genderView, nameRows, nameUses } from './src/names-view.ts'
 import { PHONE_EXAMPLE, STYLES, phoneUses, phoneView } from './src/phone-view.ts'
 import { AMOUNT_DEFAULTS, VAT_RATES, amountCall } from './src/view.ts'
 
@@ -232,6 +233,50 @@ const bodies = {
         <p id="typed-status" class="hint" aria-live="polite"></p>
       </div>${how(t, p.how)}${devBlockHtml(t.dev, t.copy, phoneUses(PHONE_EXAMPLE, ''))}`
   },
+
+  // No URL or storage state: a name is personal data (ADR 0025).
+  names: (t) => {
+    const p = t.names
+    const d = NAME_EXAMPLE
+    const rows = nameRows(d, 'auto')
+    const g = genderView(d, 'auto')
+    return `
+      <div class="form">${textField('last', p.last, d.last)}${textField(
+        'first',
+        p.first,
+        d.first,
+      )}${textField('middle', p.middle, d.middle)}${selectField('gender', p.gender, 'auto', [
+        ['auto', p.genderAuto],
+        ['m', p.genderMale],
+        ['f', p.genderFemale],
+      ])}
+      </div>
+      <p id="gender-status" class="status" aria-live="polite">${escape(
+        `${p.detected}: ${g.gender === 'f' ? p.female : p.male}`,
+      )}</p>
+      <table class="cases">
+        <caption>${escape(p.caption)}</caption>
+        <thead>
+          <tr><th scope="col">${escape(p.caseHead)}</th><th scope="col">${escape(p.nameHead)}</th><th scope="col"><span class="sr-only">${escape(p.copyHead)}</span></th></tr>
+        </thead>
+        <tbody>${rows
+          .map(
+            (row) => `
+          <tr>
+            <th scope="row">${escape(p.cases[row.case])}</th>
+            <td id="case-${row.case}">${escape(row.text)}</td>
+            <td><button type="button" class="copy" data-copy="case-${row.case}">${escape(t.copy)}<span class="sr-only">: ${escape(p.cases[row.case])}</span></button></td>
+          </tr>`,
+          )
+          .join('')}
+        </tbody>
+      </table>
+      <p class="note">${escape(p.note)}</p>${how(t, p.how)}${devBlockHtml(
+        t.dev,
+        t.copy,
+        nameUses(d, 'auto'),
+      )}`
+  },
 }
 
 /** The strings a page's script needs besides the shared ones (site/src/dom.ts `Strings`). */
@@ -251,6 +296,19 @@ const scriptStrings = {
         regionUnknown: p.regionUnknown,
         typedStatus: p.typedStatus,
         complete: p.complete,
+      },
+    }
+  },
+  names: (t) => {
+    const p = t.names
+    return {
+      names: {
+        detected: p.detected,
+        chosen: p.chosen,
+        male: p.male,
+        female: p.female,
+        undetermined: p.undetermined,
+        empty: p.empty,
       },
     }
   },

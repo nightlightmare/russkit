@@ -5,7 +5,7 @@ export const BASE: string
 export const REPO: string
 export const LANGS: readonly ['ru', 'en']
 export type Lang = (typeof LANGS)[number]
-export const PAGES: Readonly<Record<'index' | 'amount' | 'plural' | 'phone', string>>
+export const PAGES: Readonly<Record<'index' | 'amount' | 'plural' | 'phone' | 'names', string>>
 export type PageId = keyof typeof PAGES
 export const TOOLS: readonly PageId[]
 export function pagePath(lang: Lang, page: PageId): string

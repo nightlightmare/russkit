@@ -5,6 +5,10 @@ import { compareVersions, pageErrors, sinceErrors } from '../../scripts/check-si
 import { BASE, LANGS, ORIGIN, PAGES, pagePath, pageUrl, type PageId } from '../../site/i18n.mjs'
 import { renderPages, sitemap } from '../../site/pages.mjs'
 // oxlint-disable-next-line import/default -- the file's text, not the module
+import namesScript from '../../site/src/names.ts?raw'
+// oxlint-disable-next-line import/default -- the file's text, not the module
+import namesViewScript from '../../site/src/names-view.ts?raw'
+// oxlint-disable-next-line import/default -- the file's text, not the module
 import phoneScript from '../../site/src/phone.ts?raw'
 // oxlint-disable-next-line import/default -- the file's text, not the module
 import phoneViewScript from '../../site/src/phone-view.ts?raw'
@@ -113,6 +117,8 @@ describe('personal data pages', () => {
   it.each([
     ['phone.ts', phoneScript],
     ['phone-view.ts', phoneViewScript],
+    ['names.ts', namesScript],
+    ['names-view.ts', namesViewScript],
   ])('site/src/%s keeps no URL or storage state', (_name, source) => {
     expect(source).not.toMatch(/location|history|Hash|Storage|cookie|indexedDB/)
   })
