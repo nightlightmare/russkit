@@ -235,6 +235,42 @@ button.copied {
   color: var(--bad);
 }
 
+/* The requisites page: a status line and the valid value under each field. */
+.requisite .form {
+  grid-template-columns: 1fr;
+}
+
+.status {
+  display: block;
+  color: var(--muted);
+}
+
+.status.ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.status.problem {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+}
+
+.value[hidden] {
+  display: none;
+}
+
+.value code {
+  font: 1rem var(--mono);
+}
+
 .code {
   display: flex;
   align-items: flex-start;

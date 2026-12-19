@@ -37,8 +37,33 @@ const AMOUNT_OPTIONS: Readonly<Record<string, string>> = {
   capitalize: 'capitalize',
 }
 
+/**
+ * A `russkit/requisites` function without options, documented under «Проверка реквизитов»,
+ * in both registries since 0.1.0.
+ */
+const requisite = (ts: string, py: string, samples: readonly (readonly string[])[]): Entry => ({
+  module: 'requisites',
+  ts,
+  py,
+  options: {},
+  anchor: 'проверка-реквизитов',
+  since: { npm: '0.1.0', pypi: '0.1.0' },
+  samples: samples.map((args) => ({ args })),
+})
+
 /** The functions the site shows, by TypeScript name. */
-export type EntryId = 'amountInWords' | 'amountWithVat'
+export type EntryId =
+  | 'amountInWords'
+  | 'amountWithVat'
+  | 'validateInn'
+  | 'validateKpp'
+  | 'validateOgrn'
+  | 'validateOgrnip'
+  | 'validateSnils'
+  | 'formatSnils'
+  | 'validateBik'
+  | 'validateAccount'
+  | 'validateCorrAccount'
 
 export const catalogue: Readonly<Record<EntryId, Entry>> = {
   amountInWords: {
@@ -67,4 +92,31 @@ export const catalogue: Readonly<Record<EntryId, Entry>> = {
       { args: ['100'], options: { rate: null } },
     ],
   },
+
+  // The requisites page (docs/design/promo.md Q12): the validators of the first release.
+  validateInn: requisite('validateInn', 'validate_inn', [
+    ['7707083893'],
+    ['500100732259'],
+    ['7707083894'],
+  ]),
+  validateKpp: requisite('validateKpp', 'validate_kpp', [['773601001'], ['773600001']]),
+  validateOgrn: requisite('validateOgrn', 'validate_ogrn', [['1027700132195'], ['1027700132194']]),
+  validateOgrnip: requisite('validateOgrnip', 'validate_ogrnip', [
+    ['304500116000157'],
+    ['304500116000158'],
+  ]),
+  validateSnils: requisite('validateSnils', 'validate_snils', [
+    ['112-233-445 95'],
+    ['112-233-445 96'],
+  ]),
+  formatSnils: requisite('formatSnils', 'format_snils', [['11223344595'], ['112 233 445 95']]),
+  validateBik: requisite('validateBik', 'validate_bik', [['044525225'], ['144525225']]),
+  validateAccount: requisite('validateAccount', 'validate_account', [
+    ['40702810078000000000', '044525225'],
+    ['40702810078000000001', '044525225'],
+  ]),
+  validateCorrAccount: requisite('validateCorrAccount', 'validate_corr_account', [
+    ['30101810400000000225', '044525225'],
+    ['30101810400000000225', '04452522'],
+  ]),
 }

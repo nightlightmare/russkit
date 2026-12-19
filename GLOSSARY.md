@@ -250,4 +250,5 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
   or `python/pyproject.toml`, so the site never shows a function `npm i` / `pip install` lacks.
 - **Developer block** («Для разработчиков»): the always-visible section of a tool page with the
   install lines and the matching TypeScript and Python call for the visitor's input, each with a
-  copy button. Its Python snippets are run against `python/src` in CI.
+  copy button. Its Python snippets are run against `python/src` in CI. A page with several tools
+  (the requisites page) has one block with a snippet pair per group of fields.

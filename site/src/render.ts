@@ -59,17 +59,51 @@ export function pyCall(entry: Entry, call: Call): string {
   return `${entry.py}(${args.join(', ')})`
 }
 
+/** One call of a snippet: a catalogue entry and its arguments. */
+export interface Use {
+  entry: Entry
+  call: Call
+}
+
+/** The functions of `uses` by module, each once, in order of first use. */
+function imports(uses: readonly Use[], name: (entry: Entry) => string): [string, string[]][] {
+  const modules = new Map<string, string[]>()
+  for (const { entry } of uses) {
+    const names = modules.get(entry.module) ?? []
+    if (!names.includes(name(entry))) names.push(name(entry))
+    modules.set(entry.module, names)
+  }
+  return [...modules]
+}
+
+/** The TypeScript import lines. */
+export const tsImports = (uses: readonly Use[]): string =>
+  imports(uses, (entry) => entry.ts)
+    .map(([module, names]) => `import { ${names.join(', ')} } from 'russkit/${module}'`)
+    .join('\n')
+
+/** The Python import lines. */
+export const pyImports = (uses: readonly Use[]): string =>
+  imports(uses, (entry) => entry.py)
+    .map(([module, names]) => `from russkit.${module} import ${names.join(', ')}`)
+    .join('\n')
+
 /** The TypeScript import line. */
-export const tsImport = (entry: Entry): string =>
-  `import { ${entry.ts} } from 'russkit/${entry.module}'`
+export const tsImport = (entry: Entry): string => tsImports([{ entry, call: { args: [] } }])
 
 /** The Python import line. */
-export const pyImport = (entry: Entry): string => `from russkit.${entry.module} import ${entry.py}`
+export const pyImport = (entry: Entry): string => pyImports([{ entry, call: { args: [] } }])
+
+/** A whole TypeScript snippet: the imports, a blank line and the calls, one per line. */
+export const tsCode = (uses: readonly Use[]): string =>
+  `${tsImports(uses)}\n\n${uses.map(({ entry, call }) => tsCall(entry, call)).join('\n')}`
+
+/** A whole Python snippet: the imports, a blank line and the calls, one per line. */
+export const pyCode = (uses: readonly Use[]): string =>
+  `${pyImports(uses)}\n\n${uses.map(({ entry, call }) => pyCall(entry, call)).join('\n')}`
 
 /** The whole TypeScript snippet: the import, a blank line and the call. */
-export const tsSnippet = (entry: Entry, call: Call): string =>
-  `${tsImport(entry)}\n\n${tsCall(entry, call)}`
+export const tsSnippet = (entry: Entry, call: Call): string => tsCode([{ entry, call }])
 
 /** The whole Python snippet: the import, a blank line and the call. */
-export const pySnippet = (entry: Entry, call: Call): string =>
-  `${pyImport(entry)}\n\n${pyCall(entry, call)}`
+export const pySnippet = (entry: Entry, call: Call): string => pyCode([{ entry, call }])

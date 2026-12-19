@@ -22,6 +22,10 @@ const context = (lang: (typeof LANGS)[number], id: PageId) => ({
   readAsset: () => new Uint8Array(),
 })
 
+/** The strings JSON a page embeds. */
+const strings = (path: string) =>
+  JSON.parse(/<script type="application\/json" id="strings">(.*?)<\/script>/.exec(read(path))![1]!)
+
 describe('renderPages', () => {
   it('renders every page in both languages and the 404 page', () => {
     expect(new Set(Object.keys(pages))).toEqual(
@@ -65,6 +69,42 @@ describe('renderPages', () => {
     expect(html).toContain('amountInWords(&#39;1234.56&#39;)')
     expect(html).toContain('amount_in_words(&quot;1234.56&quot;)')
     expect(html).toContain('<h2 id="dev">Для разработчиков</h2>')
+  })
+
+  it('makes the root page the requisites checker in both languages', () => {
+    const ru = read('index.html')
+    const en = read('en/index.html')
+    expect(ru).toContain('<h1>Проверка ИНН, ОГРН, СНИЛС, КПП, БИК и счёта онлайн</h1>')
+    expect(en).toContain(
+      '<h1>Validate a Russian INN, OGRN, SNILS, KPP, BIK and bank account online</h1>',
+    )
+    for (const html of [ru, en]) {
+      for (const id of ['inn', 'kpp', 'ogrn', 'snils', 'bank'])
+        expect(html).toContain(`<section id="${id}" class="requisite"`)
+      for (const field of ['inn', 'kpp', 'ogrn', 'snils', 'bik', 'account', 'corr'])
+        expect(html).toContain(`aria-describedby="${field}-status"`)
+      expect(html).toContain('href="https://egrul.nalog.ru/"')
+      expect(html).toContain('href="https://pb.nalog.ru/"')
+      expect(html).toMatch(/<script type="module" src="(\.\.\/)*src\/requisites\.ts">/)
+    }
+    expect(ru).toContain('Введите 10 или 12 цифр')
+    expect(en).toContain('Enter 10 or 12 digits')
+  })
+
+  it('writes the README examples into the requisites developer block', () => {
+    const html = read('index.html')
+    expect(html).toContain('validateInn(&#39;7707083893&#39;)')
+    expect(html).toContain('validate_inn(&quot;7707083893&quot;)')
+    expect(html).toContain('validateAccount(&#39;40702810078000000000&#39;, &#39;044525225&#39;)')
+    expect(html).toContain('from russkit.requisites import validate_snils, format_snils')
+    expect(html).toContain(`${'https://github.com/nightlightmare/russkit'}#%D0%BF%D1%80`)
+  })
+
+  it('embeds the requisites texts on the root page only, and English errors on English pages', () => {
+    expect(strings('index.html').requisites.hints.inn).toBe('Введите 10 или 12 цифр')
+    expect(strings('index.html').errors).toBeUndefined()
+    expect(strings('en/index.html').errors.checksum).toBe('Wrong check digit')
+    expect(strings('summa-propisyu/index.html').requisites).toBeUndefined()
   })
 
   it('writes a bilingual 404 page with absolute links', () => {

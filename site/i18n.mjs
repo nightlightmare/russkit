@@ -13,8 +13,8 @@ export const LANGS = ['ru', 'en']
 /** Every page and its slug below the language's base; the slugs are the same in both languages. */
 export const PAGES = { index: '', amount: 'summa-propisyu/' }
 
-/** The tools of the tab bar, in order. */
-export const TOOLS = ['amount']
+/** The tools of the tab bar, in order; the root page is the requisites checker (Q6). */
+export const TOOLS = ['index', 'amount']
 
 /** The page's path below BASE: `''`, `summa-propisyu/`, `en/`, `en/summa-propisyu/`. */
 export const pagePath = (lang, page) => `${lang === 'ru' ? '' : `${lang}/`}${PAGES[page]}`
@@ -43,7 +43,7 @@ export const STRINGS = {
     otherLang: 'English',
     tagline: 'russkit — библиотека для TypeScript и Python',
     tools: 'Инструменты',
-    tabs: { amount: 'Сумма прописью' },
+    tabs: { index: 'Проверка реквизитов', amount: 'Сумма прописью' },
     privacy: 'Всё считается в вашем браузере: введённые данные никуда не отправляются.',
     copy: 'Скопировать',
     copied: 'Скопировано',
@@ -51,11 +51,11 @@ export const STRINGS = {
     howItWorks: 'Как это работает',
     pages: {
       index: {
-        title: 'russkit: сумма прописью, проверка реквизитов и склонения онлайн',
+        title: 'Проверка ИНН, ОГРН, СНИЛС, КПП, БИК и счёта онлайн',
         description:
-          'Бесплатные онлайн-инструменты russkit: сумма прописью с НДС, проверка реквизитов, телефоны и склонения. Работают в браузере, данные никуда не отправляются.',
-        h1: 'Инструменты russkit',
-        lead: 'Онлайн-инструменты на основе russkit — библиотеки для российских проектов на TypeScript и Python.',
+          'Проверьте ИНН, КПП, ОГРН, ОГРНИП, СНИЛС, БИК, расчётный и корреспондентский счёт по контрольному числу. Бесплатно, в браузере: данные никуда не отправляются.',
+        h1: 'Проверка ИНН, ОГРН, СНИЛС, КПП, БИК и счёта онлайн',
+        lead: 'Введите реквизит в его поле: опечатка в номере видна сразу, без отправки данных.',
       },
       amount: {
         title: 'Сумма прописью онлайн с НДС: рубли, доллары, евро',
@@ -65,11 +65,49 @@ export const STRINGS = {
         lead: 'Введите сумму: результат пишется так, как в счетах и договорах, с НДС или без.',
       },
     },
-    hub: {
-      soon: 'Скоро здесь появятся проверка реквизитов, склонение после чисел, телефоны и склонение ФИО.',
-      items: {
-        amount: 'Сумма прописью для счетов и договоров, с НДС в том числе или сверху.',
+    requisites: {
+      sections: {
+        inn: 'ИНН',
+        kpp: 'КПП',
+        ogrn: 'ОГРН и ОГРНИП',
+        snils: 'СНИЛС',
+        bank: 'Банковские реквизиты',
       },
+      labels: {
+        inn: 'ИНН',
+        kpp: 'КПП',
+        ogrn: 'ОГРН или ОГРНИП',
+        snils: 'СНИЛС',
+        bik: 'БИК',
+        account: 'Расчётный счёт',
+        corr: 'Корреспондентский счёт',
+      },
+      hints: {
+        inn: 'Введите 10 или 12 цифр',
+        kpp: 'Введите 9 знаков',
+        ogrn: 'Введите 13 цифр ОГРН или 15 цифр ОГРНИП',
+        snils: 'Введите 11 цифр',
+        bik: 'Введите 9 цифр',
+        account: 'Введите 20 цифр; счёт проверяется вместе с БИК',
+        corr: 'Введите 20 цифр; счёт проверяется вместе с БИК',
+      },
+      valid: 'Верно',
+      notes: {
+        legal: 'ИНН юридического лица',
+        individual: 'ИНН физического лица или ИП',
+        ogrn: 'ОГРН юридического лица',
+        ogrnip: 'ОГРНИП индивидуального предпринимателя',
+      },
+      value: 'Значение',
+      how: [
+        'Последние цифры ИНН, ОГРН, ОГРНИП и СНИЛС — контрольное число. Оно вычисляется из остальных цифр по формуле, поэтому опечатка в одной цифре почти всегда даёт неверное контрольное число. Расчётный и корреспондентский счёт проверяются вместе с БИК банка: контрольная цифра счёта считается по последним цифрам БИК. У КПП и БИК контрольного числа нет, они проверяются по формату.',
+        'Проверка контрольного числа ловит опечатки, но не подтверждает, что организация существует: номер может быть правильным по формуле, но не выданным или уже недействительным.',
+      ],
+      official: 'Существование организации или ИП проверяйте в официальных сервисах ФНС:',
+      egrul: 'выписка из ЕГРЮЛ и ЕГРИП',
+      pb: '«Прозрачный бизнес»',
+      more: 'Библиотека проверяет и другие реквизиты: ОКПО, ОКАТО и ОКТМО, паспорт, водительское удостоверение, СТС и ПТС, номера автомобилей, КИО.',
+      moreLink: 'Все проверки в документации',
     },
     amount: {
       amount: 'Сумма',
@@ -150,7 +188,7 @@ export const STRINGS = {
     otherLang: 'Русский',
     tagline: 'russkit, a library for TypeScript and Python',
     tools: 'Tools',
-    tabs: { amount: 'Amount in words' },
+    tabs: { index: 'Requisites', amount: 'Amount in words' },
     privacy: 'Everything runs in your browser: what you enter is never sent anywhere.',
     copy: 'Copy',
     copied: 'Copied',
@@ -158,11 +196,11 @@ export const STRINGS = {
     howItWorks: 'How it works',
     pages: {
       index: {
-        title: 'russkit: Russian amount in words, requisites and declension online',
+        title: 'Validate a Russian INN, OGRN, SNILS, KPP, BIK and bank account online',
         description:
-          'Free online tools built on russkit: Russian amount in words with VAT, requisites validation, phones and declension. They run in your browser and send nothing anywhere.',
-        h1: 'russkit tools',
-        lead: 'Online tools built on russkit, a library for Russian-specific code in TypeScript and Python.',
+          'Check a Russian INN, KPP, OGRN, OGRNIP, SNILS, BIK and settlement or correspondent bank account by its check digits. Free, in your browser: nothing is sent anywhere.',
+        h1: 'Validate a Russian INN, OGRN, SNILS, KPP, BIK and bank account online',
+        lead: 'Enter a requisite in its field: a typo in the number shows at once, and nothing leaves your browser.',
       },
       amount: {
         title: 'Russian amount in words (summa propisyu) with VAT',
@@ -172,11 +210,50 @@ export const STRINGS = {
         lead: 'Enter an amount: the result is written as on Russian invoices and contracts, with or without VAT.',
       },
     },
-    hub: {
-      soon: 'Requisites validation, plurals after numbers, phones and full-name declension are coming soon.',
-      items: {
-        amount: 'Amounts in Russian words for invoices and contracts, VAT included or added.',
+    requisites: {
+      sections: {
+        inn: 'INN (taxpayer number)',
+        kpp: 'KPP (tax registration reason code)',
+        ogrn: 'OGRN and OGRNIP (state registration numbers)',
+        snils: 'SNILS (personal insurance number)',
+        bank: 'Bank details',
       },
+      labels: {
+        inn: 'INN',
+        kpp: 'KPP',
+        ogrn: 'OGRN or OGRNIP',
+        snils: 'SNILS',
+        bik: 'BIK (bank identifier)',
+        account: 'Settlement account',
+        corr: 'Correspondent account',
+      },
+      hints: {
+        inn: 'Enter 10 or 12 digits',
+        kpp: 'Enter 9 characters',
+        ogrn: 'Enter 13 digits for an OGRN or 15 for an OGRNIP',
+        snils: 'Enter 11 digits',
+        bik: 'Enter 9 digits',
+        account: 'Enter 20 digits; the account is checked against the BIK',
+        corr: 'Enter 20 digits; the account is checked against the BIK',
+      },
+      valid: 'Valid',
+      notes: {
+        legal: 'the INN of a legal entity',
+        individual: 'the INN of an individual or a sole proprietor',
+        ogrn: 'the OGRN of a legal entity',
+        ogrnip: 'the OGRNIP of a sole proprietor',
+      },
+      value: 'Value',
+      how: [
+        "The last digits of an INN, OGRN, OGRNIP and SNILS are a check number. It is computed from the other digits by a formula, so a typo in one digit almost always gives a wrong check number. Settlement and correspondent accounts are checked together with the bank's BIK: the account's check digit covers the last digits of the BIK. A KPP and a BIK have no check number; their format is checked.",
+        'A checksum catches typos, but it does not prove that the organization exists: a number can pass the formula and still never have been issued, or be no longer valid.',
+      ],
+      official:
+        'Check that an organization or a sole proprietor exists with the official services of the Russian tax service (FNS, in Russian):',
+      egrul: 'EGRUL and EGRIP register extract',
+      pb: '«Прозрачный бизнес» (Transparent Business)',
+      more: "The library also validates other requisites: OKPO, OKATO and OKTMO codes, passports, driver's licences, STS and PTS vehicle documents, licence plates and the KIO.",
+      moreLink: 'Every check in the documentation',
     },
     amount: {
       amount: 'Amount',

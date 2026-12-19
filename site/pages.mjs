@@ -6,7 +6,8 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { BASE, EN_ERRORS, LANGS, PAGES, REPO, STRINGS, TOOLS, pagePath, pageUrl } from './i18n.mjs'
 import { amountInWords } from '../src/words/index.ts'
-import { devBlockHtml } from './src/devblock.ts'
+import { devBlockHtml, devSectionHtml } from './src/devblock.ts'
+import { GROUPS, groupCalls } from './src/requisites-view.ts'
 import { catalogue } from './src/snippets.ts'
 import { AMOUNT_DEFAULTS, VAT_RATES, amountCall } from './src/view.ts'
 
@@ -68,23 +69,69 @@ const resultBox = (t, title, text) => `
         <button type="button" class="copy" data-copy="result">${escape(t.copy)}<span class="sr-only">: ${escape(title)}</span></button>
       </section>`
 
-const how = (t, paragraphs) => `
+const how = (t, paragraphs, extra = '') => `
       <section aria-labelledby="how">
         <h2 id="how">${escape(t.howItWorks)}</h2>
-${paragraphs.map((p) => `        <p>${escape(p)}</p>`).join('\n')}
+${paragraphs.map((p) => `        <p>${escape(p)}</p>`).join('\n')}${extra}
       </section>`
+
+// --- The requisites page ----------------------------------------------------------------------
+
+/** Fields that take digits only get the numeric keyboard; a KPP may have Latin letters. */
+const NUMERIC = new Set(['inn', 'ogrn', 'snils', 'bik', 'account', 'corr'])
+
+/**
+ * One requisite: its input, the status line it is described by (the hint, then «Верно» or the
+ * error), and the valid value with a copy button. No `value`: the fields start empty, and the
+ * page keeps no state (ADR 0025).
+ */
+const requisiteField = (t, id) => {
+  const r = t.requisites
+  return `
+        <div class="field wide">
+          <label for="${id}-input">${escape(r.labels[id])}</label>
+          <input id="${id}-input" type="text" autocomplete="off" spellcheck="false"${
+            NUMERIC.has(id) ? ' inputmode="numeric"' : ''
+          } aria-describedby="${id}-status" />
+          <output id="${id}-status" for="${id}-input" class="status" aria-live="polite">${escape(r.hints[id])}</output>
+          <p class="value" id="${id}-box" hidden>
+            <span>${escape(r.value)}:</span> <code id="${id}-value"></code>
+            <button type="button" class="copy" data-copy="${id}-value">${escape(t.copy)}<span class="sr-only">: ${escape(r.labels[id])}</span></button>
+          </p>
+        </div>`
+}
+
+/** The official FNS services for checking that an organization exists (Q11): plain links. */
+const OFFICIAL = { egrul: 'https://egrul.nalog.ru/', pb: 'https://pb.nalog.ru/' }
+
+function requisitesBody(t) {
+  const r = t.requisites
+  const sections = Object.entries(GROUPS)
+    .map(
+      ([group, fields]) => `
+      <section id="${group}" class="requisite" aria-labelledby="${group}-title">
+        <h2 id="${group}-title">${escape(r.sections[group])}</h2>
+        <div class="form">${fields.map((field) => requisiteField(t, field)).join('')}
+        </div>
+      </section>`,
+    )
+    .join('')
+  const official = `
+        <p>${escape(r.official)} <a href="${OFFICIAL.egrul}" hreflang="ru">${escape(r.egrul)}</a>, <a href="${OFFICIAL.pb}" hreflang="ru">${escape(r.pb)}</a>.</p>`
+  const groups = Object.keys(GROUPS).map((group) => ({
+    id: `dev-${group}`,
+    title: r.sections[group],
+    uses: groupCalls(group, {}).map(({ id, call }) => ({ entry: catalogue[id], call })),
+  }))
+  const more = `
+        <p>${escape(r.more)} <a href="${REPO}#${encodeURIComponent('проверка-реквизитов')}">${escape(r.moreLink)}</a></p>`
+  return `${sections}${how(t, r.how, official)}${devSectionHtml(t.dev, t.copy, groups, more)}`
+}
 
 // --- Page bodies ------------------------------------------------------------------------------
 
 const bodies = {
-  index: (t, lang) => `
-      <h2>${escape(t.tools)}</h2>
-      <ul class="tools">${TOOLS.map(
-        (tool) =>
-          `\n        <li><a href="${BASE}${pagePath(lang, tool)}">${escape(t.tabs[tool])}</a> — ${escape(t.hub.items[tool])}</li>`,
-      ).join('')}
-      </ul>
-      <p class="note">${escape(t.hub.soon)}</p>`,
+  index: requisitesBody,
 
   amount: (t) => {
     const a = t.amount
@@ -166,6 +213,13 @@ function page(lang, id, options) {
     copied: t.copied,
     copyFailed: t.copyFailed,
     amount: { empty: t.amount.empty, invalid: t.amount.invalid, tooLarge: t.amount.tooLarge },
+    ...(id === 'index' && {
+      requisites: {
+        hints: t.requisites.hints,
+        valid: t.requisites.valid,
+        notes: t.requisites.notes,
+      },
+    }),
     ...(lang === 'en' && { errors: EN_ERRORS }),
   })
   const jsonLd = json({
@@ -179,7 +233,7 @@ function page(lang, id, options) {
     operatingSystem: 'Any (runs in the browser)',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'RUB' },
   })
-  const script = id === 'index' ? 'main' : id
+  const script = id === 'index' ? 'requisites' : id
   return `<!doctype html>
 <html lang="${lang}">
   <head>

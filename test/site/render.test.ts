@@ -1,6 +1,15 @@
 // The snippet renderers: TypeScript and Python calls from a catalogue entry (docs/design/promo.md Q23).
 import { describe, expect, it } from 'vitest'
-import { pyCall, pySnippet, pyString, tsCall, tsSnippet, tsString } from '../../site/src/render'
+import {
+  pyCall,
+  pyCode,
+  pySnippet,
+  pyString,
+  tsCall,
+  tsCode,
+  tsSnippet,
+  tsString,
+} from '../../site/src/render'
 import { catalogue, type Entry } from '../../site/src/snippets'
 
 const NBSP = String.fromCharCode(0xa0)
@@ -79,6 +88,49 @@ describe('calls', () => {
     const entry: Entry = { ...catalogue.amountInWords, options: {} }
     expect(() => pyCall(entry, { args: ['1'], options: { minor: 'words' } })).toThrow(
       'no Python name for the option minor',
+    )
+  })
+})
+
+describe('several calls', () => {
+  it('imports each function once, by module, and writes one call per line', () => {
+    const uses = [
+      { entry: catalogue.validateSnils, call: { args: ['112 233 445 95'] } },
+      { entry: catalogue.formatSnils, call: { args: ['11223344595'] } },
+      { entry: catalogue.validateSnils, call: { args: ['1'] } },
+      { entry: catalogue.amountInWords, call: { args: ['5'] } },
+    ]
+    expect(tsCode(uses)).toBe(
+      [
+        "import { validateSnils, formatSnils } from 'russkit/requisites'",
+        "import { amountInWords } from 'russkit/words'",
+        '',
+        "validateSnils('112 233 445 95')",
+        "formatSnils('11223344595')",
+        "validateSnils('1')",
+        "amountInWords('5')",
+      ].join('\n'),
+    )
+    expect(pyCode(uses)).toBe(
+      [
+        'from russkit.requisites import validate_snils, format_snils',
+        'from russkit.words import amount_in_words',
+        '',
+        'validate_snils("112 233 445 95")',
+        'format_snils("11223344595")',
+        'validate_snils("1")',
+        'amount_in_words("5")',
+      ].join('\n'),
+    )
+  })
+
+  it('renders a single call as tsSnippet and pySnippet do', () => {
+    const call = { args: ['7707083893'] }
+    expect(tsCode([{ entry: catalogue.validateInn, call }])).toBe(
+      tsSnippet(catalogue.validateInn, call),
+    )
+    expect(pyCode([{ entry: catalogue.validateInn, call }])).toBe(
+      pySnippet(catalogue.validateInn, call),
     )
   })
 })
