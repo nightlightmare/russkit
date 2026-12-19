@@ -16,8 +16,6 @@ export interface DevStrings {
   docsPy: string
 }
 
-const REPO = 'https://github.com/nightlightmare/russkit'
-
 const escape = (text: string): string =>
   text.replace(
     /[&<>"']/g,
@@ -31,8 +29,23 @@ export const codeBlock = (id: string, title: string, code: string, copy: string)
           <button type="button" class="copy" data-copy="${id}">${escape(copy)}<span class="sr-only">: ${escape(title)}</span></button>
         </div>`
 
-/** The block's HTML for an entry and its example call. */
-export function devBlockHtml(t: DevStrings, copy: string, entry: Entry, call: Call): string {
+/** The docs pages the block links to: their URLs, without the anchor. */
+export interface DocsLinks {
+  ts: string
+  py: string
+}
+
+/**
+ * The block's HTML for an entry and its example call. The docs links point to the entry's heading
+ * on the Russian docs pages, the only ones with the full reference.
+ */
+export function devBlockHtml(
+  t: DevStrings,
+  copy: string,
+  entry: Entry,
+  call: Call,
+  docs: DocsLinks,
+): string {
   const anchor = encodeURIComponent(entry.anchor)
   return `
       <section class="dev" aria-labelledby="dev">
@@ -54,7 +67,7 @@ export function devBlockHtml(t: DevStrings, copy: string, entry: Entry, call: Ca
             <h3>${escape(t.python)}</h3>${codeBlock('code-py', t.python, pySnippet(entry, call), copy)}
           </div>
         </div>
-        <p>${escape(t.docs)}: <a href="${REPO}#${anchor}">${escape(t.docsTs)}</a> · <a href="${REPO}/tree/main/python#${anchor}">${escape(t.docsPy)}</a></p>
+        <p>${escape(t.docs)}: <a href="${escape(docs.ts)}#${anchor}">${escape(t.docsTs)}</a> · <a href="${escape(docs.py)}#${anchor}">${escape(t.docsPy)}</a></p>
       </section>`
 }
 

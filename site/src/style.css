@@ -263,6 +263,111 @@ button.copied {
   margin-bottom: 8px;
 }
 
+/* Docs pages and articles: Markdown rendered at build time. Long code lines and wide tables scroll
+   inside their own box, so the page never scrolls sideways on a phone. */
+.switch {
+  margin: 0 0 8px;
+}
+
+.switch [aria-current] {
+  font-weight: 700;
+}
+
+.toc {
+  padding: 4px 16px 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.toc-title {
+  margin: 8px 0 4px;
+  font-size: 1.05rem;
+}
+
+.toc ol {
+  margin: 0;
+  padding-left: 24px;
+}
+
+.toc li {
+  margin: 4px 0;
+}
+
+.doc {
+  overflow-wrap: break-word;
+}
+
+.doc h2,
+.doc h3 {
+  scroll-margin-top: 16px;
+}
+
+.doc code {
+  font: 0.9em var(--mono);
+}
+
+.doc pre {
+  margin: 0 0 16px;
+  padding: 12px;
+  overflow-x: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: 0.9rem/1.45 var(--mono);
+}
+
+.doc pre code {
+  font: inherit;
+  overflow-wrap: normal;
+}
+
+.doc .table {
+  margin: 0 0 16px;
+  overflow-x: auto;
+}
+
+.doc table {
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.doc th,
+.doc td {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.doc th {
+  background: var(--panel);
+}
+
+.doc hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+}
+
+.articles {
+  padding-left: 20px;
+}
+
+.articles li {
+  margin-bottom: 16px;
+}
+
+.articles time {
+  display: block;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.articles p {
+  margin: 4px 0 0;
+}
+
 footer {
   margin-top: 48px;
   padding-top: 16px;
