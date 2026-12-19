@@ -773,6 +773,8 @@ URL: https://nightlightmare.github.io/russkit/. `Needs: maintainer` — set Sett
 Source to "GitHub Actions"; optionally create the `GOATCOUNTER` variable and add the site URL
 to the repository's About. `package.json` `homepage` stays the README; the README gets a «Демо»
 link.
+_Reversed by promo Q52 (`docs/design/promo.md`): `package.json` `homepage` is now the docs site,
+https://nightlightmare.github.io/russkit/._
 **Why:** the same proven setup; a broken site build fails the PR, not the deploy.
 
 **88. Q:** Which features does the demo show, and does it depend on stage 2?

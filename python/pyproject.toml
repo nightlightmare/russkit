@@ -42,7 +42,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/nightlightmare/russkit/tree/main/python#readme"
+Homepage = "https://nightlightmare.github.io/russkit/"
+Documentation = "https://nightlightmare.github.io/russkit/docs/python/"
 Repository = "https://github.com/nightlightmare/russkit"
 Issues = "https://github.com/nightlightmare/russkit/issues"
 Changelog = "https://github.com/nightlightmare/russkit/blob/main/python/CHANGELOG.md"
