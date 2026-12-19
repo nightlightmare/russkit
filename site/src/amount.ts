@@ -18,7 +18,7 @@ function render(): void {
   vat.disabled = !state.rate || state.rate === 'null'
   writeHash({ ...state }, { ...AMOUNT_DEFAULTS })
   const { id, call } = amountCall(state)
-  updateDevBlock(catalogue[id], call)
+  updateDevBlock([{ entry: catalogue[id], call }])
   try {
     const text =
       id === 'amountWithVat'
@@ -31,7 +31,7 @@ function render(): void {
   } catch (error) {
     const problem = amountProblem(state.amount, error)
     // An empty field is not an error yet: the message only asks for an amount.
-    showResult(result, field, { ok: problem === 'empty', text: t.amount[problem] })
+    showResult(result, field, { ok: problem === 'empty', text: t.amount![problem] })
   }
 }
 

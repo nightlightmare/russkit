@@ -8,6 +8,16 @@ import { BASE, EN_ERRORS, LANGS, PAGES, REPO, STRINGS, TOOLS, pagePath, pageUrl 
 import { amountInWords } from '../src/words/index.ts'
 import { devBlockHtml } from './src/devblock.ts'
 import { catalogue } from './src/snippets.ts'
+import { units } from '../src/plural/index.ts'
+import {
+  PLURAL_DEFAULTS,
+  PRESETS,
+  formsOf,
+  parseNumber,
+  pluralResults,
+  pluralUses,
+  presetOf,
+} from './src/plural-view.ts'
 import { AMOUNT_DEFAULTS, VAT_RATES, amountCall } from './src/view.ts'
 
 /** The Content Security Policy of every built page (docs/design/promo.md Q45). */
@@ -32,14 +42,25 @@ const json = (value) => JSON.stringify(value).replace(/</g, '\\u003c')
 const hint = (id, text) =>
   text ? `\n          <span class="hint" id="${id}-hint">${escape(text)}</span>` : ''
 
-/** A text field with its label and an optional hint linked by `aria-describedby`. */
-export const textField = (id, label, value, { hint: hintText, inputmode, wide } = {}) => `
+/**
+ * A text field with its label and an optional hint, linked by `aria-describedby` together with
+ * the ids in `describedby` (the page's problem message).
+ */
+export const textField = (
+  id,
+  label,
+  value,
+  { hint: hintText, inputmode, wide, type = 'text', describedby } = {},
+) => {
+  const described = [hintText && `${id}-hint`, describedby].filter(Boolean).join(' ')
+  return `
         <div class="field${wide ? ' wide' : ''}">
           <label for="${id}">${escape(label)}</label>
-          <input id="${id}" type="text" value="${escape(value)}" autocomplete="off" spellcheck="false"${
+          <input id="${id}" type="${type}" value="${escape(value)}" autocomplete="off" spellcheck="false"${
             inputmode ? ` inputmode="${inputmode}"` : ''
-          }${hintText ? ` aria-describedby="${id}-hint"` : ''} />${hint(id, hintText)}
+          }${described ? ` aria-describedby="${described}"` : ''} />${hint(id, hintText)}
         </div>`
+}
 
 /** A select with its label; `options` are `[value, text]` pairs. */
 export const selectField = (id, label, value, options) => `
@@ -66,6 +87,29 @@ const resultBox = (t, title, text) => `
         <h2 id="result-title">${escape(title)}</h2>
         <output id="result" for="amount" aria-live="polite">${escape(text)}</output>
         <button type="button" class="copy" data-copy="result">${escape(t.copy)}<span class="sr-only">: ${escape(title)}</span></button>
+      </section>`
+
+/**
+ * Several results, each labelled and with a copy button, in one `aria-live` region that also
+ * holds the `#problem` message. Rows: `{ id, label, value, code, hidden }`; a `code` label is
+ * shown as code, a `hidden` row (its id + `-row`) is shown by the page script when it applies.
+ */
+const outputList = (t, title, rows, problem = '') => `
+      <section class="result" aria-labelledby="result-title">
+        <h2 id="result-title">${escape(title)}</h2>
+        <div aria-live="polite">
+          <p id="problem" class="problem">${escape(problem)}</p>
+          <dl class="outputs">${rows
+            .map(
+              ({ id, label, value, code, hidden }) => `
+            <div id="${id}-row"${hidden ? ' hidden' : ''}>
+              <dt>${code ? `<code>${escape(label)}</code>` : escape(label)}</dt>
+              <dd><span id="${id}">${escape(value)}</span> <button type="button" class="copy" data-copy="${id}">${escape(t.copy)}<span class="sr-only">: ${escape(label)}</span></button></dd>
+            </div>`,
+            )
+            .join('')}
+          </dl>
+        </div>
       </section>`
 
 const how = (t, paragraphs) => `
@@ -117,8 +161,51 @@ const bodies = {
         d.capitalize === '1',
       )}
       </div>${resultBox(t, a.result, amountInWords(d.amount))}
-      <p class="note">${escape(a.note)}</p>${how(t, a.how)}${devBlockHtml(t.dev, t.copy, catalogue[id], call)}`
+      <p class="note">${escape(a.note)}</p>${how(t, a.how)}${devBlockHtml(t.dev, t.copy, [{ entry: catalogue[id], call }])}`
   },
+
+  plural: (t) => {
+    const p = t.plural
+    const d = PLURAL_DEFAULTS
+    const forms = formsOf(d)
+    const n = parseNumber(d.n)
+    const results = pluralResults(n, forms)
+    return `
+      <div class="form">${textField('n', p.number, d.n, {
+        hint: p.numberHint,
+        describedby: 'problem',
+      })}${selectField('preset', p.preset, presetOf(forms), [
+        ['', p.presetNone],
+        ...PRESETS.map((key) => [key, units[key].join(', ')]),
+      ])}
+        <fieldset class="wide">
+          <legend>${escape(p.forms)}</legend>
+          <div class="form-row">${textField('one', p.one, d.one)}${textField('few', p.few, d.few)}${textField(
+            'many',
+            p.many,
+            d.many,
+          )}
+          </div>
+        </fieldset>
+      </div>${outputList(t, p.result, [
+        { id: 'out-pluralize', label: 'pluralize(n, forms)', code: true, value: results[0] },
+        {
+          id: 'out-format',
+          label: 'pluralize(n, forms, { format: true })',
+          code: true,
+          value: results[1],
+        },
+        { id: 'out-plural', label: 'plural(n, forms)', code: true, value: results[2] },
+      ])}${how(t, p.how)}${devBlockHtml(t.dev, t.copy, pluralUses(n, forms))}`
+  },
+}
+
+/** The strings a page's script needs besides the shared ones (site/src/dom.ts `Strings`). */
+const scriptStrings = {
+  amount: (t) => ({
+    amount: { empty: t.amount.empty, invalid: t.amount.invalid, tooLarge: t.amount.tooLarge },
+  }),
+  plural: (t) => ({ plural: { empty: t.plural.empty, invalid: t.plural.invalid } }),
 }
 
 // --- The page shell ---------------------------------------------------------------------------
@@ -165,7 +252,7 @@ function page(lang, id, options) {
     lang,
     copied: t.copied,
     copyFailed: t.copyFailed,
-    amount: { empty: t.amount.empty, invalid: t.amount.invalid, tooLarge: t.amount.tooLarge },
+    ...scriptStrings[id]?.(t),
     ...(lang === 'en' && { errors: EN_ERRORS }),
   })
   const jsonLd = json({

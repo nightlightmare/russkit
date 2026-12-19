@@ -67,6 +67,29 @@ describe('renderPages', () => {
     expect(html).toContain('<h2 id="dev">Для разработчиков</h2>')
   })
 
+  it('writes the default example into the plurals page and its developer block', () => {
+    const html = read('sklonenie-posle-chisel/index.html')
+    expect(html).toContain('<h1>Склонение слов после чисел онлайн</h1>')
+    expect(html).toContain('<span id="out-pluralize">1234 файла</span>')
+    expect(html).toContain(`<span id="out-format">1${String.fromCharCode(0xa0)}234 файла</span>`)
+    expect(html).toContain('<span id="out-plural">файла</span>')
+    expect(html).toContain('<label for="one">для 1</label>')
+    expect(html).toContain('pluralize(1234, [&#39;файл&#39;, &#39;файла&#39;, &#39;файлов&#39;])')
+    expect(html).toContain(
+      'pluralize(1234, (&quot;файл&quot;, &quot;файла&quot;, &quot;файлов&quot;))',
+    )
+    expect(html).toContain('aria-describedby="n-hint problem"')
+    expect(read('en/sklonenie-posle-chisel/index.html')).toContain(
+      '<h1>Russian plural forms after numbers</h1>',
+    )
+  })
+
+  it("embeds only the page's own script strings", () => {
+    expect(read('sklonenie-posle-chisel/index.html')).toContain('"plural":{"empty":"Введите число"')
+    expect(read('sklonenie-posle-chisel/index.html')).not.toContain('"amount":{')
+    expect(read('summa-propisyu/index.html')).toContain('"amount":{"empty":"Введите сумму"')
+  })
+
   it('writes a bilingual 404 page with absolute links', () => {
     const html = read('404.html')
     expect(html).toContain('Страница не найдена')

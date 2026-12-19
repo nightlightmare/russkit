@@ -9,7 +9,9 @@ export interface Strings {
   copyFailed: string
   /** English texts for requisites error codes; only English pages have them. */
   errors?: Record<string, string>
-  amount: Record<'empty' | 'invalid' | 'tooLarge', string>
+  /** Each tool page's own messages; a page embeds only its own. */
+  amount?: Record<'empty' | 'invalid' | 'tooLarge', string>
+  plural?: Record<'empty' | 'invalid', string>
 }
 
 /** Reads the strings pages.mjs embedded in the page. */

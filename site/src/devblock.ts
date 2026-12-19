@@ -1,8 +1,7 @@
 // The «Для разработчиков» block: install lines and the matching TypeScript and Python calls, each
 // with a copy button. pages.mjs writes it into the static HTML with the page's example call; the
 // page script re-renders the two calls from the visitor's input.
-import { pySnippet, tsSnippet } from './render'
-import type { Call, Entry } from './snippets'
+import { pySnippets, tsSnippets, type Use } from './render'
 
 /** The developer block's strings (STRINGS[lang].dev in site/i18n.mjs, plus `copy`). */
 export interface DevStrings {
@@ -31,9 +30,9 @@ export const codeBlock = (id: string, title: string, code: string, copy: string)
           <button type="button" class="copy" data-copy="${id}">${escape(copy)}<span class="sr-only">: ${escape(title)}</span></button>
         </div>`
 
-/** The block's HTML for an entry and its example call. */
-export function devBlockHtml(t: DevStrings, copy: string, entry: Entry, call: Call): string {
-  const anchor = encodeURIComponent(entry.anchor)
+/** The block's HTML for the page's example calls; the docs link goes to the first one's section. */
+export function devBlockHtml(t: DevStrings, copy: string, uses: readonly Use[]): string {
+  const anchor = encodeURIComponent(uses[0]!.entry.anchor)
   return `
       <section class="dev" aria-labelledby="dev">
         <h2 id="dev">${escape(t.h2)}</h2>
@@ -48,18 +47,18 @@ export function devBlockHtml(t: DevStrings, copy: string, entry: Entry, call: Ca
         </div>
         <div class="pair">
           <div>
-            <h3>${escape(t.typescript)}</h3>${codeBlock('code-ts', t.typescript, tsSnippet(entry, call), copy)}
+            <h3>${escape(t.typescript)}</h3>${codeBlock('code-ts', t.typescript, tsSnippets(uses), copy)}
           </div>
           <div>
-            <h3>${escape(t.python)}</h3>${codeBlock('code-py', t.python, pySnippet(entry, call), copy)}
+            <h3>${escape(t.python)}</h3>${codeBlock('code-py', t.python, pySnippets(uses), copy)}
           </div>
         </div>
         <p>${escape(t.docs)}: <a href="${REPO}#${anchor}">${escape(t.docsTs)}</a> · <a href="${REPO}/tree/main/python#${anchor}">${escape(t.docsPy)}</a></p>
       </section>`
 }
 
-/** Shows `call` in the page's developer block. */
-export function updateDevBlock(entry: Entry, call: Call): void {
-  document.getElementById('code-ts')!.textContent = tsSnippet(entry, call)
-  document.getElementById('code-py')!.textContent = pySnippet(entry, call)
+/** Shows the calls in the page's developer block. */
+export function updateDevBlock(uses: readonly Use[]): void {
+  document.getElementById('code-ts')!.textContent = tsSnippets(uses)
+  document.getElementById('code-py')!.textContent = pySnippets(uses)
 }

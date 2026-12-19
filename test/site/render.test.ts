@@ -1,6 +1,15 @@
 // The snippet renderers: TypeScript and Python calls from a catalogue entry (docs/design/promo.md Q23).
 import { describe, expect, it } from 'vitest'
-import { pyCall, pySnippet, pyString, tsCall, tsSnippet, tsString } from '../../site/src/render'
+import {
+  pyCall,
+  pySnippet,
+  pySnippets,
+  pyString,
+  tsCall,
+  tsSnippet,
+  tsSnippets,
+  tsString,
+} from '../../site/src/render'
 import { catalogue, type Entry } from '../../site/src/snippets'
 
 const NBSP = String.fromCharCode(0xa0)
@@ -72,6 +81,44 @@ describe('calls', () => {
       "from russkit.words import amount_in_words
 
       amount_in_words("1 000 000,00", minor="words")"
+    `)
+  })
+
+  it('writes arrays as Python tuples and objects as dicts', () => {
+    const entry = catalogue.pluralize
+    const call = { args: [2, ['a', 'b'], ['x'], [], { last: 'Ёж', n: 1 }, {}] }
+    expect(tsCall(entry, call)).toMatchInlineSnapshot(
+      `"pluralize(2, ['a', 'b'], ['x'], [], { last: 'Ёж', n: 1 }, {})"`,
+    )
+    expect(pyCall(entry, call)).toMatchInlineSnapshot(
+      `"pluralize(2, ("a", "b"), ("x",), (), {"last": "Ёж", "n": 1}, {})"`,
+    )
+  })
+
+  it('groups the imports of several calls by module', () => {
+    const uses = [
+      { entry: catalogue.amountInWords, call: { args: ['1'] } },
+      { entry: catalogue.plural, call: { args: [1, ['a', 'b', 'c']] } },
+      { entry: catalogue.amountWithVat, call: { args: ['2'], options: { rate: 22 } } },
+      { entry: catalogue.amountInWords, call: { args: ['3'] } },
+    ]
+    expect(tsSnippets(uses)).toMatchInlineSnapshot(`
+      "import { amountInWords, amountWithVat } from 'russkit/words'
+      import { plural } from 'russkit/plural'
+
+      amountInWords('1')
+      plural(1, ['a', 'b', 'c'])
+      amountWithVat('2', { rate: 22 })
+      amountInWords('3')"
+    `)
+    expect(pySnippets(uses)).toMatchInlineSnapshot(`
+      "from russkit.words import amount_in_words, amount_with_vat
+      from russkit.plural import plural
+
+      amount_in_words("1")
+      plural(1, ("a", "b", "c"))
+      amount_with_vat("2", rate=22)
+      amount_in_words("3")"
     `)
   })
 

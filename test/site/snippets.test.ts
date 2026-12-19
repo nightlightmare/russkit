@@ -38,7 +38,8 @@ describe.each(Object.entries(catalogue) as [string, Entry][])('%s', (_id, entry)
 
   it('runs every sample', async () => {
     const fn = (await modules[entry.module]())[entry.ts] as (...args: unknown[]) => unknown
+    // Some samples show a `null` result (an unknown gender, a number that does not parse).
     for (const call of entry.samples)
-      expect(fn(...call.args, ...(call.options ? [call.options] : []))).toBeTruthy()
+      expect(fn(...call.args, ...(call.options ? [call.options] : []))).not.toBeUndefined()
   })
 })

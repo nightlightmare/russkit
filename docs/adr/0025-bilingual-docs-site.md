@@ -75,3 +75,13 @@ yet released.
   `src/` and `site/src/`, so `site/vite.config.mjs` loads it through Vite's `runnerImport`.
   `scripts/check-site.mjs` stays dependency-free: it reads the catalogue's `since` fields from
   `site/src/snippets.ts` with Node's type stripping, which is why that file has no imports.
+
+## Implementation notes (tool pages, issues #55–#57)
+
+- A snippet value can be an array or an object: plural forms and a full name. The renderers write
+  an array as a Python tuple (`Forms` is a tuple type) and an object as a dict with the same keys,
+  which is what `decline_name` takes and returns.
+- A page can show several calls in its developer block (the plurals page shows `pluralize`, with
+  and without `format`, and `plural`). The block writes one import line per module, then the calls;
+  the docs link goes to the section of the first call.
+- Each page embeds only the messages its own script uses, besides the shared ones.

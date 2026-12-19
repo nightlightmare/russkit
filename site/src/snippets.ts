@@ -3,8 +3,17 @@
 // Plain data with no imports: scripts/check-site.mjs reads it with Node's type stripping for the
 // `since` gate, scripts/site-snippets.mjs renders the samples for the Python runner.
 
-/** A value an argument or an option can take in a snippet. */
-export type Value = string | number | boolean | null
+/**
+ * A value an argument or an option can take in a snippet. Arrays are written as Python tuples
+ * (plural forms), objects as dicts with the same keys (a full name).
+ */
+export type Value =
+  | string
+  | number
+  | boolean
+  | null
+  | readonly Value[]
+  | { readonly [key: string]: Value }
 
 /** One call: positional arguments and options (TypeScript names). */
 export interface Call {
@@ -37,8 +46,10 @@ const AMOUNT_OPTIONS: Readonly<Record<string, string>> = {
   capitalize: 'capitalize',
 }
 
+const FILE: readonly string[] = ['файл', 'файла', 'файлов']
+
 /** The functions the site shows, by TypeScript name. */
-export type EntryId = 'amountInWords' | 'amountWithVat'
+export type EntryId = 'amountInWords' | 'amountWithVat' | 'pluralize' | 'plural'
 
 export const catalogue: Readonly<Record<EntryId, Entry>> = {
   amountInWords: {
@@ -66,5 +77,27 @@ export const catalogue: Readonly<Record<EntryId, Entry>> = {
       { args: ['10000'], options: { rate: 22, vat: 'added', zeroMinor: false } },
       { args: ['100'], options: { rate: null } },
     ],
+  },
+  pluralize: {
+    module: 'plural',
+    ts: 'pluralize',
+    py: 'pluralize',
+    options: { format: 'format', hideNumber: 'hide_number' },
+    anchor: 'склонение-после-чисел',
+    since: { npm: '0.1.0', pypi: '0.1.0' },
+    samples: [
+      { args: [12, FILE] },
+      { args: [1.5, FILE] },
+      { args: [1234, FILE], options: { format: true } },
+    ],
+  },
+  plural: {
+    module: 'plural',
+    ts: 'plural',
+    py: 'plural',
+    options: {},
+    anchor: 'склонение-после-чисел',
+    since: { npm: '0.1.0', pypi: '0.1.0' },
+    samples: [{ args: [5, FILE] }, { args: [-23, ['день', 'дня', 'дней']] }],
   },
 }
