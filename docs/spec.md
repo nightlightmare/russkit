@@ -336,7 +336,6 @@ russkit/
 ├─ scripts/slug.mjs        # GitHub heading anchors, Unicode-aware (shared with the site)
 ├─ llms.txt                # generated: llmstxt.org index of the README sections per module (npm files)
 ├─ llms-full.txt           # generated: both READMEs in full (npm files)
-├─ context7.json           # Context7 ownership claim, not published
 ├─ scripts/check-site.mjs  # pnpm site:check: static checks of site/dist and the `since` gate
 ├─ scripts/site-snippets.mjs  # pnpm site:snippets: site/.snippets.json for the Python snippet runner
 ├─ site/                   # bilingual docs site (Vite), deployed to GitHub Pages; ADR 0024, 0025

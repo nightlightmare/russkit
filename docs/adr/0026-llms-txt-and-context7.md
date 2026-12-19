@@ -30,13 +30,10 @@ Russian (CLAUDE.md).
     so assistants find them in `node_modules`. This does not touch `dist/` or any size budget,
     and it rides along with the next npm release.
   - They are not in the wheel or sdist (ADR 0013 layout).
-- **Context7.** `context7.json` at the repo root holds exactly the two fields Context7's
-  claiming page documents:
-  - `url`: `https://context7.com/nightlightmare/russkit`;
-  - `public_key`: from the maintainer's claim modal.
-
+- **Context7.** The library is claimed with the Context7 GitHub App (done 2026-12-19), so the
+  repository holds no `context7.json`: the App proves ownership without a `public_key` file.
   Title, description, excluded folders and rules are set in the Context7 UI;
-  `docs/design/promo.md` Q50 proposes the values. The file is outside npm `files` and the wheel.
+  `docs/design/promo.md` Q50 proposes the values.
 
 ## Consequences
 
