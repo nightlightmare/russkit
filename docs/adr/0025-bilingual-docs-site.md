@@ -75,3 +75,20 @@ yet released.
   `src/` and `site/src/`, so `site/vite.config.mjs` loads it through Vite's `runnerImport`.
   `scripts/check-site.mjs` stays dependency-free: it reads the catalogue's `since` fields from
   `site/src/snippets.ts` with Node's type stripping, which is why that file has no imports.
+
+## Implementation notes (slice 07, issue #58)
+
+- `site/markdown.mjs` renders the READMEs and articles with `marked`. `site/articles.mjs` reads
+  the articles' front matter and has no dependencies, so `scripts/check-site.mjs` can list the
+  article pages without the renderer.
+- On the Russian docs pages the README's English section stays, after a rule, in a
+  `<div lang="en">`. One slugger runs over the whole README, so every id matches GitHub's.
+- The developer block's docs links point to the Russian docs pages (`docs/#…`,
+  `docs/python/#…`) on both languages: only they have the full headings. The English label
+  already says "(in Russian)".
+- Docs pages and articles load the stylesheet only, with no script. Tables sit in a focusable,
+  labelled region (`role="region"`, `tabindex="0"`) that scrolls sideways on narrow screens.
+- An article index exists only for a language with articles, and only then gets a tab. The two
+  indexes are `hreflang` alternates only when both exist. An article's `translation` must name
+  an existing article in the other language, and its body must not have an H1 (the title is the
+  H1); either fails the build.

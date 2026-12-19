@@ -341,7 +341,10 @@ russkit/
 ├─ site/                   # bilingual docs site (Vite), deployed to GitHub Pages; ADR 0024, 0025
 │  ├─ vite.config.mjs      # base /russkit/, russkit/<module> → src/, sitemap.xml, llms copies
 │  ├─ i18n.mjs             # LANGS, PAGES, STRINGS[lang], English error texts
-│  ├─ pages.mjs            # static ru/en pages, 404.html and the sitemap
+│  ├─ pages.mjs            # static ru/en pages, docs pages, articles, 404.html and the sitemap
+│  ├─ markdown.mjs         # README/article Markdown → HTML (marked, build time only)
+│  ├─ articles.mjs         # reads site/articles/<lang>/<slug>.md and its front matter
+│  ├─ articles/            # the maintainer's articles (none shipped by the code)
 │  └─ src/                 # vanilla TS: DOM helpers, style.css, snippets.ts (catalogue),
 │                          # render.ts (TS/Python renderers), devblock.ts, one script per tool
 ├─ python/scripts/check_site_snippets.py  # runs the site's Python snippets against python/src
