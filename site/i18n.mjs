@@ -15,10 +15,11 @@ export const PAGES = {
   index: '',
   amount: 'summa-propisyu/',
   plural: 'sklonenie-posle-chisel/',
+  phone: 'telefon/',
 }
 
 /** The tools of the tab bar, in order. */
-export const TOOLS = ['amount', 'plural']
+export const TOOLS = ['amount', 'plural', 'phone']
 
 /** The page's path below BASE: `''`, `summa-propisyu/`, `en/`, `en/summa-propisyu/`. */
 export const pagePath = (lang, page) => `${lang === 'ru' ? '' : `${lang}/`}${PAGES[page]}`
@@ -47,7 +48,7 @@ export const STRINGS = {
     otherLang: 'English',
     tagline: 'russkit — библиотека для TypeScript и Python',
     tools: 'Инструменты',
-    tabs: { amount: 'Сумма прописью', plural: 'Склонение после чисел' },
+    tabs: { amount: 'Сумма прописью', plural: 'Склонение после чисел', phone: 'Телефоны' },
     privacy: 'Всё считается в вашем браузере: введённые данные никуда не отправляются.',
     copy: 'Скопировать',
     copied: 'Скопировано',
@@ -75,12 +76,20 @@ export const STRINGS = {
         h1: 'Склонение слов после чисел онлайн',
         lead: 'Введите число и три формы слова: результат согласован с числом по правилам русского языка.',
       },
+      phone: {
+        title: 'Форматирование телефонных номеров +7 онлайн: 8 (912) 345-67-89 → +79123456789',
+        description:
+          'Приведите номер +7 к формату E.164, 8 (XXX) XXX-XX-XX или +7 XXX XXX-XX-XX, узнайте тип номера, страну (Россия или Казахстан) и регион стационарного телефона. Маска при вводе.',
+        h1: 'Форматирование телефонных номеров +7 онлайн',
+        lead: 'Вставьте номер в любом виде: результат — номер в нужном формате, его тип, страна и регион.',
+      },
     },
     hub: {
-      soon: 'Скоро здесь появятся проверка реквизитов, телефоны и склонение ФИО.',
+      soon: 'Скоро здесь появятся проверка реквизитов и склонение ФИО.',
       items: {
         amount: 'Сумма прописью для счетов и договоров, с НДС в том числе или сверху.',
         plural: 'Форма слова после числа: 1 файл, 2 файла, 5 файлов, 1,5 файла.',
+        phone: 'Номера +7 в формате E.164 и с маской, тип, страна и регион; маска при вводе.',
       },
     },
     amount: {
@@ -137,6 +146,33 @@ export const STRINGS = {
         'Форма согласуется с напечатанным числом. С format: true число печатается по-русски: разряды через неразрывный пробел («1 234 файла») и не больше трёх знаков после запятой. Если после округления число стало целым, форма берётся по нему: 1,0004 печатается как «1 файл».',
       ],
     },
+    phone: {
+      parse: 'Номер телефона',
+      parseHint: 'В любом виде: 8 912 345 67 89, +7(912)3456789, 9123456789',
+      result: 'Результат',
+      empty: 'Введите номер',
+      notFound: 'Номер не распознан',
+      e164: 'E.164 (e164)',
+      type: 'Тип',
+      country: 'Страна',
+      national: 'По России (national)',
+      international: 'Международный (international)',
+      mask: 'Маска (mask)',
+      region: 'Регион',
+      types: { mobile: 'мобильный', landline: 'стационарный', unknown: 'не определён' },
+      countries: { RU: 'Россия (RU)', KZ: 'Казахстан (KZ)' },
+      regionUnknown: 'не определён: код не привязан к одному региону',
+      typedTitle: 'Маска при вводе',
+      typed: 'Ввод с маской',
+      typedHint: 'Начните вводить номер: скобки, пробелы и дефисы появятся сами',
+      typedStatus: 'Значение поля',
+      complete: 'номер введён полностью',
+      how: [
+        'Ведущая 8 и +7. Внутри страны номер пишут через 8: 8 (912) 345-67-89, а в международном виде — через код страны: +7 912 345-67-89. Это один и тот же номер, +79123456789. Десять цифр без префикса тоже принимаются: 9123456789.',
+        'Лишняя восьмёрка. В формах и выгрузках встречается запись +7 8 912 345 67 89 — с кодом страны и восьмёркой сразу; лишняя 8 после +7 отбрасывается. Неполные номера, лишние цифры (например, добавочный номер) и номера других стран не распознаются.',
+        'Казахстан. Код +7 общий у России и Казахстана: номера с кодами 6xx и 7xx — казахстанские (70x, 747 и 77x — мобильные, 71x и 72x — стационарные). Регион определяется только у стационарных номеров России, по коду ABC; мобильные номера переходят между регионами вместе с владельцем.',
+      ],
+    },
     dev: {
       h2: 'Для разработчиков',
       lead: 'Тот же результат в вашем коде: russkit для TypeScript (npm) и Python (PyPI), без зависимостей.',
@@ -181,7 +217,7 @@ export const STRINGS = {
     otherLang: 'Русский',
     tagline: 'russkit, a library for TypeScript and Python',
     tools: 'Tools',
-    tabs: { amount: 'Amount in words', plural: 'Plurals after numbers' },
+    tabs: { amount: 'Amount in words', plural: 'Plurals after numbers', phone: 'Phones' },
     privacy: 'Everything runs in your browser: what you enter is never sent anywhere.',
     copy: 'Copy',
     copied: 'Copied',
@@ -209,12 +245,21 @@ export const STRINGS = {
         h1: 'Russian plural forms after numbers',
         lead: 'Enter a number and the three forms of a word: the result agrees with the number by the rules of Russian.',
       },
+      phone: {
+        title: 'Format Russian +7 phone numbers: 8 (912) 345-67-89 → +79123456789',
+        description:
+          'Normalize a +7 phone number to E.164, 8 (XXX) XXX-XX-XX or +7 XXX XXX-XX-XX, and see its type, country (Russia or Kazakhstan) and the region of a landline. An as-you-type mask too.',
+        h1: 'Format Russian +7 phone numbers',
+        lead: 'Paste a number written in any way: get it in every format, with its type, country and region.',
+      },
     },
     hub: {
-      soon: 'Requisites validation, phones and full-name declension are coming soon.',
+      soon: 'Requisites validation and full-name declension are coming soon.',
       items: {
         amount: 'Amounts in Russian words for invoices and contracts, VAT included or added.',
         plural: 'The word form after a number: 1 файл, 2 файла, 5 файлов, 1,5 файла.',
+        phone:
+          '+7 numbers in E.164 and masked formats, their type, country and region; an as-you-type mask.',
       },
     },
     amount: {
@@ -269,6 +314,33 @@ export const STRINGS = {
         'The form depends on the last digits of the number: 1, 21, 101 take the first form («файл»); 2–4, 22–24 the second («файла»); 0, 5–20, 25–30 the third («файлов»). Numbers ending in 11–14 always take the third form: «11 файлов», «112 файлов», «1 013 файлов». The sign does not matter: «−2 файла».',
         'Fractions take the second form, the one for 2: «1,5 файла», «0,5 файла», «2,25 файла», as the number is read aloud («полтора файла»).',
         'The form agrees with the printed number. With format: true the number is printed the Russian way: thousands grouped with a no-break space («1 234 файла») and at most three fraction digits. When rounding leaves a whole number, the form follows it: 1.0004 prints as «1 файл».',
+      ],
+    },
+    phone: {
+      parse: 'Phone number',
+      parseHint: 'Written in any way: 8 912 345 67 89, +7(912)3456789, 9123456789',
+      result: 'Result',
+      empty: 'Enter a number',
+      notFound: 'Not a recognized number',
+      e164: 'E.164 (e164)',
+      type: 'Type',
+      country: 'Country',
+      national: 'Domestic (national)',
+      international: 'International (international)',
+      mask: 'Mask (mask)',
+      region: 'Region',
+      types: { mobile: 'mobile', landline: 'landline', unknown: 'unknown' },
+      countries: { RU: 'Russia (RU)', KZ: 'Kazakhstan (KZ)' },
+      regionUnknown: 'unknown: the code is not tied to one region',
+      typedTitle: 'As-you-type mask',
+      typed: 'Masked input',
+      typedHint: 'Start typing a number: brackets, spaces and dashes appear by themselves',
+      typedStatus: 'Field value',
+      complete: 'the number is complete',
+      how: [
+        'A leading 8 versus +7. Within Russia a number is written with a leading 8: 8 (912) 345-67-89; internationally, with the country code: +7 912 345-67-89. Both are the same number, +79123456789. Ten digits with no prefix are accepted too: 9123456789.',
+        'The extra eight. Forms and exports often hold +7 8 912 345 67 89, with both the country code and the 8; the extra 8 after +7 is dropped. Incomplete numbers, extra digits (an extension, say) and other countries are not recognized.',
+        'Kazakhstan. Russia and Kazakhstan share the +7 code: numbers with codes 6xx and 7xx are Kazakh (70x, 747 and 77x mobile, 71x and 72x landline). The region is found only for Russian landlines, by their ABC code; mobile numbers move between regions with their owners.',
       ],
     },
     dev: {

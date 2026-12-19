@@ -49,7 +49,15 @@ const AMOUNT_OPTIONS: Readonly<Record<string, string>> = {
 const FILE: readonly string[] = ['файл', 'файла', 'файлов']
 
 /** The functions the site shows, by TypeScript name. */
-export type EntryId = 'amountInWords' | 'amountWithVat' | 'pluralize' | 'plural'
+export type EntryId =
+  | 'amountInWords'
+  | 'amountWithVat'
+  | 'pluralize'
+  | 'plural'
+  | 'parsePhone'
+  | 'formatPhone'
+  | 'formatAsYouType'
+  | 'phoneRegion'
 
 export const catalogue: Readonly<Record<EntryId, Entry>> = {
   amountInWords: {
@@ -99,5 +107,53 @@ export const catalogue: Readonly<Record<EntryId, Entry>> = {
     anchor: 'склонение-после-чисел',
     since: { npm: '0.1.0', pypi: '0.1.0' },
     samples: [{ args: [5, FILE] }, { args: [-23, ['день', 'дня', 'дней']] }],
+  },
+  parsePhone: {
+    module: 'phone',
+    ts: 'parsePhone',
+    py: 'parse_phone',
+    options: {},
+    anchor: 'телефоны',
+    since: { npm: '0.1.0', pypi: '0.1.0' },
+    samples: [
+      { args: ['8 (912) 345-67-89'] },
+      { args: ['+7 701 123 45 67'] },
+      { args: ['+380 44 123 45 67'] },
+    ],
+  },
+  formatPhone: {
+    module: 'phone',
+    ts: 'formatPhone',
+    py: 'format_phone',
+    options: {},
+    anchor: 'телефоны',
+    since: { npm: '0.1.0', pypi: '0.1.0' },
+    samples: [
+      { args: ['79123456789', 'national'] },
+      { args: ['+7 8 912 345 67 89'] },
+      { args: ['8 495 123 45 67', 'mask'] },
+    ],
+  },
+  formatAsYouType: {
+    module: 'phone',
+    ts: 'formatAsYouType',
+    py: 'format_as_you_type',
+    options: {},
+    anchor: 'телефоны',
+    since: { npm: '0.1.0', pypi: '0.1.0' },
+    samples: [{ args: ['+7912345'] }, { args: ['89123456789'] }, { args: ['+380'] }],
+  },
+  phoneRegion: {
+    module: 'phone',
+    ts: 'phoneRegion',
+    py: 'phone_region',
+    options: {},
+    anchor: 'регион-стационарного-номера',
+    since: { npm: '0.2.0', pypi: '0.2.0' },
+    samples: [
+      { args: ['+7 (495) 123-45-67'] },
+      { args: ['8 812 123-45-67'] },
+      { args: ['+7 912 345-67-89'] },
+    ],
   },
 }

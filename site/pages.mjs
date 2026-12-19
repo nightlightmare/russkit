@@ -18,6 +18,7 @@ import {
   pluralUses,
   presetOf,
 } from './src/plural-view.ts'
+import { PHONE_EXAMPLE, STYLES, phoneUses, phoneView } from './src/phone-view.ts'
 import { AMOUNT_DEFAULTS, VAT_RATES, amountCall } from './src/view.ts'
 
 /** The Content Security Policy of every built page (docs/design/promo.md Q45). */
@@ -198,6 +199,39 @@ const bodies = {
         { id: 'out-plural', label: 'plural(n, forms)', code: true, value: results[2] },
       ])}${how(t, p.how)}${devBlockHtml(t.dev, t.copy, pluralUses(n, forms))}`
   },
+
+  // No URL or storage state: a phone number is personal data (ADR 0025).
+  phone: (t) => {
+    const p = t.phone
+    const v = phoneView(PHONE_EXAMPLE)
+    return `
+      <div class="form">${textField('phone', p.parse, PHONE_EXAMPLE, {
+        hint: p.parseHint,
+        type: 'tel',
+        inputmode: 'tel',
+        describedby: 'problem',
+      })}
+      </div>${outputList(t, p.result, [
+        { id: 'out-e164', label: p.e164, value: v.e164 },
+        { id: 'out-type', label: p.type, value: p.types[v.type] },
+        { id: 'out-country', label: p.country, value: p.countries[v.country] },
+        ...STYLES.filter((style) => style !== 'e164').map((style) => ({
+          id: `out-${style}`,
+          label: p[style],
+          value: v.formats[style],
+        })),
+        { id: 'out-region', label: p.region, value: '', hidden: true },
+      ])}
+      <h2 id="typed-title">${escape(p.typedTitle)}</h2>
+      <div class="form">${textField('typed', p.typed, '', {
+        hint: p.typedHint,
+        type: 'tel',
+        inputmode: 'tel',
+        describedby: 'typed-status',
+      })}
+        <p id="typed-status" class="hint" aria-live="polite"></p>
+      </div>${how(t, p.how)}${devBlockHtml(t.dev, t.copy, phoneUses(PHONE_EXAMPLE, ''))}`
+  },
 }
 
 /** The strings a page's script needs besides the shared ones (site/src/dom.ts `Strings`). */
@@ -206,6 +240,20 @@ const scriptStrings = {
     amount: { empty: t.amount.empty, invalid: t.amount.invalid, tooLarge: t.amount.tooLarge },
   }),
   plural: (t) => ({ plural: { empty: t.plural.empty, invalid: t.plural.invalid } }),
+  phone: (t) => {
+    const p = t.phone
+    return {
+      phone: {
+        empty: p.empty,
+        notFound: p.notFound,
+        types: p.types,
+        countries: p.countries,
+        regionUnknown: p.regionUnknown,
+        typedStatus: p.typedStatus,
+        complete: p.complete,
+      },
+    }
+  },
 }
 
 // --- The page shell ---------------------------------------------------------------------------

@@ -12,6 +12,10 @@ export interface Strings {
   /** Each tool page's own messages; a page embeds only its own. */
   amount?: Record<'empty' | 'invalid' | 'tooLarge', string>
   plural?: Record<'empty' | 'invalid', string>
+  phone?: Record<'empty' | 'notFound' | 'regionUnknown' | 'typedStatus' | 'complete', string> & {
+    types: Record<'mobile' | 'landline' | 'unknown', string>
+    countries: Record<'RU' | 'KZ', string>
+  }
 }
 
 /** Reads the strings pages.mjs embedded in the page. */

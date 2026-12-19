@@ -4,6 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { compareVersions, pageErrors, sinceErrors } from '../../scripts/check-site.mjs'
 import { BASE, LANGS, ORIGIN, PAGES, pagePath, pageUrl, type PageId } from '../../site/i18n.mjs'
 import { renderPages, sitemap } from '../../site/pages.mjs'
+// oxlint-disable-next-line import/default -- the file's text, not the module
+import phoneScript from '../../site/src/phone.ts?raw'
+// oxlint-disable-next-line import/default -- the file's text, not the module
+import phoneViewScript from '../../site/src/phone-view.ts?raw'
 import { catalogue } from '../../site/src/snippets'
 
 const OPTIONS = { version: '9.8.7', pyVersion: '6.5.4', llms: true, csp: true }
@@ -101,6 +105,16 @@ describe('renderPages', () => {
     const html = renderPages({ ...OPTIONS, csp: false, llms: false })['index.html']
     expect(html).not.toContain('Content-Security-Policy')
     expect(html).not.toContain(`href="${BASE}llms.txt">llms.txt`)
+  })
+})
+
+describe('personal data pages', () => {
+  // ADR 0025: phones and names are never put in the URL or in storage.
+  it.each([
+    ['phone.ts', phoneScript],
+    ['phone-view.ts', phoneViewScript],
+  ])('site/src/%s keeps no URL or storage state', (_name, source) => {
+    expect(source).not.toMatch(/location|history|Hash|Storage|cookie|indexedDB/)
   })
 })
 
