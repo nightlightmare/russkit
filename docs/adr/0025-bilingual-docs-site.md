@@ -76,6 +76,37 @@ yet released.
   `scripts/check-site.mjs` stays dependency-free: it reads the catalogue's `since` fields from
   `site/src/snippets.ts` with Node's type stripping, which is why that file has no imports.
 
+## Implementation notes (slice 02, issue #53)
+
+- **Error timing.** docs/design/promo.md Q10 shows an error "once the field has its full length".
+  For fields with several lengths (INN 10 or 12, OGRN 13 or OGRNIP 15) every accepted length
+  counts as full, and so does anything past the longest. A pasted 10-digit INN with a typo is
+  reported at once; while a 12-digit INN is typed, the result at 10 digits may flash as an error
+  and turns back into the hint at 11. Waiting for the longest length would hide the error of
+  every short value until the field loses focus.
+- **One developer section per page.** The requisites page has one «Для разработчиков» H2 with
+  the install lines once and an H3 per requisite group, each with one TypeScript and one Python
+  snippet. A snippet may hold several calls (`validateSnils` and `formatSnils`; the bank group's
+  three), with one import line per module.
+- **Absent fields in the snippet runner.** Python result dataclasses have every field, with
+  `None` where the TypeScript result has no key (`error` of a valid result, `kind` of an invalid
+  `validate_inn` result). The runner leaves out `None` dataclass fields and `site-snippets.mjs`
+  leaves out `undefined` keys, so both sides compare the fields that are set.
+- **Requisites stay in the inputs.** The page script reads the inputs on every `input` and
+  `blur` event and writes nothing to the URL, `localStorage` or `sessionStorage`; the fields
+  have no static `value`.
+
+## Implementation notes (slice 03, issue #54)
+
+- **Card error timing.** A card number may have 13–19 digits, but most have 16. An error shows
+  at 16 digits, past 19 or after blur, not at 13–15, so typing a 16-digit number does not flash
+  errors on the way. The other new fields have one length (OMS policy 16, VIN 17).
+- **The card snippet keeps the test number.** Q23 renders snippets from the visitor's input,
+  but the card snippet always shows `validateCard('4111 1111 1111 1111')`. A real card number
+  pasted into the field is then never copied into code by the snippet's copy button (Q14).
+- **Region names.** The info blocks show the subject code with `regionName`; a code without a
+  name (`99` of a foreign organization's INN) says so instead of leaving the row out.
+
 ## Implementation notes (slice 07, issue #58)
 
 - `site/markdown.mjs` renders the READMEs and articles with `marked`. `site/articles.mjs` reads

@@ -251,7 +251,8 @@ Terms used in code, tests, docs and issues. Russian originals are given in paren
 - **Developer block** («Для разработчиков»): the always-visible section of a tool page with the
   install lines and the matching TypeScript and Python call for the visitor's input, each with a
   copy button. Its Python snippets are run against `python/src` in CI. Its docs links point to
-  the matching heading of the Russian docs pages.
+  the matching heading of the Russian docs pages. A page with several tools (the requisites page)
+  has one block with a snippet pair per group of fields.
 - **Docs page**: `docs/` and `docs/python/`, rendered at build time from `README.md` and
   `python/README.md` (without badges and the Python maintainer section), with GitHub's heading
   ids. The English docs pages render only each README's English section.

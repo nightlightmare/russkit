@@ -22,7 +22,8 @@ import {
   pageUrl,
 } from './i18n.mjs'
 import { ENGLISH_HEADING, renderMarkdown, splitEnglish, stripReadme } from './markdown.mjs'
-import { devBlockHtml } from './src/devblock.ts'
+import { devBlockHtml, devSectionHtml } from './src/devblock.ts'
+import { GROUPS, groupCalls } from './src/requisites-view.ts'
 import { catalogue } from './src/snippets.ts'
 import { AMOUNT_DEFAULTS, VAT_RATES, amountCall } from './src/view.ts'
 
@@ -84,10 +85,10 @@ const resultBox = (t, title, text) => `
         <button type="button" class="copy" data-copy="result">${escape(t.copy)}<span class="sr-only">: ${escape(title)}</span></button>
       </section>`
 
-const how = (t, paragraphs) => `
+const how = (t, paragraphs, extra = '') => `
       <section aria-labelledby="how">
         <h2 id="how">${escape(t.howItWorks)}</h2>
-${paragraphs.map((p) => `        <p>${escape(p)}</p>`).join('\n')}
+${paragraphs.map((p) => `        <p>${escape(p)}</p>`).join('\n')}${extra}
       </section>`
 
 /** The developer block links to the Russian docs pages, the only ones with every heading. */
@@ -96,17 +97,70 @@ const DOCS_LINKS = {
   py: `${BASE}${pagePath('ru', 'docsPython')}`,
 }
 
+// --- The requisites page ----------------------------------------------------------------------
+
+/** Fields that take digits only get the numeric keyboard; a KPP may have Latin letters. */
+const NUMERIC = new Set(['inn', 'ogrn', 'snils', 'bik', 'account', 'corr', 'oms', 'card'])
+
+/** Fields with what a valid value says (`innInfo`, `ogrnInfo`, `kppInfo`) under them. */
+const INFO = new Set(['inn', 'ogrn', 'kpp'])
+
+/**
+ * One requisite: its input, the status line it is described by (the hint, then «Верно» or the
+ * error), the valid value with a copy button and, for INN, OGRN and KPP, what the value says. No
+ * `value`: the fields start empty, and the page keeps no state (ADR 0025). The card field also
+ * has a privacy note (Q14).
+ */
+const requisiteField = (t, id) => {
+  const r = t.requisites
+  const note = id === 'card'
+  return `
+        <div class="field wide">
+          <label for="${id}-input">${escape(r.labels[id])}</label>
+          <input id="${id}-input" type="text" autocomplete="off" spellcheck="false"${
+            NUMERIC.has(id) ? ' inputmode="numeric"' : ''
+          }${id === 'vin' ? ' autocapitalize="characters"' : ''} aria-describedby="${id}-status${
+            note ? ` ${id}-note` : ''
+          }" />${note ? `\n          <span class="hint" id="${id}-note">${escape(r.cardNote)}</span>` : ''}
+          <output id="${id}-status" for="${id}-input" class="status" aria-live="polite">${escape(r.hints[id])}</output>
+          <p class="value" id="${id}-box" hidden>
+            <span>${escape(r.value)}:</span> <code id="${id}-value"></code>
+            <button type="button" class="copy" data-copy="${id}-value">${escape(t.copy)}<span class="sr-only">: ${escape(r.labels[id])}</span></button>
+          </p>${INFO.has(id) ? `\n          <dl class="info" id="${id}-info" hidden></dl>` : ''}
+        </div>${id === 'vin' ? checkField('vin-check', r.vinCheck, false) : ''}`
+}
+
+/** The official FNS services for checking that an organization exists (Q11): plain links. */
+const OFFICIAL = { egrul: 'https://egrul.nalog.ru/', pb: 'https://pb.nalog.ru/' }
+
+function requisitesBody(t) {
+  const r = t.requisites
+  const sections = Object.entries(GROUPS)
+    .map(
+      ([group, fields]) => `
+      <section id="${group}" class="requisite" aria-labelledby="${group}-title">
+        <h2 id="${group}-title">${escape(r.sections[group])}</h2>
+        <div class="form">${fields.map((field) => requisiteField(t, field)).join('')}
+        </div>
+      </section>`,
+    )
+    .join('')
+  const official = `
+        <p>${escape(r.official)} <a href="${OFFICIAL.egrul}" hreflang="ru">${escape(r.egrul)}</a>, <a href="${OFFICIAL.pb}" hreflang="ru">${escape(r.pb)}</a>.</p>`
+  const groups = Object.keys(GROUPS).map((group) => ({
+    id: `dev-${group}`,
+    title: r.sections[group],
+    uses: groupCalls(group, {}).map(({ id, call }) => ({ entry: catalogue[id], call })),
+  }))
+  const more = `
+        <p>${escape(r.more)} <a href="${DOCS_LINKS.ts}#${encodeURIComponent('проверка-реквизитов')}">${escape(r.moreLink)}</a></p>`
+  return `${sections}${how(t, r.how, official)}${devSectionHtml(t.dev, t.copy, groups, DOCS_LINKS, more)}`
+}
+
 // --- Page bodies ------------------------------------------------------------------------------
 
 const bodies = {
-  index: (t, lang) => `
-      <h2>${escape(t.tools)}</h2>
-      <ul class="tools">${TOOLS.map(
-        (tool) =>
-          `\n        <li><a href="${BASE}${pagePath(lang, tool)}">${escape(t.tabs[tool])}</a> — ${escape(t.hub.items[tool])}</li>`,
-      ).join('')}
-      </ul>
-      <p class="note">${escape(t.hub.soon)}</p>`,
+  index: requisitesBody,
 
   amount: (t) => {
     const a = t.amount
@@ -265,6 +319,14 @@ function toolPage(lang, id, options) {
     copied: t.copied,
     copyFailed: t.copyFailed,
     amount: { empty: t.amount.empty, invalid: t.amount.invalid, tooLarge: t.amount.tooLarge },
+    ...(id === 'index' && {
+      requisites: {
+        hints: t.requisites.hints,
+        valid: t.requisites.valid,
+        notes: t.requisites.notes,
+        info: t.requisites.info,
+      },
+    }),
     ...(lang === 'en' && { errors: EN_ERRORS }),
   })
   return shell(
@@ -291,7 +353,7 @@ function toolPage(lang, id, options) {
       },
       assets: `
     <script type="application/json" id="strings">${strings}</script>
-    <script type="module" src="${up(path)}src/${id === 'index' ? 'main' : id}.ts"></script>`,
+    <script type="module" src="${up(path)}src/${id === 'index' ? 'requisites' : id}.ts"></script>`,
       main: `
       <p class="lead">${escape(p.lead)}</p>${bodies[id](t, lang)}
       <p class="note">${escape(t.privacy)}</p>
