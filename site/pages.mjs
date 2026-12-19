@@ -25,6 +25,18 @@ import { ENGLISH_HEADING, renderMarkdown, splitEnglish, stripReadme } from './ma
 import { devBlockHtml, devSectionHtml } from './src/devblock.ts'
 import { GROUPS, groupCalls } from './src/requisites-view.ts'
 import { catalogue } from './src/snippets.ts'
+import { units } from '../src/plural/index.ts'
+import {
+  PLURAL_DEFAULTS,
+  PRESETS,
+  formsOf,
+  parseNumber,
+  pluralResults,
+  pluralUses,
+  presetOf,
+} from './src/plural-view.ts'
+import { NAME_EXAMPLE, genderView, nameRows, nameUses } from './src/names-view.ts'
+import { PHONE_EXAMPLE, STYLES, phoneUses, phoneView } from './src/phone-view.ts'
 import { AMOUNT_DEFAULTS, VAT_RATES, amountCall } from './src/view.ts'
 
 /** The Content Security Policy of every built page (docs/design/promo.md Q45). */
@@ -49,14 +61,25 @@ const json = (value) => JSON.stringify(value).replace(/</g, '\\u003c')
 const hint = (id, text) =>
   text ? `\n          <span class="hint" id="${id}-hint">${escape(text)}</span>` : ''
 
-/** A text field with its label and an optional hint linked by `aria-describedby`. */
-export const textField = (id, label, value, { hint: hintText, inputmode, wide } = {}) => `
+/**
+ * A text field with its label and an optional hint, linked by `aria-describedby` together with
+ * the ids in `describedby` (the page's problem message).
+ */
+export const textField = (
+  id,
+  label,
+  value,
+  { hint: hintText, inputmode, wide, type = 'text', describedby } = {},
+) => {
+  const described = [hintText && `${id}-hint`, describedby].filter(Boolean).join(' ')
+  return `
         <div class="field${wide ? ' wide' : ''}">
           <label for="${id}">${escape(label)}</label>
-          <input id="${id}" type="text" value="${escape(value)}" autocomplete="off" spellcheck="false"${
+          <input id="${id}" type="${type}" value="${escape(value)}" autocomplete="off" spellcheck="false"${
             inputmode ? ` inputmode="${inputmode}"` : ''
-          }${hintText ? ` aria-describedby="${id}-hint"` : ''} />${hint(id, hintText)}
+          }${described ? ` aria-describedby="${described}"` : ''} />${hint(id, hintText)}
         </div>`
+}
 
 /** A select with its label; `options` are `[value, text]` pairs. */
 export const selectField = (id, label, value, options) => `
@@ -83,6 +106,29 @@ const resultBox = (t, title, text) => `
         <h2 id="result-title">${escape(title)}</h2>
         <output id="result" for="amount" aria-live="polite">${escape(text)}</output>
         <button type="button" class="copy" data-copy="result">${escape(t.copy)}<span class="sr-only">: ${escape(title)}</span></button>
+      </section>`
+
+/**
+ * Several results, each labelled and with a copy button, in one `aria-live` region that also
+ * holds the `#problem` message. Rows: `{ id, label, value, code, hidden }`; a `code` label is
+ * shown as code, a `hidden` row (its id + `-row`) is shown by the page script when it applies.
+ */
+const outputList = (t, title, rows, problem = '') => `
+      <section class="result" aria-labelledby="result-title">
+        <h2 id="result-title">${escape(title)}</h2>
+        <div aria-live="polite">
+          <p id="problem" class="problem">${escape(problem)}</p>
+          <dl class="outputs">${rows
+            .map(
+              ({ id, label, value, code, hidden }) => `
+            <div id="${id}-row"${hidden ? ' hidden' : ''}>
+              <dt>${code ? `<code>${escape(label)}</code>` : escape(label)}</dt>
+              <dd><span id="${id}">${escape(value)}</span> <button type="button" class="copy" data-copy="${id}">${escape(t.copy)}<span class="sr-only">: ${escape(label)}</span></button></dd>
+            </div>`,
+            )
+            .join('')}
+          </dl>
+        </div>
       </section>`
 
 const how = (t, paragraphs, extra = '') => `
@@ -194,6 +240,162 @@ const bodies = {
       )}
       </div>${resultBox(t, a.result, amountInWords(d.amount))}
       <p class="note">${escape(a.note)}</p>${how(t, a.how)}${devBlockHtml(t.dev, t.copy, catalogue[id], call, DOCS_LINKS)}`
+  },
+
+  plural: (t) => {
+    const p = t.plural
+    const d = PLURAL_DEFAULTS
+    const forms = formsOf(d)
+    const n = parseNumber(d.n)
+    const results = pluralResults(n, forms)
+    return `
+      <div class="form">${textField('n', p.number, d.n, {
+        hint: p.numberHint,
+        describedby: 'problem',
+      })}${selectField('preset', p.preset, presetOf(forms), [
+        ['', p.presetNone],
+        ...PRESETS.map((key) => [key, units[key].join(', ')]),
+      ])}
+        <fieldset class="wide">
+          <legend>${escape(p.forms)}</legend>
+          <div class="form-row">${textField('one', p.one, d.one)}${textField('few', p.few, d.few)}${textField(
+            'many',
+            p.many,
+            d.many,
+          )}
+          </div>
+        </fieldset>
+      </div>${outputList(t, p.result, [
+        { id: 'out-pluralize', label: 'pluralize(n, forms)', code: true, value: results[0] },
+        {
+          id: 'out-format',
+          label: 'pluralize(n, forms, { format: true })',
+          code: true,
+          value: results[1],
+        },
+        { id: 'out-plural', label: 'plural(n, forms)', code: true, value: results[2] },
+      ])}${how(t, p.how)}${devSectionHtml(t.dev, t.copy, [{ id: 'code', uses: pluralUses(n, forms) }], DOCS_LINKS)}`
+  },
+
+  // No URL or storage state: a phone number is personal data (ADR 0025).
+  phone: (t) => {
+    const p = t.phone
+    const v = phoneView(PHONE_EXAMPLE)
+    return `
+      <div class="form">${textField('phone', p.parse, PHONE_EXAMPLE, {
+        hint: p.parseHint,
+        type: 'tel',
+        inputmode: 'tel',
+        describedby: 'problem',
+      })}
+      </div>${outputList(t, p.result, [
+        { id: 'out-e164', label: p.e164, value: v.e164 },
+        { id: 'out-type', label: p.type, value: p.types[v.type] },
+        { id: 'out-country', label: p.country, value: p.countries[v.country] },
+        ...STYLES.filter((style) => style !== 'e164').map((style) => ({
+          id: `out-${style}`,
+          label: p[style],
+          value: v.formats[style],
+        })),
+        { id: 'out-region', label: p.region, value: '', hidden: true },
+      ])}
+      <h2 id="typed-title">${escape(p.typedTitle)}</h2>
+      <div class="form">${textField('typed', p.typed, '', {
+        hint: p.typedHint,
+        type: 'tel',
+        inputmode: 'tel',
+        describedby: 'typed-status',
+      })}
+        <p id="typed-status" class="hint" aria-live="polite"></p>
+      </div>${how(t, p.how)}${devSectionHtml(t.dev, t.copy, [{ id: 'code', uses: phoneUses(PHONE_EXAMPLE, '') }], DOCS_LINKS)}`
+  },
+
+  // No URL or storage state: a name is personal data (ADR 0025).
+  names: (t) => {
+    const p = t.names
+    const d = NAME_EXAMPLE
+    const rows = nameRows(d, 'auto')
+    const g = genderView(d, 'auto')
+    return `
+      <div class="form">${textField('last', p.last, d.last)}${textField(
+        'first',
+        p.first,
+        d.first,
+      )}${textField('middle', p.middle, d.middle)}${selectField('gender', p.gender, 'auto', [
+        ['auto', p.genderAuto],
+        ['m', p.genderMale],
+        ['f', p.genderFemale],
+      ])}
+      </div>
+      <p id="gender-status" class="status" aria-live="polite">${escape(
+        `${p.detected}: ${g.gender === 'f' ? p.female : p.male}`,
+      )}</p>
+      <table class="cases">
+        <caption>${escape(p.caption)}</caption>
+        <thead>
+          <tr><th scope="col">${escape(p.caseHead)}</th><th scope="col">${escape(p.nameHead)}</th><th scope="col"><span class="sr-only">${escape(p.copyHead)}</span></th></tr>
+        </thead>
+        <tbody>${rows
+          .map(
+            (row) => `
+          <tr>
+            <th scope="row">${escape(p.cases[row.case])}</th>
+            <td id="case-${row.case}">${escape(row.text)}</td>
+            <td><button type="button" class="copy" data-copy="case-${row.case}">${escape(t.copy)}<span class="sr-only">: ${escape(p.cases[row.case])}</span></button></td>
+          </tr>`,
+          )
+          .join('')}
+        </tbody>
+      </table>
+      <p class="note">${escape(p.note)}</p>${how(t, p.how)}${devSectionHtml(
+        t.dev,
+        t.copy,
+        [{ id: 'code', uses: nameUses(d, 'auto') }],
+        DOCS_LINKS,
+      )}`
+  },
+}
+
+/** The strings a page's script needs besides the shared ones (site/src/dom.ts `Strings`). */
+const scriptStrings = {
+  index: (t) => ({
+    requisites: {
+      hints: t.requisites.hints,
+      valid: t.requisites.valid,
+      notes: t.requisites.notes,
+      info: t.requisites.info,
+    },
+  }),
+  amount: (t) => ({
+    amount: { empty: t.amount.empty, invalid: t.amount.invalid, tooLarge: t.amount.tooLarge },
+  }),
+  plural: (t) => ({ plural: { empty: t.plural.empty, invalid: t.plural.invalid } }),
+  phone: (t) => {
+    const p = t.phone
+    return {
+      phone: {
+        empty: p.empty,
+        notFound: p.notFound,
+        types: p.types,
+        countries: p.countries,
+        regionUnknown: p.regionUnknown,
+        typedStatus: p.typedStatus,
+        complete: p.complete,
+      },
+    }
+  },
+  names: (t) => {
+    const p = t.names
+    return {
+      names: {
+        detected: p.detected,
+        chosen: p.chosen,
+        male: p.male,
+        female: p.female,
+        undetermined: p.undetermined,
+        empty: p.empty,
+      },
+    }
   },
 }
 
@@ -318,15 +520,7 @@ function toolPage(lang, id, options) {
     lang,
     copied: t.copied,
     copyFailed: t.copyFailed,
-    amount: { empty: t.amount.empty, invalid: t.amount.invalid, tooLarge: t.amount.tooLarge },
-    ...(id === 'index' && {
-      requisites: {
-        hints: t.requisites.hints,
-        valid: t.requisites.valid,
-        notes: t.requisites.notes,
-        info: t.requisites.info,
-      },
-    }),
+    ...scriptStrings[id](t),
     ...(lang === 'en' && { errors: EN_ERRORS }),
   })
   return shell(

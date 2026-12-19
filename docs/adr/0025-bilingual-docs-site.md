@@ -123,3 +123,23 @@ yet released.
   indexes are `hreflang` alternates only when both exist. An article's `translation` must name
   an existing article in the other language, and its body must not have an H1 (the title is the
   H1); either fails the build.
+
+## Implementation notes (tool pages, issues #55–#57)
+
+- A snippet value can be an array or an object: plural forms and a full name. The renderers write
+  an array as a Python tuple (`Forms` is a tuple type) and an object as a dict with the same keys,
+  which is what `decline_name` takes and returns.
+- A page can show several calls in its developer block (the plurals page shows `pluralize`, with
+  and without `format`, and `plural`). The block writes one import line per module, then the calls;
+  the docs link goes to the section of the first call.
+- Each page embeds only the messages its own script uses, besides the shared ones.
+- The phone page's as-you-type field keeps the caret after the same national digit: formatting
+  the text before the caret gives a prefix of the new value (the library writes separators only
+  before a digit). When an edit removes only a separator, the digit next to it is removed as
+  well, so Backspace and Delete always change the number. The script rewrites the value, which
+  screen readers do not read back, so a polite status region announces it once typing pauses.
+- The names table is not an `aria-live` region: each keystroke would announce six rows. The
+  gender line is the live region; the table has a `<caption>` and `<th scope>` headers for
+  reading it on demand.
+- The phone and names pages keep no state in the URL or in storage; a test reads their scripts'
+  source and fails on `location`, `history`, the hash helpers or storage APIs.

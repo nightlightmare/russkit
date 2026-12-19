@@ -5,7 +5,9 @@ export const BASE: string
 export const REPO: string
 export const LANGS: readonly ['ru', 'en']
 export type Lang = (typeof LANGS)[number]
-export const PAGES: Readonly<Record<'index' | 'amount' | 'docs' | 'docsPython', string>>
+export const PAGES: Readonly<
+  Record<'index' | 'amount' | 'plural' | 'phone' | 'names' | 'docs' | 'docsPython', string>
+>
 export type PageId = keyof typeof PAGES
 export const DOCS: Readonly<Record<'docs' | 'docsPython', string>>
 export const TOOLS: readonly PageId[]

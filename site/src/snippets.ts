@@ -3,8 +3,17 @@
 // Plain data with no imports: scripts/check-site.mjs reads it with Node's type stripping for the
 // `since` gate, scripts/site-snippets.mjs renders the samples for the Python runner.
 
-/** A value an argument or an option can take in a snippet. */
-export type Value = string | number | boolean | null
+/**
+ * A value an argument or an option can take in a snippet. Arrays are written as Python tuples
+ * (plural forms), objects as dicts with the same keys (a full name).
+ */
+export type Value =
+  | string
+  | number
+  | boolean
+  | null
+  | readonly Value[]
+  | { readonly [key: string]: Value }
 
 /** One call: positional arguments and options (TypeScript names). */
 export interface Call {
@@ -60,6 +69,8 @@ const requisite = (
 const INFO = 'регион-и-тип-по-инн-огрн-и-кпп'
 const LUHN = 'полис-омс-банковская-карта-и-кио'
 
+const FILE: readonly string[] = ['файл', 'файла', 'файлов']
+
 /** The functions the site shows, by TypeScript name. */
 export type EntryId =
   | 'amountInWords'
@@ -79,6 +90,14 @@ export type EntryId =
   | 'validateOmsPolicy'
   | 'validateCard'
   | 'validateVin'
+  | 'pluralize'
+  | 'plural'
+  | 'parsePhone'
+  | 'formatPhone'
+  | 'formatAsYouType'
+  | 'phoneRegion'
+  | 'declineName'
+  | 'detectGender'
 
 export const catalogue: Readonly<Record<EntryId, Entry>> = {
   amountInWords: {
@@ -170,5 +189,99 @@ export const catalogue: Readonly<Record<EntryId, Entry>> = {
       { args: ['XTA21099043583142'], options: { checkDigit: true } },
       { args: ['1M8GDM9AXKP042788'], options: { checkDigit: true } },
     ],
+  },
+
+  // The plurals, phone and full-name declension pages.
+  pluralize: {
+    module: 'plural',
+    ts: 'pluralize',
+    py: 'pluralize',
+    options: { format: 'format', hideNumber: 'hide_number' },
+    anchor: 'склонение-после-чисел',
+    since: { npm: '0.1.0', pypi: '0.1.0' },
+    samples: [
+      { args: [12, FILE] },
+      { args: [1.5, FILE] },
+      { args: [1234, FILE], options: { format: true } },
+    ],
+  },
+  plural: {
+    module: 'plural',
+    ts: 'plural',
+    py: 'plural',
+    options: {},
+    anchor: 'склонение-после-чисел',
+    since: { npm: '0.1.0', pypi: '0.1.0' },
+    samples: [{ args: [5, FILE] }, { args: [-23, ['день', 'дня', 'дней']] }],
+  },
+  parsePhone: {
+    module: 'phone',
+    ts: 'parsePhone',
+    py: 'parse_phone',
+    options: {},
+    anchor: 'телефоны',
+    since: { npm: '0.1.0', pypi: '0.1.0' },
+    samples: [
+      { args: ['8 (912) 345-67-89'] },
+      { args: ['+7 701 123 45 67'] },
+      { args: ['+380 44 123 45 67'] },
+    ],
+  },
+  formatPhone: {
+    module: 'phone',
+    ts: 'formatPhone',
+    py: 'format_phone',
+    options: {},
+    anchor: 'телефоны',
+    since: { npm: '0.1.0', pypi: '0.1.0' },
+    samples: [
+      { args: ['79123456789', 'national'] },
+      { args: ['+7 8 912 345 67 89'] },
+      { args: ['8 495 123 45 67', 'mask'] },
+    ],
+  },
+  formatAsYouType: {
+    module: 'phone',
+    ts: 'formatAsYouType',
+    py: 'format_as_you_type',
+    options: {},
+    anchor: 'телефоны',
+    since: { npm: '0.1.0', pypi: '0.1.0' },
+    samples: [{ args: ['+7912345'] }, { args: ['89123456789'] }, { args: ['+380'] }],
+  },
+  phoneRegion: {
+    module: 'phone',
+    ts: 'phoneRegion',
+    py: 'phone_region',
+    options: {},
+    anchor: 'регион-стационарного-номера',
+    since: { npm: '0.2.0', pypi: '0.2.0' },
+    samples: [
+      { args: ['+7 (495) 123-45-67'] },
+      { args: ['8 812 123-45-67'] },
+      { args: ['+7 912 345-67-89'] },
+    ],
+  },
+  declineName: {
+    module: 'names',
+    ts: 'declineName',
+    py: 'decline_name',
+    options: { gender: 'gender' },
+    anchor: 'склонение-фио',
+    since: { npm: '0.3.0', pypi: '0.3.0' },
+    samples: [
+      { args: [{ last: 'Иванов', first: 'Иван', middle: 'Иванович' }, 'dative'] },
+      { args: [{ last: 'Шмидт' }, 'genitive'], options: { gender: 'm' } },
+      { args: [{ last: 'Мамедов', first: 'Ахмед', middle: 'Гусейн оглы' }, 'instrumental'] },
+    ],
+  },
+  detectGender: {
+    module: 'names',
+    ts: 'detectGender',
+    py: 'detect_gender',
+    options: {},
+    anchor: 'склонение-фио',
+    since: { npm: '0.3.0', pypi: '0.3.0' },
+    samples: [{ args: [{ last: 'Иванова' }] }, { args: [{ first: 'Женя' }] }],
   },
 }

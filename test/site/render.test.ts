@@ -84,6 +84,44 @@ describe('calls', () => {
     `)
   })
 
+  it('writes arrays as Python tuples and objects as dicts', () => {
+    const entry = catalogue.pluralize
+    const call = { args: [2, ['a', 'b'], ['x'], [], { last: 'Ёж', n: 1 }, {}] }
+    expect(tsCall(entry, call)).toMatchInlineSnapshot(
+      `"pluralize(2, ['a', 'b'], ['x'], [], { last: 'Ёж', n: 1 }, {})"`,
+    )
+    expect(pyCall(entry, call)).toMatchInlineSnapshot(
+      `"pluralize(2, ("a", "b"), ("x",), (), {"last": "Ёж", "n": 1}, {})"`,
+    )
+  })
+
+  it('groups the imports of several calls by module', () => {
+    const uses = [
+      { entry: catalogue.amountInWords, call: { args: ['1'] } },
+      { entry: catalogue.plural, call: { args: [1, ['a', 'b', 'c']] } },
+      { entry: catalogue.amountWithVat, call: { args: ['2'], options: { rate: 22 } } },
+      { entry: catalogue.amountInWords, call: { args: ['3'] } },
+    ]
+    expect(tsCode(uses)).toMatchInlineSnapshot(`
+      "import { amountInWords, amountWithVat } from 'russkit/words'
+      import { plural } from 'russkit/plural'
+
+      amountInWords('1')
+      plural(1, ['a', 'b', 'c'])
+      amountWithVat('2', { rate: 22 })
+      amountInWords('3')"
+    `)
+    expect(pyCode(uses)).toMatchInlineSnapshot(`
+      "from russkit.words import amount_in_words, amount_with_vat
+      from russkit.plural import plural
+
+      amount_in_words("1")
+      plural(1, ("a", "b", "c"))
+      amount_with_vat("2", rate=22)
+      amount_in_words("3")"
+    `)
+  })
+
   it('rejects an option without a Python name', () => {
     const entry: Entry = { ...catalogue.amountInWords, options: {} }
     expect(() => pyCall(entry, { args: ['1'], options: { minor: 'words' } })).toThrow(

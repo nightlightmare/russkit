@@ -155,6 +155,23 @@ h3 {
   grid-column: 1 / -1;
 }
 
+fieldset {
+  margin: 0;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+fieldset.wide {
+  grid-column: 1 / -1;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px 16px;
+}
+
 .check {
   display: flex;
   align-items: center;
@@ -233,6 +250,76 @@ button.copied {
 
 .result output.problem {
   color: var(--bad);
+}
+
+.problem {
+  color: var(--bad);
+}
+
+.problem:empty {
+  display: none;
+}
+
+.outputs {
+  margin: 0;
+}
+
+.outputs > div {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.outputs > div:first-child {
+  border-top: 0;
+}
+
+.outputs dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.outputs dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 2px 0 0;
+  font-size: 1.1rem;
+}
+
+/* The names page's gender line (the requisites page's .status is an <output> under a field). */
+p.status {
+  margin: 16px 0 8px;
+  color: inherit;
+}
+
+.cases {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cases caption {
+  text-align: left;
+  font-weight: 700;
+  padding-bottom: 8px;
+}
+
+.cases th,
+.cases td {
+  padding: 8px;
+  text-align: left;
+  vertical-align: middle;
+  border-top: 1px solid var(--line);
+}
+
+.cases tbody th {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.cases td:last-child {
+  width: 1%;
+  white-space: nowrap;
 }
 
 /* The requisites page: a status line and the valid value under each field. */

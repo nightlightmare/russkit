@@ -10,7 +10,14 @@ export interface Strings {
   copyFailed: string
   /** English texts for requisites error codes; only English pages have them. */
   errors?: Record<string, string>
-  amount: Record<'empty' | 'invalid' | 'tooLarge', string>
+  /** Each tool page's own messages; a page embeds only its own. */
+  amount?: Record<'empty' | 'invalid' | 'tooLarge', string>
+  plural?: Record<'empty' | 'invalid', string>
+  phone?: Record<'empty' | 'notFound' | 'regionUnknown' | 'typedStatus' | 'complete', string> & {
+    types: Record<'mobile' | 'landline' | 'unknown', string>
+    countries: Record<'RU' | 'KZ', string>
+  }
+  names?: Record<'detected' | 'chosen' | 'male' | 'female' | 'undetermined' | 'empty', string>
   /** The requisites page's status texts; only that page has them. */
   requisites?: Omit<StatusTexts, 'errors'> & { info: InfoTexts }
 }

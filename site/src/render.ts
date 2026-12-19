@@ -22,19 +22,30 @@ export function pyString(text: string): string {
   return `"${body.replace(INVISIBLE, (c) => SHORT[c] ?? hex(c))}"`
 }
 
-const tsValue = (value: Value): string =>
-  typeof value === 'string' ? tsString(value) : String(value)
+/** A TypeScript value: arrays as `['a', 'b']`, objects as `{ key: 'a' }`. */
+function tsValue(value: Value): string {
+  if (typeof value === 'string') return tsString(value)
+  if (Array.isArray(value)) return `[${value.map(tsValue).join(', ')}]`
+  if (value && typeof value === 'object') {
+    const fields = Object.entries(value).map(([key, v]) => `${key}: ${tsValue(v)}`)
+    return fields.length ? `{ ${fields.join(', ')} }` : '{}'
+  }
+  return String(value)
+}
 
-const pyValue = (value: Value): string =>
-  typeof value === 'string'
-    ? pyString(value)
-    : value === null
-      ? 'None'
-      : typeof value === 'boolean'
-        ? value
-          ? 'True'
-          : 'False'
-        : String(value)
+/** A Python value: arrays as tuples (`("a", "b")`, as `Forms` is typed), objects as dicts. */
+function pyValue(value: Value): string {
+  if (typeof value === 'string') return pyString(value)
+  if (value === null) return 'None'
+  if (typeof value === 'boolean') return value ? 'True' : 'False'
+  if (Array.isArray(value))
+    return `(${value.map(pyValue).join(', ')}${value.length === 1 ? ',' : ''})`
+  if (typeof value === 'object')
+    return `{${Object.entries(value)
+      .map(([key, v]) => `${pyString(key)}: ${pyValue(v)}`)
+      .join(', ')}}`
+  return String(value)
+}
 
 const defined = (options: Call['options']): [string, Value][] =>
   Object.entries(options ?? {}).filter((entry): entry is [string, Value] => entry[1] !== undefined)

@@ -31,7 +31,7 @@ function render(): void {
   } catch (error) {
     const problem = amountProblem(state.amount, error)
     // An empty field is not an error yet: the message only asks for an amount.
-    showResult(result, field, { ok: problem === 'empty', text: t.amount[problem] })
+    showResult(result, field, { ok: problem === 'empty', text: t.amount![problem] })
   }
 }
 

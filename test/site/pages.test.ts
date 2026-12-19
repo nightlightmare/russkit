@@ -4,6 +4,14 @@ import { describe, expect, it } from 'vitest'
 import { compareVersions, pageErrors, sinceErrors } from '../../scripts/check-site.mjs'
 import { BASE, LANGS, ORIGIN, PAGES, pagePath, pageUrl, type PageId } from '../../site/i18n.mjs'
 import { renderPages, sitemap } from '../../site/pages.mjs'
+// oxlint-disable-next-line import/default -- the file's text, not the module
+import namesScript from '../../site/src/names.ts?raw'
+// oxlint-disable-next-line import/default -- the file's text, not the module
+import namesViewScript from '../../site/src/names-view.ts?raw'
+// oxlint-disable-next-line import/default -- the file's text, not the module
+import phoneScript from '../../site/src/phone.ts?raw'
+// oxlint-disable-next-line import/default -- the file's text, not the module
+import phoneViewScript from '../../site/src/phone-view.ts?raw'
 import { catalogue } from '../../site/src/snippets'
 
 const OPTIONS = { version: '9.8.7', pyVersion: '6.5.4', llms: true, csp: true }
@@ -71,6 +79,29 @@ describe('renderPages', () => {
     expect(html).toContain('<h2 id="dev">Для разработчиков</h2>')
   })
 
+  it('writes the default example into the plurals page and its developer block', () => {
+    const html = read('sklonenie-posle-chisel/index.html')
+    expect(html).toContain('<h1>Склонение слов после чисел онлайн</h1>')
+    expect(html).toContain('<span id="out-pluralize">1234 файла</span>')
+    expect(html).toContain(`<span id="out-format">1${String.fromCharCode(0xa0)}234 файла</span>`)
+    expect(html).toContain('<span id="out-plural">файла</span>')
+    expect(html).toContain('<label for="one">для 1</label>')
+    expect(html).toContain('pluralize(1234, [&#39;файл&#39;, &#39;файла&#39;, &#39;файлов&#39;])')
+    expect(html).toContain(
+      'pluralize(1234, (&quot;файл&quot;, &quot;файла&quot;, &quot;файлов&quot;))',
+    )
+    expect(html).toContain('aria-describedby="n-hint problem"')
+    expect(read('en/sklonenie-posle-chisel/index.html')).toContain(
+      '<h1>Russian plural forms after numbers</h1>',
+    )
+  })
+
+  it("embeds only the page's own script strings", () => {
+    expect(read('sklonenie-posle-chisel/index.html')).toContain('"plural":{"empty":"Введите число"')
+    expect(read('sklonenie-posle-chisel/index.html')).not.toContain('"amount":{')
+    expect(read('summa-propisyu/index.html')).toContain('"amount":{"empty":"Введите сумму"')
+  })
+
   it('makes the root page the requisites checker in both languages', () => {
     const ru = read('index.html')
     const en = read('en/index.html')
@@ -126,6 +157,18 @@ describe('renderPages', () => {
     const html = renderPages({ ...OPTIONS, csp: false, llms: false })['index.html']
     expect(html).not.toContain('Content-Security-Policy')
     expect(html).not.toContain(`href="${BASE}llms.txt">llms.txt`)
+  })
+})
+
+describe('personal data pages', () => {
+  // ADR 0025: phones and names are never put in the URL or in storage.
+  it.each([
+    ['phone.ts', phoneScript],
+    ['phone-view.ts', phoneViewScript],
+    ['names.ts', namesScript],
+    ['names-view.ts', namesViewScript],
+  ])('site/src/%s keeps no URL or storage state', (_name, source) => {
+    expect(source).not.toMatch(/location|history|Hash|Storage|cookie|indexedDB/)
   })
 })
 
