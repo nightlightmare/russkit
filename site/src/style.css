@@ -271,6 +271,25 @@ button.copied {
   font: 1rem var(--mono);
 }
 
+.info {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  margin: 0;
+}
+
+.info[hidden] {
+  display: none;
+}
+
+.info dt {
+  color: var(--muted);
+}
+
+.info dd {
+  margin: 0;
+}
+
 .code {
   display: flex;
   align-items: flex-start;

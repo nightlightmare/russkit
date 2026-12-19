@@ -6,9 +6,14 @@ import {
   EXAMPLES,
   FIELDS,
   type FieldId,
+  type FieldContext,
   type FieldView,
   fieldView,
+  GROUPS,
+  type GroupId,
   groupCalls,
+  type InfoTexts,
+  infoRows,
   isComplete,
   ogrnEntry,
   statusText,
@@ -20,7 +25,7 @@ import { messages, type RequisitesError } from '../../src/requisites'
 const BIK = '044525225'
 const typing = { blurred: false, bik: BIK }
 const blurred = { blurred: true, bik: BIK }
-const view = (field: FieldId, value: string, context = typing): FieldView =>
+const view = (field: FieldId, value: string, context: FieldContext = typing): FieldView =>
   fieldView(field, value, context)
 
 /** `value` with digit `i` changed to the next digit. */
@@ -182,7 +187,10 @@ describe('statusText', () => {
 
 describe('groupCalls', () => {
   it('shows the README examples for empty fields', () => {
-    expect(groupCalls('inn', {})).toEqual([{ id: 'validateInn', call: { args: [EXAMPLES.inn] } }])
+    expect(groupCalls('inn', {})).toEqual([
+      { id: 'validateInn', call: { args: [EXAMPLES.inn] } },
+      { id: 'innInfo', call: { args: [EXAMPLES.inn] } },
+    ])
     expect(groupCalls('bank', { bik: ' ' })).toEqual([
       { id: 'validateBik', call: { args: [BIK] } },
       { id: 'validateAccount', call: { args: [EXAMPLES.account, BIK] } },
@@ -207,7 +215,131 @@ describe('groupCalls', () => {
   })
 
   it('calls only catalogue entries', () => {
-    for (const group of ['inn', 'kpp', 'ogrn', 'snils', 'bank'] as const)
-      for (const { id } of groupCalls(group, {})) expect(catalogue[id]).toBeDefined()
+    for (const group of Object.keys(GROUPS) as GroupId[])
+      for (const checkDigit of [false, true])
+        for (const { id } of groupCalls(group, {}, checkDigit)) expect(catalogue[id]).toBeDefined()
+  })
+
+  it('adds the info call after the validator for INN, OGRN and KPP', () => {
+    expect(groupCalls('ogrn', { ogrn: '304500116000157' }).map(({ id }) => id)).toEqual([
+      'validateOgrnip',
+      'ogrnInfo',
+    ])
+    expect(groupCalls('kpp', { kpp: '773651001' })[1]).toEqual({
+      id: 'kppInfo',
+      call: { args: ['773651001'] },
+    })
+  })
+
+  it('passes checkDigit to validateVin only when the box is checked', () => {
+    expect(groupCalls('vin', { vin: 'xta' })).toEqual([
+      { id: 'validateVin', call: { args: ['xta'] } },
+    ])
+    expect(groupCalls('vin', {}, true)).toEqual([
+      { id: 'validateVin', call: { args: [EXAMPLES.vin], options: { checkDigit: true } } },
+    ])
+  })
+
+  it('never puts the typed card number into the snippet', () => {
+    expect(groupCalls('card', { card: '5555 5555 5555 4444' })).toEqual([
+      { id: 'validateCard', call: { args: [EXAMPLES.card] } },
+    ])
+  })
+})
+
+// Issue #54: OMS policy, card, VIN and the info blocks, with the README examples.
+describe('OMS policy, card and VIN', () => {
+  it('accepts the README values and rejects one changed digit', () => {
+    expect(view('oms', '7700 0000 0000 0008')).toEqual({
+      state: 'valid',
+      value: '7700000000000008',
+    })
+    expect(view('oms', '7700000000000009')).toEqual({ state: 'invalid', error: 'checksum' })
+    expect(view('card', '4111 1111 1111 1111')).toEqual({
+      state: 'valid',
+      value: '4111111111111111',
+    })
+    expect(view('card', '4111 1111 1111 1112')).toEqual({ state: 'invalid', error: 'checksum' })
+    expect(view('card', '3782 822463 10005')).toEqual({ state: 'valid', value: '378282246310005' })
+  })
+
+  it('waits for 16 card digits, or a blur, before an error', () => {
+    expect(view('card', '4111 1111 1111 1')).toEqual({ state: 'hint' })
+    expect(view('card', '4111 1111 1111 1', blurred)).toEqual({
+      state: 'invalid',
+      error: 'checksum',
+    })
+    expect(isComplete('card', 16)).toBe(true)
+    expect(isComplete('card', 17)).toBe(false)
+    expect(isComplete('card', 20)).toBe(true)
+  })
+
+  it('checks the VIN check digit only when asked', () => {
+    const russian = 'XTA21099043583142'
+    expect(view('vin', 'xta 21099-043583142')).toEqual({ state: 'valid', value: russian })
+    expect(view('vin', 'ХТА21099043583142')).toEqual({ state: 'valid', value: russian })
+    expect(view('vin', russian, { ...typing, checkDigit: true })).toEqual({
+      state: 'invalid',
+      error: 'checksum',
+    })
+    expect(view('vin', '1M8GDM9AXKP042788', { ...typing, checkDigit: true })).toEqual({
+      state: 'valid',
+      value: '1M8GDM9AXKP042788',
+    })
+    expect(view('vin', 'XTA21099O43583142')).toEqual({ state: 'invalid', error: 'wrong_format' })
+    expect(view('vin', 'XTA2109904358314')).toEqual({ state: 'hint' })
+    expect(view('vin', 'XTA2109904358314', blurred)).toEqual({
+      state: 'invalid',
+      error: 'wrong_format',
+    })
+  })
+})
+
+const info = (lang: 'ru' | 'en'): InfoTexts =>
+  (STRINGS[lang].requisites as unknown as { info: InfoTexts }).info
+
+describe('infoRows', () => {
+  it('reads innInfo: legal, region 77 «г. Москва», tax office 7707', () => {
+    expect(infoRows('inn', '7707083893', info('ru'))).toEqual([
+      ['Тип', 'юридическое лицо'],
+      ['Регион', '77 — г. Москва'],
+      ['Код налоговой инспекции', '7707'],
+      ['Иностранная организация', 'нет'],
+    ])
+    expect(infoRows('inn', '9909123454', info('en'))).toEqual([
+      ['Kind', 'legal entity'],
+      ['Region', '99 — not a federal subject code'],
+      ['Tax office code', '9909'],
+      ['Foreign organization', 'yes'],
+    ])
+  })
+
+  it('reads ogrnInfo: the kind, the year and the region', () => {
+    expect(infoRows('ogrn', '1027700132195', info('ru'))).toEqual([
+      ['Тип', 'юридическое лицо'],
+      ['Год регистрации', '2002'],
+      ['Регион', '77 — г. Москва'],
+    ])
+    expect(infoRows('ogrn', '304500116000157', info('en'))).toEqual([
+      ['Kind', 'sole proprietor'],
+      ['Registration year', '2004'],
+      ['Region', '50 — Московская область'],
+    ])
+    expect(infoRows('ogrn', '2107700123452', info('ru'))).toEqual([])
+  })
+
+  it('reads kppInfo: region, tax office, reason and foreign', () => {
+    expect(infoRows('kpp', '773651001', info('ru'))).toEqual([
+      ['Регион', '77 — г. Москва'],
+      ['Код налоговой инспекции', '7736'],
+      ['Причина постановки на учёт', '51'],
+      ['Иностранная организация', 'да'],
+    ])
+  })
+
+  it('has nothing for invalid values and for the other fields', () => {
+    expect(infoRows('inn', '7707083894', info('ru'))).toEqual([])
+    expect(infoRows('kpp', '773600001', info('ru'))).toEqual([])
+    expect(infoRows('snils', EXAMPLES.snils, info('ru'))).toEqual([])
   })
 })

@@ -79,14 +79,22 @@ describe('renderPages', () => {
       '<h1>Validate a Russian INN, OGRN, SNILS, KPP, BIK and bank account online</h1>',
     )
     for (const html of [ru, en]) {
-      for (const id of ['inn', 'kpp', 'ogrn', 'snils', 'bank'])
+      for (const id of ['inn', 'kpp', 'ogrn', 'snils', 'bank', 'oms', 'card', 'vin'])
         expect(html).toContain(`<section id="${id}" class="requisite"`)
-      for (const field of ['inn', 'kpp', 'ogrn', 'snils', 'bik', 'account', 'corr'])
+      for (const field of ['inn', 'kpp', 'ogrn', 'snils', 'bik', 'account', 'corr', 'oms', 'vin'])
         expect(html).toContain(`aria-describedby="${field}-status"`)
+      expect(html).toMatch(
+        /<input id="card-input" type="text" autocomplete="off" spellcheck="false" inputmode="numeric" aria-describedby="card-status card-note" \/>/,
+      )
+      expect(html).toContain('<input id="vin-check" type="checkbox" />')
+      for (const field of ['inn', 'ogrn', 'kpp'])
+        expect(html).toContain(`<dl class="info" id="${field}-info" hidden></dl>`)
       expect(html).toContain('href="https://egrul.nalog.ru/"')
       expect(html).toContain('href="https://pb.nalog.ru/"')
       expect(html).toMatch(/<script type="module" src="(\.\.\/)*src\/requisites\.ts">/)
     }
+    expect(ru).toContain('Номер не покидает браузер; для проверки достаточно тестового номера')
+    expect(ru).toContain('Проверить контрольный знак (VIN для Северной Америки)')
     expect(ru).toContain('Введите 10 или 12 цифр')
     expect(en).toContain('Enter 10 or 12 digits')
   })

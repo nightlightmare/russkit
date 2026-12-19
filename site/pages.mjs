@@ -78,27 +78,34 @@ ${paragraphs.map((p) => `        <p>${escape(p)}</p>`).join('\n')}${extra}
 // --- The requisites page ----------------------------------------------------------------------
 
 /** Fields that take digits only get the numeric keyboard; a KPP may have Latin letters. */
-const NUMERIC = new Set(['inn', 'ogrn', 'snils', 'bik', 'account', 'corr'])
+const NUMERIC = new Set(['inn', 'ogrn', 'snils', 'bik', 'account', 'corr', 'oms', 'card'])
+
+/** Fields with what a valid value says (`innInfo`, `ogrnInfo`, `kppInfo`) under them. */
+const INFO = new Set(['inn', 'ogrn', 'kpp'])
 
 /**
  * One requisite: its input, the status line it is described by (the hint, then «Верно» or the
- * error), and the valid value with a copy button. No `value`: the fields start empty, and the
- * page keeps no state (ADR 0025).
+ * error), the valid value with a copy button and, for INN, OGRN and KPP, what the value says. No
+ * `value`: the fields start empty, and the page keeps no state (ADR 0025). The card field also
+ * has a privacy note (Q14).
  */
 const requisiteField = (t, id) => {
   const r = t.requisites
+  const note = id === 'card'
   return `
         <div class="field wide">
           <label for="${id}-input">${escape(r.labels[id])}</label>
           <input id="${id}-input" type="text" autocomplete="off" spellcheck="false"${
             NUMERIC.has(id) ? ' inputmode="numeric"' : ''
-          } aria-describedby="${id}-status" />
+          }${id === 'vin' ? ' autocapitalize="characters"' : ''} aria-describedby="${id}-status${
+            note ? ` ${id}-note` : ''
+          }" />${note ? `\n          <span class="hint" id="${id}-note">${escape(r.cardNote)}</span>` : ''}
           <output id="${id}-status" for="${id}-input" class="status" aria-live="polite">${escape(r.hints[id])}</output>
           <p class="value" id="${id}-box" hidden>
             <span>${escape(r.value)}:</span> <code id="${id}-value"></code>
             <button type="button" class="copy" data-copy="${id}-value">${escape(t.copy)}<span class="sr-only">: ${escape(r.labels[id])}</span></button>
-          </p>
-        </div>`
+          </p>${INFO.has(id) ? `\n          <dl class="info" id="${id}-info" hidden></dl>` : ''}
+        </div>${id === 'vin' ? checkField('vin-check', r.vinCheck, false) : ''}`
 }
 
 /** The official FNS services for checking that an organization exists (Q11): plain links. */
@@ -218,6 +225,7 @@ function page(lang, id, options) {
         hints: t.requisites.hints,
         valid: t.requisites.valid,
         notes: t.requisites.notes,
+        info: t.requisites.info,
       },
     }),
     ...(lang === 'en' && { errors: EN_ERRORS }),

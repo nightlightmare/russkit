@@ -41,15 +41,24 @@ const AMOUNT_OPTIONS: Readonly<Record<string, string>> = {
  * A `russkit/requisites` function without options, documented under «Проверка реквизитов»,
  * in both registries since 0.1.0.
  */
-const requisite = (ts: string, py: string, samples: readonly (readonly string[])[]): Entry => ({
+const requisite = (
+  ts: string,
+  py: string,
+  samples: readonly (readonly string[])[],
+  anchor = 'проверка-реквизитов',
+  since = '0.1.0',
+): Entry => ({
   module: 'requisites',
   ts,
   py,
   options: {},
-  anchor: 'проверка-реквизитов',
-  since: { npm: '0.1.0', pypi: '0.1.0' },
+  anchor,
+  since: { npm: since, pypi: since },
   samples: samples.map((args) => ({ args })),
 })
+
+const INFO = 'регион-и-тип-по-инн-огрн-и-кпп'
+const LUHN = 'полис-омс-банковская-карта-и-кио'
 
 /** The functions the site shows, by TypeScript name. */
 export type EntryId =
@@ -64,6 +73,12 @@ export type EntryId =
   | 'validateBik'
   | 'validateAccount'
   | 'validateCorrAccount'
+  | 'innInfo'
+  | 'ogrnInfo'
+  | 'kppInfo'
+  | 'validateOmsPolicy'
+  | 'validateCard'
+  | 'validateVin'
 
 export const catalogue: Readonly<Record<EntryId, Entry>> = {
   amountInWords: {
@@ -119,4 +134,41 @@ export const catalogue: Readonly<Record<EntryId, Entry>> = {
     ['30101810400000000225', '044525225'],
     ['30101810400000000225', '04452522'],
   ]),
+  // Released in 0.3.0 on both registries (docs/design/promo.md Q1, slice 03).
+  innInfo: requisite('innInfo', 'inn_info', [['7707083893'], ['9909123454']], INFO, '0.3.0'),
+  ogrnInfo: requisite(
+    'ogrnInfo',
+    'ogrn_info',
+    [['1027700132195'], ['304500116000157']],
+    INFO,
+    '0.3.0',
+  ),
+  kppInfo: requisite('kppInfo', 'kpp_info', [['773601001'], ['773651001']], INFO, '0.3.0'),
+  validateOmsPolicy: requisite(
+    'validateOmsPolicy',
+    'validate_oms_policy',
+    [['7700 0000 0000 0008'], ['7700000000000009']],
+    LUHN,
+    '0.3.0',
+  ),
+  validateCard: requisite(
+    'validateCard',
+    'validate_card',
+    [['4111 1111 1111 1111'], ['4111 1111 1111 1112'], ['3782 822463 10005']],
+    LUHN,
+    '0.3.0',
+  ),
+  validateVin: {
+    module: 'requisites',
+    ts: 'validateVin',
+    py: 'validate_vin',
+    options: { checkDigit: 'check_digit' },
+    anchor: 'vin',
+    since: { npm: '0.3.0', pypi: '0.3.0' },
+    samples: [
+      { args: ['xta 21099-043583142'] },
+      { args: ['XTA21099043583142'], options: { checkDigit: true } },
+      { args: ['1M8GDM9AXKP042788'], options: { checkDigit: true } },
+    ],
+  },
 }
