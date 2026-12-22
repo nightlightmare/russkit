@@ -3,9 +3,10 @@
 The Python package `russkit` is versioned independently of the npm package. Releases are
 published to PyPI from `py-v<version>` tags (ADR 0016).
 
-## Unreleased
+## 0.3.1
 
-- Package metadata: Homepage is the docs site; new Documentation URL.
+- Package metadata: Homepage is the docs site; the Documentation URL is the Python docs page
+  (`/russkit/docs/python/`). README updates. No code changes.
 
 ## 0.3.0
 

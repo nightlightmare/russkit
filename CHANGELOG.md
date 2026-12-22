@@ -1,5 +1,11 @@
 # russkit
 
+## 0.3.1
+
+### Patch Changes
+
+- 82eb1f7: Package metadata: the npm page now links to the docs site (requisites checker, tools and documentation); the package ships `llms.txt` and `llms-full.txt`; README updates. No code changes.
+
 ## 0.3.0
 
 ### Minor Changes
