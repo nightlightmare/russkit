@@ -3,6 +3,13 @@
 The Python package `russkit` is versioned independently of the npm package. Releases are
 published to PyPI from `py-v<version>` tags (ADR 0016).
 
+## 0.3.2
+
+- `russkit.requisites`: `validate_account` no longer rejects treasury accounts (starting with
+  `0`): they have no control key, so only the format and the BIK are checked.
+- `russkit.requisites`: `validate_bik` accepts a first digit of `0`, `1` or `2`, as in Bank of
+  Russia Regulation 876-П, instead of only `00`–`04`.
+
 ## 0.3.1
 
 - Package metadata: Homepage is the docs site; the Documentation URL is the Python docs page

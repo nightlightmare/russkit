@@ -68,7 +68,9 @@ describe('shared fixtures', () => {
 
 describe('single-digit mutations', () => {
   it.each(single)('%s: every mutation of the reference value breaks the checksum', (_, fn, v) => {
-    for (const m of mutations(v)) expect([m, fn(m)]).toEqual([m, err('checksum')])
+    // An account starting with 0 is a treasury account, which has no control key.
+    for (const m of mutations(v))
+      expect([m, fn(m)]).toEqual([m, v === ACCOUNT && m[0] === '0' ? ok(m) : err('checksum')])
   })
 
   it('every mutation of a valid 10-digit INN breaks it, except mod 11 collisions', () => {
@@ -87,11 +89,12 @@ describe('single-digit mutations', () => {
     )
   })
 
-  it('every mutation of a valid account breaks it (weights 7, 1, 3 are coprime with 10)', () => {
+  it('every mutation of a valid bank account breaks it (weights 7, 1, 3 are coprime with 10)', () => {
     fc.assert(
       fc.property(digitString(19), (free) => {
         const account = makeAccount(BIK.slice(-3), free)
-        for (const m of mutations(account)) expect(validateAccount(m, BIK).valid).toBe(false)
+        // Starting with 0 means a treasury account, valid with any digits.
+        for (const m of mutations(account)) expect(validateAccount(m, BIK).valid).toBe(m[0] === '0')
       }),
       { numRuns: 100 },
     )

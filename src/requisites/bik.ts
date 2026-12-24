@@ -2,8 +2,9 @@ import { validateDigits } from './checksum'
 import type { ValidationResult } from './types'
 
 /**
- * Validates a BIK: 9 digits starting with `00`–`04` (`04` for banks and Bank of Russia
- * divisions, `00`–`03` for Federal Treasury offices). BIK has no control number.
+ * Validates a BIK: 9 digits, the first of which is `0` (direct participant of the payment
+ * system), `1` (indirect participant) or `2` (other Bank of Russia client). BIK has no control
+ * number.
  */
 export function validateBik(
   v: string,
@@ -11,6 +12,6 @@ export function validateBik(
   return validateDigits<'wrong_prefix'>(
     v,
     [9],
-    (d) => /^0[0-4]/.test(d) || 'wrong_prefix',
+    (d) => /^[0-2]/.test(d) || 'wrong_prefix',
   ) as ValidationResult<'empty' | 'not_digits' | 'wrong_length' | 'wrong_prefix'>
 }
