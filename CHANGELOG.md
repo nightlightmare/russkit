@@ -1,5 +1,11 @@
 # russkit
 
+## 0.3.2
+
+### Patch Changes
+
+- `russkit/requisites`: `validateAccount` no longer rejects treasury accounts (starting with `0`): they have no control key, so only the format and the BIK are checked. `validateBik` accepts a first digit of `0`, `1` or `2`, as in Bank of Russia Regulation 876-П, instead of only `00`–`04`.
+
 ## 0.3.1
 
 ### Patch Changes

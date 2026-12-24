@@ -1,6 +1,6 @@
 [project]
 name = "russkit"
-version = "0.3.1"
+version = "0.3.2"
 description = "Russian dev toolkit: plural forms, amount in words, INN/OGRN/SNILS/BIK/account validation, +7 phones, full-name declension. Pure Python, typed."
 readme = "README.md"
 license = "MIT"

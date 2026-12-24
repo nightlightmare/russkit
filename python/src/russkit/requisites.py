@@ -294,23 +294,29 @@ def format_snils(v: str) -> str:
 
 
 def validate_bik(v: str) -> ValidationResult[BikError]:
-    """Validate a BIK: 9 digits starting with `00`–`04`. BIK has no control number."""
-    return _validate_digits(v, (9,), lambda d: (d[0] == "0" and d[1] in "01234") or "wrong_prefix")
+    """Validate a BIK: 9 digits, the first of which is `0`, `1` or `2`.
+
+    `0` is a direct participant of the payment system, `1` an indirect one, `2` another Bank of
+    Russia client. BIK has no control number.
+    """
+    return _validate_digits(v, (9,), lambda d: d[0] in "012" or "wrong_prefix")
 
 
 def _check_account(
-    account: str, bik: str, prefix: Callable[[str], str]
+    account: str, bik: str, prefix: Callable[[str], str], keyless: str | None = None
 ) -> ValidationResult[AccountError]:
     """Check a 20-digit account against a 3-digit prefix derived from the BIK.
 
     Weights 7, 1, 3 repeat over the 23-digit key; the sum of the products must be divisible
-    by 10.
+    by 10. Accounts starting with `keyless` have no control key and skip the sum.
     """
 
     def check(d: str) -> bool | str:
         b = validate_bik(bik)
         if b.normalized is None:
             return "invalid_bik"
+        if d[0] == keyless:
+            return True
         key = prefix(b.normalized) + d
         return sum(int(c) * _ACCOUNT_WEIGHTS[i % 3] for i, c in enumerate(key)) % 10 == 0
 
@@ -321,8 +327,10 @@ def validate_account(account: str, bik: str) -> ValidationResult[AccountError]:
     """Validate a settlement account: the key is the last 3 digits of the BIK + the account.
 
     The account's own format is checked first, then the BIK (`invalid_bik`), then the checksum.
+    Treasury accounts (starting with `0`) have no control key: only their format and the BIK are
+    checked.
     """
-    return _check_account(account, bik, lambda b: b[6:])
+    return _check_account(account, bik, lambda b: b[6:], keyless="0")
 
 
 def validate_corr_account(account: str, bik: str) -> ValidationResult[AccountError]:

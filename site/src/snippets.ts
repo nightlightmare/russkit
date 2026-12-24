@@ -144,7 +144,7 @@ export const catalogue: Readonly<Record<EntryId, Entry>> = {
     ['112-233-445 96'],
   ]),
   formatSnils: requisite('formatSnils', 'format_snils', [['11223344595'], ['112 233 445 95']]),
-  validateBik: requisite('validateBik', 'validate_bik', [['044525225'], ['144525225']]),
+  validateBik: requisite('validateBik', 'validate_bik', [['044525225'], ['344525225']]),
   validateAccount: requisite('validateAccount', 'validate_account', [
     ['40702810078000000000', '044525225'],
     ['40702810078000000001', '044525225'],

@@ -28,6 +28,7 @@ from .fixtures import Case, check, load, params, snake
 MODULE = importlib.import_module("russkit.requisites")
 FIXTURE = load("requisites")
 BIK = "044525225"
+ACCOUNT = "40702810078000000000"
 INN_WEIGHTS: list[int] = FIXTURE["weights"]["inn"]
 ACCOUNT_WEIGHTS: list[int] = FIXTURE["weights"]["account"]
 
@@ -104,7 +105,10 @@ def test_shared_fixture(case: Case) -> None:
 @single
 def test_every_mutation_of_a_reference_breaks_the_checksum(fn: Validator, value: str) -> None:
     for m in mutations(value):
-        assert (m, as_dict(fn(m))) == (m, {"valid": False, "error": "checksum"})
+        # An account starting with 0 is a treasury account, which has no control key.
+        treasury = value == ACCOUNT and m[0] == "0"
+        expected = ok(m) if treasury else {"valid": False, "error": "checksum"}
+        assert (m, as_dict(fn(m))) == (m, expected)
 
 
 @single
@@ -178,7 +182,8 @@ def test_every_mutation_of_an_inn10_breaks_it_except_collisions(base: str) -> No
 def test_every_mutation_of_an_account_breaks_it(free: str) -> None:
     account = make_account(BIK[-3:], free)
     for m in mutations(account):
-        assert not validate_account(m, BIK).valid
+        # Starting with 0 means a treasury account, valid with any digits.
+        assert validate_account(m, BIK).valid is (m[0] == "0")
 
 
 @given(digits(9))

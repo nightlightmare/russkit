@@ -1,7 +1,7 @@
 {
   "description": "Reference cases for russkit/requisites, shared by the TypeScript and Python test suites. Format: fixtures/README.md.",
   "references": {
-    "description": "Valid reference values (docs/spec.md §5). Each suite derives from them: every single-digit mutation gives `checksum`; separators, NBSP and full-width digits normalize to the value; and `empty`, `not_digits`, `wrong_length` cases. `extraArgs` follow the value.",
+    "description": "Valid reference values (docs/spec.md §5). Each suite derives from them: every single-digit mutation gives `checksum` (except a settlement account mutated to start with `0`: treasury accounts have no control key); separators, NBSP and full-width digits normalize to the value; and `empty`, `not_digits`, `wrong_length` cases. `extraArgs` follow the value.",
     "values": [
       {
         "call": "validateInn",
@@ -608,7 +608,7 @@
     },
     {
       "call": "validateBik",
-      "args": ["054525225"],
+      "args": ["944525225"],
       "returns": {
         "valid": false,
         "error": "wrong_prefix"
@@ -618,16 +618,72 @@
       "call": "validateBik",
       "args": ["144525225"],
       "returns": {
+        "valid": true,
+        "normalized": "144525225"
+      }
+    },
+    {
+      "call": "validateBik",
+      "args": ["244525225"],
+      "returns": {
+        "valid": true,
+        "normalized": "244525225"
+      }
+    },
+    {
+      "call": "validateBik",
+      "args": ["054525225"],
+      "returns": {
+        "valid": true,
+        "normalized": "054525225"
+      }
+    },
+    {
+      "call": "validateBik",
+      "args": ["344525225"],
+      "returns": {
         "valid": false,
         "error": "wrong_prefix"
       }
     },
     {
-      "call": "validateBik",
-      "args": ["944525225"],
+      "call": "validateAccount",
+      "args": ["03100643000000017300", "017003983"],
+      "returns": {
+        "valid": true,
+        "normalized": "03100643000000017300"
+      }
+    },
+    {
+      "call": "validateAccount",
+      "args": ["0310 0643 0000 0001 7300", "017003983"],
+      "returns": {
+        "valid": true,
+        "normalized": "03100643000000017300"
+      }
+    },
+    {
+      "call": "validateAccount",
+      "args": ["03100643000000017300", "944525225"],
       "returns": {
         "valid": false,
-        "error": "wrong_prefix"
+        "error": "invalid_bik"
+      }
+    },
+    {
+      "call": "validateAccount",
+      "args": ["0310064300000001730", "017003983"],
+      "returns": {
+        "valid": false,
+        "error": "wrong_length"
+      }
+    },
+    {
+      "call": "validateCorrAccount",
+      "args": ["03100643000000017300", "017003983"],
+      "returns": {
+        "valid": false,
+        "error": "checksum"
       }
     },
     {

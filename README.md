@@ -243,16 +243,16 @@ const r = validateAccount('40702810078000000001', '044525225')
 if (!r.valid) showError(messages[r.error]) // 'Неверное контрольное число'
 ```
 
-| Функция                                | Что проверяет                                                                         | Коды ошибок                                                      |
-| -------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `validateInn(v)`                       | ИНН юрлица (10) и физлица/ИП (12), контрольные цифры; `kind: 'legal' \| 'individual'` | `empty`, `not_digits`, `wrong_length`, `checksum`                |
-| `validateKpp(v)`                       | формат КПП: 4 цифры, причина (2 цифры или латинские буквы, не `00`), 3 цифры          | `empty`, `wrong_format`                                          |
-| `validateOgrn(v)`, `validateOgrnip(v)` | ОГРН (13) и ОГРНИП (15), контрольная цифра                                            | `empty`, `not_digits`, `wrong_length`, `checksum`                |
-| `validateSnils(v)`                     | СНИЛС, контрольное число (принимает `112-233-445 95`)                                 | `empty`, `not_digits`, `wrong_length`, `checksum`                |
-| `validateBik(v)`                       | БИК: 9 цифр, начинается с `00`–`04`                                                   | `empty`, `not_digits`, `wrong_length`, `wrong_prefix`            |
-| `validateAccount(account, bik)`        | расчётный счёт по БИК                                                                 | `empty`, `not_digits`, `wrong_length`, `invalid_bik`, `checksum` |
-| `validateCorrAccount(account, bik)`    | корреспондентский счёт по БИК                                                         | `empty`, `not_digits`, `wrong_length`, `invalid_bik`, `checksum` |
-| `formatSnils(v)`                       | `'11223344595'` → `'112-233-445 95'`                                                  | —                                                                |
+| Функция                                | Что проверяет                                                                                    | Коды ошибок                                                      |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| `validateInn(v)`                       | ИНН юрлица (10) и физлица/ИП (12), контрольные цифры; `kind: 'legal' \| 'individual'`            | `empty`, `not_digits`, `wrong_length`, `checksum`                |
+| `validateKpp(v)`                       | формат КПП: 4 цифры, причина (2 цифры или латинские буквы, не `00`), 3 цифры                     | `empty`, `wrong_format`                                          |
+| `validateOgrn(v)`, `validateOgrnip(v)` | ОГРН (13) и ОГРНИП (15), контрольная цифра                                                       | `empty`, `not_digits`, `wrong_length`, `checksum`                |
+| `validateSnils(v)`                     | СНИЛС, контрольное число (принимает `112-233-445 95`)                                            | `empty`, `not_digits`, `wrong_length`, `checksum`                |
+| `validateBik(v)`                       | БИК: 9 цифр, первая `0`, `1` или `2`                                                             | `empty`, `not_digits`, `wrong_length`, `wrong_prefix`            |
+| `validateAccount(account, bik)`        | расчётный счёт по БИК; у казначейских счетов (на `0`) контрольного ключа нет, проверяется формат | `empty`, `not_digits`, `wrong_length`, `invalid_bik`, `checksum` |
+| `validateCorrAccount(account, bik)`    | корреспондентский счёт по БИК                                                                    | `empty`, `not_digits`, `wrong_length`, `invalid_bik`, `checksum` |
+| `formatSnils(v)`                       | `'11223344595'` → `'112-233-445 95'`                                                             | —                                                                |
 
 Каждый валидатор возвращает `{ valid: true, normalized }` или `{ valid: false, error }`. `normalized` содержит значение без пробелов и дефисов, готовое для сохранения в БД. Пробелы, неразрывные пробелы, дефисы и тире, а также полноширинные цифры (`０-９`) при вводе допускаются.
 

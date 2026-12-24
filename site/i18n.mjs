@@ -184,7 +184,7 @@ export const STRINGS = {
         no: 'нет',
       },
       how: [
-        'Последние цифры ИНН, ОГРН, ОГРНИП и СНИЛС — контрольное число. Оно вычисляется из остальных цифр по формуле, поэтому опечатка в одной цифре почти всегда даёт неверное контрольное число. Расчётный и корреспондентский счёт проверяются вместе с БИК банка: контрольная цифра счёта считается по последним цифрам БИК. У КПП и БИК контрольного числа нет, они проверяются по формату.',
+        'Последние цифры ИНН, ОГРН, ОГРНИП и СНИЛС — контрольное число. Оно вычисляется из остальных цифр по формуле, поэтому опечатка в одной цифре почти всегда даёт неверное контрольное число. Расчётный и корреспондентский счёт проверяются вместе с БИК банка: контрольная цифра счёта считается по последним цифрам БИК. У казначейских счетов (начинаются с 0) её нет. У КПП и БИК контрольного числа нет, они проверяются по формату.',
         'Проверка контрольного числа ловит опечатки, но не подтверждает, что организация существует: номер может быть правильным по формуле, но не выданным или уже недействительным.',
         'Первые цифры говорят, где номер выдан. У ИНН и КПП первые две цифры — код региона, первые четыре — код налоговой инспекции; ИНН иностранной организации начинается с 9909, а причины постановки на учёт 51–99 в КПП относятся к иностранным организациям. В ОГРН и ОГРНИП вторая и третья цифры — последние цифры года регистрации, четвёртая и пятая — код региона; ОГРН начинается с 1 или 5, ОГРНИП — с 3.',
         'Номер полиса ОМС и номер банковской карты проверяются алгоритмом Луна: каждая вторая цифра справа удваивается, и сумма всех цифр должна делиться на 10. Так ловится любая ошибка в одной цифре и почти любая перестановка соседних.',
@@ -499,7 +499,7 @@ export const STRINGS = {
         no: 'no',
       },
       how: [
-        "The last digits of an INN, OGRN, OGRNIP and SNILS are a check number. It is computed from the other digits by a formula, so a typo in one digit almost always gives a wrong check number. Settlement and correspondent accounts are checked together with the bank's BIK: the account's check digit covers the last digits of the BIK. A KPP and a BIK have no check number; their format is checked.",
+        "The last digits of an INN, OGRN, OGRNIP and SNILS are a check number. It is computed from the other digits by a formula, so a typo in one digit almost always gives a wrong check number. Settlement and correspondent accounts are checked together with the bank's BIK: the account's check digit covers the last digits of the BIK. Treasury accounts (starting with 0) have none. A KPP and a BIK have no check number; their format is checked.",
         'A checksum catches typos, but it does not prove that the organization exists: a number can pass the formula and still never have been issued, or be no longer valid.',
         'The first digits tell where a number was issued. In an INN and a KPP the first two digits are the region code and the first four the tax office code; the INN of a foreign organization starts with 9909, and KPP reason codes 51–99 belong to foreign organizations. In an OGRN and OGRNIP the second and third digits are the last digits of the registration year and the fourth and fifth the region code; an OGRN starts with 1 or 5, an OGRNIP with 3.',
         'OMS policy and bank card numbers are checked with the Luhn algorithm: every second digit from the right is doubled, and the sum of all digits must divide by 10. It catches any single wrong digit and almost every swap of neighbouring digits.',
